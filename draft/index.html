@@ -51,6 +51,7 @@ claude-share{--claude-height:36px;--claude-radius:999px}
 .next-main h3{font-size:23px;font-weight:500;letter-spacing:-.015em;line-height:1.15;margin:4px 0 6px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--soft)}
 .thumb{width:92px;height:92px;display:block}
+.photo{display:block;border-radius:50%;object-fit:cover;background:#dfe3e6}
 .portions{display:grid;gap:6px;font-size:14px}
 .portions div{display:flex;align-items:center;gap:8px}
 .portions i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -101,7 +102,7 @@ body.chat-open .tabs,body.page-open .tabs{opacity:0;pointer-events:none}
 .seg button{flex:1;min-height:40px;border-radius:999px;font-size:15px;font-weight:500;color:var(--soft);transition:background .25s,color .25s}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .md-head{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:center;margin-bottom:16px}
-.md-head canvas{width:104px;height:104px;display:block}
+.md-head canvas,.md-head img{width:104px;height:104px;display:block}
 .md-mac{font-size:14px;color:var(--soft);margin-top:12px}
 .md-mac b{color:var(--ink);font-weight:500}
 .ing{list-style:none;margin:0;padding:0}
@@ -165,7 +166,7 @@ body.chat-open .tabs,body.page-open .tabs{opacity:0;pointer-events:none}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .rlist{list-style:none;margin:8px 0 0;padding:0}
 .rlist button{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:8px 0;border-radius:16px}
-.rlist canvas{width:64px;height:64px;display:block}
+.rlist canvas,.rlist img{width:64px;height:64px;display:block}
 .rlist b{font-weight:500;display:block;line-height:1.25}
 .rlist small{font-size:14px;color:var(--soft)}
 
@@ -290,6 +291,7 @@ body.chat-open .tabs,body.page-open .tabs{opacity:0;pointer-events:none}
 
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
 
+<script src="cookbook.js"></script>
 <script src="data.js"></script>
 <script src="dish.js"></script>
 <script src="app.js"></script>

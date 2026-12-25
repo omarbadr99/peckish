@@ -124,7 +124,14 @@ function goals(m) {
 const palOf = m => D.palette(prof(m).pal);
 const dishDay = (iso, m) => ({ seed: D.hashS(m + iso), fill: 'squeezed', jit: 0, ref: prof(m).baby ? 650 : prof(m).target, meals: eaten(iso, m).map(x => ({ id: x.id, p: x.p, f: x.f, c: x.c, b: x.b })) });
 const paint = (cv, iso, m, animate) => D.show(cv, dishDay(iso, m), prof(m).pal, { animate });
+/* A recipe's photo when the cookbook has one, otherwise its dish. */
+function pic(r, attrs) {
+  if (!r.img) return '<canvas ' + attrs + '></canvas>';
+  const cls = (attrs.match(/class="([^"]*)"/) || [])[1] || '';
+  return '<img class="photo ' + cls + '" alt="" src="images/' + r.img + '" ' + attrs.replace(/class="[^"]*"|data-\w+="[^"]*"/g, '') + '>';
+}
 function paintRecipe(cv, rid, m) {
+  if (!cv || cv.tagName !== 'CANVAS') return;
   const r = R(rid), pt = B.portion(r, prof(m).baby ? prof('omar') : prof(m));
   D.show(cv, { seed: D.hashS(rid), fill: 'fills', jit: 0, meals: [{ id: rid, p: pt.p, f: pt.f, c: pt.c, b: pt.b }] }, prof(m).pal);
 }
@@ -186,7 +193,7 @@ function nextCardHTML(m) {
   return '<article class="card fade-in">' +
     '<button class="next-main" type="button" data-meal="' + nx.iso + '|' + m + '|' + e.id + '"><div><p class="eyebrow">' + who + ' · ' + whenLabel(nx.iso, e.slot) + '</p><h3>' + esc(e.n) + '</h3>' +
     '<p class="meta tnum">' + (r ? '<span>' + r.t + ' min</span>' : '') + '<span>' + nf(e.k) + ' kcal</span>' + (e.baby ? '' : '<span>' + e.p + ' g protein</span>') + '</p></div>' +
-    (r ? '<canvas class="thumb" data-thumb="' + e.r + '"></canvas>' : '') + '</button>' +
+    (r ? pic(r, 'class="thumb" data-thumb="' + e.r + '"') : '') + '</button>' +
     '<div class="row">' + (nx.iso === TODAY ? '<button class="btn lime" type="button" data-log="' + nx.iso + '|' + m + '|' + e.id + '">' + ICON.check + 'Add to log</button>' : '<button class="btn dark" type="button" data-meal="' + nx.iso + '|' + m + '|' + e.id + '">See the recipe</button>') +
     '<button class="btn round" type="button" data-swap="' + e.slot + '" aria-label="Swap this meal">' + ICON.swap + '</button></div></article>';
 }
@@ -209,7 +216,7 @@ function renderFamily(opt) {
   html += '<div class="fam-sum"><p class="big tnum">' + nf(all) + '<small>kcal</small></p><p class="left">Eaten by the family today, across ' + meals + ' meals</p></div>';
   if (nf2) {
     const r = R(nf2.rid);
-    html += '<article class="card fade-in"><button class="next-main" type="button" data-fmeal="' + nf2.iso + '|' + nf2.slot + '"><div><p class="eyebrow">Next family meal · ' + whenLabel(nf2.iso, nf2.slot) + '</p><h3>' + esc(r.n) + '</h3><p class="meta"><span>' + r.t + ' min</span><span>One cook, three portions</span></p></div><canvas class="thumb" data-thumb="' + r.id + '"></canvas></button>' +
+    html += '<article class="card fade-in"><button class="next-main" type="button" data-fmeal="' + nf2.iso + '|' + nf2.slot + '"><div><p class="eyebrow">Next family meal · ' + whenLabel(nf2.iso, nf2.slot) + '</p><h3>' + esc(r.n) + '</h3><p class="meta"><span>' + r.t + ' min</span><span>One cook, three portions</span></p></div>' + pic(r, 'class="thumb" data-thumb="' + r.id + '"') + '</button>' +
       '<div class="portions tnum">' + MEMBERS.filter(m => nf2.per[m]).map(m => '<div><i style="background:' + palOf(m).r[1] + '"></i><span>' + esc(prof(m).name) + (nf2.per[m].baby ? ' · ' + esc(nf2.per[m].n) : '') + '</span><b>' + nf(nf2.per[m].k) + ' kcal</b></div>').join('') + '</div>' +
       '<div class="row">' + (nf2.iso === TODAY ? '<button class="btn lime" type="button" data-flog="' + nf2.iso + '|' + nf2.slot + '">' + ICON.check + 'Log for everyone</button>' : '<button class="btn dark" type="button" data-fmeal="' + nf2.iso + '|' + nf2.slot + '">See the recipe</button>') +
       '<button class="btn round" type="button" data-swap="' + nf2.slot + '" data-swapfam="1" aria-label="Swap this meal">' + ICON.swap + '</button></div></article>';
@@ -265,8 +272,9 @@ function openMeal(o) {
     const who = fam ? MEMBERS : [me];
     const ports = {}; who.forEach(m => { const e = o.iso ? ents(o.iso, m).find(x => x.slot === r.m && x.r === r.id) : null; ports[m] = B.portion(r, prof(m), e && e.fac); });
     const pm = ports[me] || ports.omar;
-    let mac = fam ? who.map(m => esc(prof(m).name) + ' <b>' + nf(ports[m].k) + ' kcal</b>').join(' · ')
-      : '<b>' + nf(pm.k) + ' kcal</b> · Protein <b>' + pm.p + ' g</b> · Fat <b>' + pm.f + ' g</b> · Carbs <b>' + pm.c + ' g</b> · Fiber <b>' + pm.b + ' g</b>';
+    const nw = x => '<span style="white-space:nowrap">' + x + '</span>';
+    let mac = fam ? who.map(m => nw(esc(prof(m).name) + ' <b>' + nf(ports[m].k) + ' kcal</b>')).join(' · ')
+      : [nw('<b>' + nf(pm.k) + ' kcal</b>'), nw('Protein <b>' + pm.p + ' g</b>'), nw('Fat <b>' + pm.f + ' g</b>'), nw('Carbs <b>' + pm.c + ' g</b>'), nw('Fiber <b>' + pm.b + ' g</b>')].join(' · ');
     if (!fam && prof(me).baby) mac = '<b>' + nf(pm.k) + ' kcal</b> · ' + esc(r.rhea ? r.rhea[2] : 'Plain portion');
     const base = ports[who[0]].items;
     const allIds = []; who.forEach(m => ports[m].items.forEach(i => { if (!allIds.includes(i.id)) allIds.push(i.id); }));
@@ -284,7 +292,7 @@ function openMeal(o) {
     }).join('');
     const canLog = o.iso === TODAY || !o.iso;
     sheet.querySelector('.md').innerHTML =
-      '<div class="md-head"><div><p class="eyebrow">' + SLOT[r.m] + ' · ' + r.t + ' min</p><h2>' + esc(r.n) + '</h2></div><canvas id="mdcv"></canvas></div>' +
+      '<div class="md-head"><div><p class="eyebrow">' + SLOT[r.m] + ' · ' + r.t + ' min</p><h2>' + esc(r.n) + '</h2></div>' + pic(r, 'id="mdcv"') + '</div>' +
       '<div class="seg" role="group" aria-label="Portions for"><button type="button" data-mode="me" aria-pressed="' + !fam + '">For ' + (me === ST.me ? 'me' : esc(prof(me).name)) + '</button><button type="button" data-mode="family" aria-pressed="' + fam + '">Family</button></div>' +
       '<p class="md-mac tnum">' + mac + '</p>' +
       '<h3>Ingredients</h3><ul class="ing">' + ing + '</ul><h3>Steps</h3><ol class="steps">' + steps + '</ol>' +
@@ -389,7 +397,7 @@ function listBook() {
   const rs = Object.values(B.RECIPES).filter(r => (!book.slot || r.m === book.slot) && (!q || r.n.toLowerCase().includes(q) || B.portion(r, prof('omar')).items.some(i => i.n.toLowerCase().includes(q))));
   $('#rlist').innerHTML = rs.map(r => {
     const sub = m === 'family' ? 'One cook for ' + (r.rhea ? 'three' : 'two') : prof(m).baby ? (r.rhea ? 'Rhea can share this' : 'Not for Rhea') : nf(B.portion(r, prof(m)).k) + ' kcal for ' + (m === ST.me ? 'you' : esc(prof(m).name));
-    return '<li><button type="button" data-recipe="' + r.id + '"><canvas data-rc="' + r.id + '"></canvas><span><b>' + esc(r.n) + '</b><small class="tnum">' + SLOT[r.m] + ' · ' + r.t + ' min · ' + sub + '</small></span></button></li>';
+    return '<li><button type="button" data-recipe="' + r.id + '">' + pic(r, 'data-rc="' + r.id + '"') + '<span><b>' + esc(r.n) + '</b><small class="tnum">' + SLOT[r.m] + ' · ' + r.t + ' min · ' + sub + '</small></span></button></li>';
   }).join('') || '<li class="note" style="padding:12px 0">Nothing matches. Ask in the chat and Peckish can come up with something.</li>';
   $$('canvas[data-rc]').forEach(c => later(() => paintRecipe(c, c.dataset.rc, m === 'family' ? 'omar' : m)));
 }
