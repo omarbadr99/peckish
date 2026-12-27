@@ -1,0 +1,37 @@
+#pragma once
+typedef float<2> v2;
+typedef float<3> v3;
+static inline float sq(float x) { return x * x; }
+static inline float mixf(float a, float b, float t) { return a + (b - a) * t; }
+static inline float sat(float x) { return clamp(x, 0.0f, 1.0f); }
+static inline float sstep(float a, float b, float x) { float t = sat((x - a) / (b - a)); return t * t * (3.0f - 2.0f * t); }
+static inline v2 V2(float x, float y) { v2 r = {x, y}; return r; }
+static inline v3 V3(float x, float y, float z) { v3 r = {x, y, z}; return r; }
+static inline float dot2(v2 a, v2 b) { return a.x * b.x + a.y * b.y; }
+static inline float dot3(v3 a, v3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+static inline float len2(v2 a) { return sqrt(dot2(a, a)); }
+static inline v3 norm3(v3 a) { return a * rsqrt(max(dot3(a, a), 1e-20f)); }
+static inline v3 cross3(v3 a, v3 b) { return V3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
+static inline v3 exp3(v3 a) { return V3(exp(a.x), exp(a.y), exp(a.z)); }
+static inline v3 log3(v3 a) { return V3(log(a.x), log(a.y), log(a.z)); }
+static inline v3 mix3(v3 a, v3 b, float t) { return a + (b - a) * t; }
+static inline float fract(float x) { return x - floor(x); }
+
+/* the app's hash and gradient noise, bit for bit in spirit so the same seed gives the same dish */
+static inline float h1(v2 p) { float x = fract(p.x * 0.1031f), y = fract(p.y * 0.1031f); float z = x; float d = x * (y + 33.33f) + y * (z + 33.33f) + z * (x + 33.33f); x += d; y += d; z += d; return fract((x + y) * z); }
+static inline v2 h2(float px, float py) {
+  float x = fract(px * 0.1031f), y = fract(py * 0.1030f), z = fract(px * 0.0973f);
+  float d = x * (y + 33.33f) + y * (z + 33.33f) + z * (x + 33.33f); x += d; y += d; z += d;
+  v2 r = {fract((x + y) * z), fract((x + z) * y)}; return r;
+}
+static float gn(v2 p) {
+  float ix = floor(p.x), iy = floor(p.y); float fx = p.x - ix, fy = p.y - iy;
+  float ux = fx * fx * fx * (fx * (fx * 6.0f - 15.0f) + 10.0f), uy = fy * fy * fy * (fy * (fy * 6.0f - 15.0f) + 10.0f);
+  v2 ga = h2(ix, iy), gb = h2(ix + 1.0f, iy), gc = h2(ix, iy + 1.0f), gd = h2(ix + 1.0f, iy + 1.0f);
+  float a = (ga.x * 2 - 1) * fx + (ga.y * 2 - 1) * fy, b = (gb.x * 2 - 1) * (fx - 1) + (gb.y * 2 - 1) * fy;
+  float c = (gc.x * 2 - 1) * fx + (gc.y * 2 - 1) * (fy - 1), d = (gd.x * 2 - 1) * (fx - 1) + (gd.y * 2 - 1) * (fy - 1);
+  return mixf(mixf(a, b, ux), mixf(c, d, ux), uy);
+}
+static inline v2 mr(v2 p) { return V2(1.6f * p.x - 1.2f * p.y, 1.2f * p.x + 1.6f * p.y); }
+static float fbm(v2 p) { float s = 0, a = 0.5f; for (uniform int i = 0; i < 5; i++) { s += a * gn(p); p = mr(p); a *= 0.5f; } return s; }
+static float fbm3(v2 p) { float s = 0, a = 0.5f; for (uniform int i = 0; i < 3; i++) { s += a * gn(p); p = mr(p); a *= 0.5f; } return s; }
