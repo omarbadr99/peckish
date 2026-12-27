@@ -277,7 +277,9 @@ static inline v3 filmN(uniform const DishU * uniform D, uniform const Film * uni
 static void lifted(uniform const Frame &F, uniform const DishU * uniform D, v3 &o, v3 &d, uniform float zlo, uniform float zhi, float tmax, float u, v3 &thr, v3 &L, v3 K, bool on, bool &seen) {
   v3 one = V3(1, 1, 1);
   for (uniform int i = 0; i < D->nf; i++) {           /* listed from the highest down */
-    uniform const Film * uniform f = &D->film[i]; if (f->a <= 0.0f || f->h <= 0.0f || f->z <= zlo || f->z > zhi) continue;
+    uniform const Film * uniform f = &D->film[i]; if (f->a <= 0.0f || f->h <= 0.0f) continue;
+    /* a ring belongs to the air above the dish as soon as its top clears the rim, so it is never cut in two */
+    uniform const float top = f->z + f->h * 0.5f; if (zlo >= F.H0 ? top <= zlo : (f->z <= zlo || top > zhi)) continue;
     uniform float hh = f->h * 0.5f;
     float idz = 1.0f / min(d.z, -1e-5f); float ta = max((f->z + hh - o.z) * idz, 0.0f), tz = (f->z - hh - o.z) * idz;
     float cx = o.x + d.x * 0.5f * (ta + tz) - D->fcx, cy = o.y + d.y * 0.5f * (ta + tz) - D->fcy;
