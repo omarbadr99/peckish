@@ -9,3 +9,4 @@ ink/meal.npy
 ink/ink.o
 ink/ink_ispc.h
 ink/libink.so
+parts/
