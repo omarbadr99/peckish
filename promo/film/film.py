@@ -129,7 +129,8 @@ def set_dish(d, pal, day, N, nz, x0, y0, x1, y1, rf=lambda c: bead_r(c['Rf'])):
     for i, c in enumerate(cs): r = rf(c); b = d.b[i]; b.r = r; b.z0 = b.z1 = rest_z(r)
 def rocked(d, t):
     d.sx = slosh(t); d.ox = o = drift(t)
-    for i in range(d.nb): b = d.b[i]; k = o * max(0.0, 1 - b.x0 ** 2 - b.y0 ** 2); b.x0 += k; b.x1 += k
+    for i in range(d.nb):                                      # beads drift with the pigment and float on the tilting surface
+        b = d.b[i]; k = o * max(0.0, 1 - b.x0 ** 2 - b.y0 ** 2); b.x0 += k; b.x1 += k; h = d.sx * b.x0; h /= math.sqrt(1 + (h / 0.038) ** 2); b.z0 += h; b.z1 += h
 RIP = None
 def ripples():
     """A short library of rings in a small dish, shared by the whole field."""
