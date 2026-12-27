@@ -16,12 +16,22 @@ struct DishU {
   int nf; Film film[4]; const float * uniform fmap; int fn; float fcx, fcy, fhw;
   float ox, oy;
 };
+/* the drop: a round body of liquid read from a (radius, height) table of distances, a glass tip, a pearl */
+struct Zone { int on, nr, nz; float ax, ay, rb, ra, tz0, z1, dx, zt, ro, ri, tp, mk; Ball b; const float * uniform p0; const float * uniform p1; };
+/* dye in the water: a block of cells, each with amount, hue (0 protein ... 3 fiber), and how much light arrives from above and from below */
+struct Dye { int on, nx, ny, nz, steps; float cx, cy, hw, hy, z0, z1, k, amb, top, bot, sha; float S[12], J[12], F_[3]; const unsigned int32 * uniform m; };
+/* thin round glass slips, one stain on each; listed from the highest down */
+struct Slip { float z, a; int map; };
 struct Frame {
   Cam c0, c1;
   int W, H, spp, seed;
   float lens, focus, expo, H0, zw, zf, menis, caus, kx, ky, kz, ksoft, spread, tableK, vign, slices, par, wallTint, room0, room1, room2, wet, sheet, cast, filmk, bend, horizon, glare;
   int nl; Lamp l[8];
   int ndrop; int nfly; Ball fly[24]; const float * uniform bn;
+  float tfx, tfy, panel, panelS, panelD, aoK, floorK; int fsteps;
+  Zone z;
+  Dye dye;
+  int ns, sn; float sr, sh, shw, pearl, shadeK, slipE; Slip sl[4]; const float * uniform sm;
 };
 static const uniform float RI = 0.958f, RC = 0.979f, RW2 = 0.021f;
 static const uniform float NG0 = 1.50f, NW = 1.333f;
@@ -195,7 +205,13 @@ static v3 beadLook(uniform const Frame &F, uniform const DishU * uniform D, unif
   float w = max((dot3(nn, K) + 0.42f) * (1.0f / 1.42f), 0.0f); float up = 0.5f + 0.5f * nn.z;
   v3 c = V3(0.985f, 0.982f, 0.974f) * (0.50f + 0.17f * up + 0.42f * w * w * (1.6f - 0.6f * w)) * (1.0f + 0.022f * g2);
   c = c + under * (0.20f * sq(1.0f - up));
-  v3 h = norm3(K + V3(0, 0, 1)); c = c + V3(1, 1, 1) * (0.07f * pow(max(dot3(n, h), 0.0f), 48.0f));
+  v3 h = norm3(K + V3(0, 0, 1));
+  if (F.pearl > 0.0f) {                               /* a real pearl: brighter, smooth, with a trace of colour that turns with the view */
+    float nv = sat(-(n.x * F.c0.f[0] + n.y * F.c0.f[1] + n.z * F.c0.f[2])), w1 = sat((dot3(n, K) + 0.55f) * (1.0f / 1.55f)), u1 = 0.5f + 0.5f * n.z;
+    float b = 0.70f + 0.17f * u1 + 0.17f * w1 * w1 - 0.10f * sq(1.0f - nv) * (1.0f - u1); v3 q = V3(b * (1.0f + 0.022f * sin(7.0f * nv + 2.0f * u1)), b * (1.0f + 0.006f * sin(9.0f * nv + 1.0f)), b * (1.006f + 0.026f * cos(6.0f * nv - 2.5f * u1)));
+    q = q + under * (0.10f * sq(1.0f - u1)) + V3(1, 1, 1) * (0.16f * pow(max(dot3(n, h), 0.0f), 60.0f) + 0.05f * pow(max(dot3(n, h), 0.0f), 9.0f)); return mix3(c, q, F.pearl);
+  }
+  c = c + V3(1, 1, 1) * (0.07f * pow(max(dot3(n, h), 0.0f), 48.0f));
   return c;
 }
 /* white table with the dish's contact shadow and the coloured light that falls through it */
@@ -208,7 +224,7 @@ static v3 table(uniform const Frame &F, uniform const DishU D[], uniform const i
     float r2 = x * x + y * y;
     cif (r2 < 4.4f) {
       float r = sqrt(r2), e = max(r - 1.0f, 0.0f);
-      ao *= 1.0f - 0.34f * exp(-e / 0.013f) - 0.17f * exp(-e / 0.085f) - 0.045f * exp(-e / 0.34f);
+      ao *= 1.0f - F.aoK * (0.34f * exp(-e / 0.013f) + 0.17f * exp(-e / 0.085f) + 0.045f * exp(-e / 0.34f));
       /* key light on its way through the dish */
       float A = K.x * K.x + K.y * K.y, B = x * K.x + y * K.y, C = r2 - 1.0f, disc = B * B - A * C;
       cif (disc > 0.0f) {
@@ -266,6 +282,44 @@ static void water(uniform const Frame &F, uniform const DishU * uniform D, v3 o,
     v3 ex = exp3(S * (-a)); L = L + thr * J * (one - ex) * shade; thr = thr * ex;
   }
 }
+/* ---- dye in the water ------------------------------------------------------------------------------------------- */
+static inline void dyeAt(uniform const Dye &Q, v3 p, float &c, float &h, float &up, float &dn) {
+  float x = clamp((p.x - Q.cx + Q.hw) * (Q.nx / (2 * Q.hw)) - 0.5f, 0.0f, Q.nx - 1.001f), y = clamp((p.y - Q.cy + Q.hy) * (Q.ny / (2 * Q.hy)) - 0.5f, 0.0f, Q.ny - 1.001f), z = clamp((p.z - Q.z0) * (Q.nz / (Q.z1 - Q.z0)) - 0.5f, 0.0f, Q.nz - 1.001f);
+  int i = (int)x, j = (int)y, k = (int)z; float a = x - i, b = y - j, e = z - k; int q = (k * Q.ny + j) * Q.nx + i; c = 0; h = 0; up = 0; dn = 0; float hw = 1e-4f;
+  for (uniform int n = 0; n < 8; n++) {
+    uniform int o = (n & 1) + ((n >> 1) & 1) * Q.nx + (n >> 2) * Q.nx * Q.ny; float w = ((n & 1) ? a : 1 - a) * ((n & 2) ? b : 1 - b) * ((n & 4) ? e : 1 - e);
+    #pragma ignore warning(perf)
+    unsigned int32 v = Q.m[q + o];
+    float cc = (float)(int)(v & 255); cc = cc * cc * w; c += cc; h += (float)(int)((v >> 8) & 255) * (cc + 0.02f * w); hw += cc + 0.02f * w; up += (float)(int)((v >> 16) & 255) * w; dn += (float)(int)(v >> 24) * w;
+  }
+  c *= 1.0f / 65025.0f; h = h / hw * (3.0f / 255.0f); up *= 1.0f / 255.0f; dn *= 1.0f / 255.0f;
+}
+static void dyeMarch(uniform const Frame &F, v3 o, v3 d, float t, float u, v3 &thr, v3 &L) {
+  uniform const Dye &Q = F.dye; float ix = 1.0f / select(abs(d.x) < 1e-6f, 1e-6f, d.x), iy = 1.0f / select(abs(d.y) < 1e-6f, 1e-6f, d.y), iz = 1.0f / select(abs(d.z) < 1e-6f, 1e-6f, d.z);
+  float ax = (Q.cx - Q.hw - o.x) * ix, bx = (Q.cx + Q.hw - o.x) * ix, ay = (Q.cy - Q.hy - o.y) * iy, by = (Q.cy + Q.hy - o.y) * iy, az = (Q.z0 - o.z) * iz, bz = (Q.z1 - o.z) * iz;
+  float t0 = max(max(min(ax, bx), min(ay, by)), max(min(az, bz), 0.0f)), t1 = min(min(max(ax, bx), max(ay, by)), min(max(az, bz), t));
+  cif (t1 > t0) {
+    uniform int N = Q.steps; float ds = (t1 - t0) / N, s = t0 + ds * u; v3 one = V3(1, 1, 1);
+    for (uniform int k = 0; k < N; k++) {
+      float c, h, up, dn; dyeAt(Q, o + d * s, c, h, up, dn);
+      cif (c > 0.0008f) {
+        h = clamp(h, 0.0f, 2.999f); int i = (int)h; float f = h - i; v3 S0, S1, J0, J1;
+        #pragma ignore warning(perf)
+        S0 = V3(Q.S[i * 3], Q.S[i * 3 + 1], Q.S[i * 3 + 2]); 
+        #pragma ignore warning(perf)
+        S1 = V3(Q.S[i * 3 + 3], Q.S[i * 3 + 4], Q.S[i * 3 + 5]);
+        #pragma ignore warning(perf)
+        J0 = V3(Q.J[i * 3], Q.J[i * 3 + 1], Q.J[i * 3 + 2]);
+        #pragma ignore warning(perf)
+        J1 = V3(Q.J[i * 3 + 3], Q.J[i * 3 + 4], Q.J[i * 3 + 5]);
+        v3 ex = exp3(mix3(S0, S1, f) * (-c * Q.k * ds)); L = L + thr * mix3(J0, J1, f) * (one - ex) * (Q.amb + Q.top * up + Q.bot * dn); thr = thr * ex;
+      }
+      s += ds;
+    }
+  }
+}
+/* the dye's own soft shadow on the floor of the dish */
+static v3 dyeShade(uniform const Frame &F, v3 p) { float c, h, up, dn; dyeAt(F.dye, p, c, h, up, dn); bool in1 = abs(p.x - F.dye.cx) < F.dye.hw && abs(p.y - F.dye.cy) < F.dye.hy; float a = select(in1, F.dye.sha * (1.0f - up), 0.0f); return V3(1.0f - a * (1.0f - F.dye.F_[0]), 1.0f - a * (1.0f - F.dye.F_[1]), 1.0f - a * (1.0f - F.dye.F_[2])); }
 static v3 groundUnder(uniform const DishU * uniform D, float x, float y) { Tex8 t = readMap(D, D->map, x, y, 1.0f / max(D->nz, 1)); v3 one = V3(1, 1, 1), e = exp3(t.s * (-0.8f * max(D->nz, 1))); return e + t.j * (one - e); }
 
 /* a lifted ring met on the way down through air: enter its surface, travel through the coloured liquid, leave bent */
@@ -274,18 +328,22 @@ static inline v3 filmN(uniform const DishU * uniform D, uniform const Film * uni
   float gx = (filmH(D, f, p.x + e, p.y) - filmH(D, f, p.x - e, p.y)) * h0 / (2 * e), gy = (filmH(D, f, p.x, p.y + e) - filmH(D, f, p.x, p.y - e)) * h0 / (2 * e);
   return norm3(V3(-gx, -gy, select(p.z >= f->z, 1.0f, -1.0f)));
 }
-static void lifted(uniform const Frame &F, uniform const DishU * uniform D, v3 &o, v3 &d, uniform float zlo, uniform float zhi, float tmax, float u, v3 &thr, v3 &L, v3 K, bool on, bool &seen) {
-  v3 one = V3(1, 1, 1);
-  for (uniform int i = 0; i < D->nf; i++) {           /* listed from the highest down */
-    uniform const Film * uniform f = &D->film[i]; if (f->a <= 0.0f || f->h <= 0.0f) continue;
+static void oneFilm(uniform const Frame &F, uniform const DishU * uniform D, uniform const Film * uniform f, v3 &o, v3 &d, uniform float zlo, uniform float zhi, float &tmax, float u, v3 &thr, v3 &L, v3 K, bool on, bool &seen) {
+    v3 one = V3(1, 1, 1);
+    if (f->a <= 0.0f || f->h <= 0.0f) return;
     /* a ring belongs to the air above the dish as soon as its top clears the rim, so it is never cut in two */
-    uniform const float top = f->z + f->h * 0.5f; if (zlo >= F.H0 ? top <= zlo : (f->z <= zlo || top > zhi)) continue;
-    uniform float hh = f->h * 0.5f;
-    float idz = 1.0f / min(d.z, -1e-5f); float ta = max((f->z + hh - o.z) * idz, 0.0f), tz = (f->z - hh - o.z) * idz;
-    float cx = o.x + d.x * 0.5f * (ta + tz) - D->fcx, cy = o.y + d.y * 0.5f * (ta + tz) - D->fcy;
+    uniform const float top = f->z + f->h * 0.5f; if (zlo >= F.H0 ? top <= zlo : (f->z <= zlo || top > zhi)) return;
+    uniform float hh = f->h * 0.5f; uniform bool fine = F.fsteps > 0;
+    float idz = select(d.z > 0.0f, 1.0f / max(d.z, 1e-5f), 1.0f / min(d.z, -1e-5f)); float tA = (f->z + hh - o.z) * idz, tB = (f->z - hh - o.z) * idz; float ta = max(min(tA, tB), 0.0f), tz = max(tA, tB);
     bool take = on; if (f->map == 4) take = take && !seen;
-    cif (take && d.z < -1e-3f && tz > 0.0f && ta < tmax && abs(cx) < D->fhw + 0.1f && abs(cy) < D->fhw + 0.1f) {
-      uniform int NS = 14; float st = (tz - ta) / NS, t = ta + st * u, t0 = ta; bool hit = false, go = true;
+    if (fine) {                                       /* seen almost edge-on: only search where the ring can be */
+      uniform float rb = D->fhw * 0.92f; float px = o.x - D->fcx, py = o.y - D->fcy, A = d.x * d.x + d.y * d.y + 1e-12f, B = px * d.x + py * d.y, q = B * B - A * (px * px + py * py - rb * rb);
+      take = take && q > 0.0f; q = sqrt(max(q, 0.0f)); ta = max(ta, (-B - q) / A); tz = min(tz, (-B + q) / A); take = take && tz > ta;
+    } else {
+      float cx = o.x + d.x * 0.5f * (ta + tz) - D->fcx, cy = o.y + d.y * 0.5f * (ta + tz) - D->fcy; take = take && d.z < -1e-3f && abs(cx) < D->fhw + 0.1f && abs(cy) < D->fhw + 0.1f;
+    }
+    cif (take && tz > 0.0f && ta < tmax) {
+      uniform int NS = fine ? F.fsteps : 14; float st = (tz - ta) / NS, t = ta + st * u, t0 = ta; bool hit = false, go = true;
       for (uniform int k = 0; k < NS; k++) {
         if (!any(go)) break;
         if (go) { v3 p = o + d * t; if (abs(p.z - f->z) < hh * filmH(D, f, p.x, p.y)) { hit = true; go = false; } else { t0 = t; t += st; if (t > tz) go = false; } }
@@ -317,7 +375,12 @@ static void lifted(uniform const Frame &F, uniform const DishU * uniform D, v3 &
         }
       }
     }
-  }
+}
+/* rings are listed from the highest down: a ray going down meets them in that order, a ray going up the other way round */
+static void lifted(uniform const Frame &F, uniform const DishU * uniform D, v3 &o, v3 &d, uniform float zlo, uniform float zhi, float tmax, float u, v3 &thr, v3 &L, v3 K, bool on, bool &seen) {
+  bool up = d.z > 0.0f;
+  for (uniform int i = 0; i < D->nf; i++) oneFilm(F, D, &D->film[i], o, d, zlo, zhi, tmax, u, thr, L, K, on && !up, seen);
+  if (F.fsteps > 0) for (uniform int i = D->nf - 1; i >= 0; i--) oneFilm(F, D, &D->film[i], o, d, zlo, zhi, tmax, u, thr, L, K, on && up, seen);
 }
 static inline float hitBall(uniform const Ball * uniform b, float tm, v3 o, v3 d) {
   v3 c = V3(mixf(b->x0, b->x1, tm) - o.x, mixf(b->y0, b->y1, tm) - o.y, mixf(b->z0, b->z1, tm) - o.z);
@@ -347,10 +410,153 @@ static v3 floorLit(uniform const Frame &F, uniform const DishU * uniform D, v3 p
   float rim = sstep(F.H0 + 0.05f, F.H0 - 0.05f, h); key *= 1.0f - 0.22f * rim - 0.25f * exp(-sq((h - F.H0 + 0.01f) / 0.022f));
   Wav w = readWave(D, x, y);
   float ca = clamp(1.0f - F.caus * w.lap, 0.45f, 2.2f);
-  float v = (1.0f - 0.46f + 0.46f * key * ca) * ao;
+  float v = (1.0f - F.floorK + F.floorK * key * ca) * ao;
   v3 c = V3(v, v, v);
   if (D->nf > 0) { float a = u1 * 6.2831853f, b = sqrt(u2) * F.spread * 0.9f; v3 Kj = norm3(V3(F.kx + cos(a) * b, F.ky + sin(a) * b, F.kz)); c = c * mix3(V3(1, 1, 1), filmLight(D, p, Kj), F.cast); }
   return c;
+}
+
+/* ---- the drop -------------------------------------------------------------------------------------------------- */
+/* what a ray sees after glass or water has bent it: a wide white screen behind the subject, a quiet grey room around it */
+static v3 screen(uniform const Frame &F, v3 d) {
+  float c = d.x * F.c0.f[0] + d.y * F.c0.f[1] + d.z * F.c0.f[2]; float w = sstep(F.panel - F.panelS, F.panel + F.panelS, c);
+  v3 e = env(F, d) + V3(F.panelD * 0.94f, F.panelD * 0.98f, F.panelD); if (d.z < 0.0f) e = mix3(V3(0.90f, 0.935f, 0.95f), e, sstep(-0.10f, 0.0f, d.z)); return mix3(e, V3(1, 1, 1), w);
+}
+/* light that comes through the drop never outshines the white behind it, or it would burn a notch into the drop's edge */
+static inline v3 through(uniform const Frame &F, v3 d) { v3 e = screen(F, d); return V3(min(e.x, 0.95f), min(e.y, 0.97f), min(e.z, 0.98f)); }
+static inline float zread(uniform const Zone &Z, uniform const float * uniform m, float r, float z) {
+  float x = clamp(r / Z.dx - 0.5f, 0.0f, Z.nr - 1.001f), y = clamp((z - Z.tz0) / Z.dx - 0.5f, 0.0f, Z.nz - 1.001f); int ix = (int)x, iy = (int)y; float ax = x - ix, ay = y - iy; int i0 = iy * Z.nr + ix, i1 = i0 + Z.nr;
+  #pragma ignore warning(perf)
+  float v = (m[i0] * (1 - ax) + m[i0 + 1] * ax) * (1 - ay) + (m[i1] * (1 - ax) + m[i1 + 1] * ax) * ay; return v;
+}
+/* the same table through a smooth cubic, for the slope of the surface */
+static inline void zslope(uniform const Zone &Z, uniform const float * uniform m, float r, float z, float &gr, float &gz) {
+  float x = clamp(r / Z.dx - 0.5f, -0.5f, Z.nr - 2.001f), y = clamp((z - Z.tz0) / Z.dx - 0.5f, 1.0f, Z.nz - 2.001f); int ix = (int)floor(x), iy = (int)floor(y); float t = x - ix, s = y - iy;
+  float a[4], da[4], b[4], db[4];
+  a[0] = (1 - t) * (1 - t) * (1 - t) / 6; a[1] = (3 * t * t * t - 6 * t * t + 4) / 6; a[2] = (-3 * t * t * t + 3 * t * t + 3 * t + 1) / 6; a[3] = t * t * t / 6; da[0] = -(1 - t) * (1 - t) / 2; da[1] = (3 * t * t - 4 * t) / 2; da[2] = (-3 * t * t + 2 * t + 1) / 2; da[3] = t * t / 2;
+  b[0] = (1 - s) * (1 - s) * (1 - s) / 6; b[1] = (3 * s * s * s - 6 * s * s + 4) / 6; b[2] = (-3 * s * s * s + 3 * s * s + 3 * s + 1) / 6; b[3] = s * s * s / 6; db[0] = -(1 - s) * (1 - s) / 2; db[1] = (3 * s * s - 4 * s) / 2; db[2] = (-3 * s * s + 2 * s + 1) / 2; db[3] = s * s / 2;
+  gr = 0; gz = 0;
+  for (uniform int j = 0; j < 4; j++) { float v = 0, q = 0; int row = clamp(iy - 1 + j, 0, Z.nz - 1) * Z.nr;
+    for (uniform int i = 0; i < 4; i++) { int k = ix - 1 + i; k = select(k < 0, -1 - k, k); k = min(k, Z.nr - 1);
+      #pragma ignore warning(perf)
+      float w = m[row + k]; v += a[i] * w; q += da[i] * w; }
+    gr += b[j] * q; gz += db[j] * v; }
+}
+/* distance to the liquid (negative inside): the simulated body near the axis, the rippled pool further out, the filled bore above */
+static inline float zliq(uniform const Frame &F, uniform const DishU * uniform D, uniform const Zone &Z, v3 q, float r, float tm) {
+  float f = zread(Z, Z.p0, r, q.z); if (Z.p1 != NULL) f = mixf(f, zread(Z, Z.p1, r, q.z), tm);
+  if (r > Z.ra && q.z < F.zw + 0.06f) { float gx, gy; float h = surf(F, D, q, gx, gy); f = mixf(f, q.z - F.zw - h, sstep(Z.ra, Z.rb, r)); }
+  /* above the tip the liquid fills the bore and the small gap round the lip; it reaches into the glass so the two always touch */
+  uniform float w = 0.5f * (Z.ro - Z.ri); float up = q.z - Z.zt, bore = max(r - (Z.ri + 0.4f * w + Z.tp * 0.8f * max(up, 0.0f)), -up), lip = max(r - (Z.ro - 1e-5f), max(-up, up - 0.9f * w));
+  return select(up > 0.0f && r < Z.ro + Z.tp * up, min(bore, lip), min(f, min(bore, lip)));
+}
+static inline float zglass(uniform const Zone &Z, v3 q, float r, float &gr, float &gz) {
+  float up = max(q.z - Z.zt, 0.0f), ro = Z.ro + Z.tp * up, ri = Z.ri + Z.tp * 0.8f * up; float rm = 0.5f * (ro + ri), w = 0.5f * (ro - ri), a = r - rm, b = min(q.z - Z.zt - w, 0.0f); float l = sqrt(a * a + b * b) + 1e-9f; gr = a / l; gz = b / l; return l - w;
+}
+static void zoneCore(uniform const Frame &F, uniform const DishU * uniform D, v3 &o, v3 &d, v3 &thr, v3 &L, bool &alive, bool &bent, int med, float tm, float u1, float u2, v3 K, v3 Kw, uniform float ng, uniform int depth);
+/* the drop and the tip, mirrored in the water */
+static v3 zoneMirror(uniform const Frame &F, uniform const DishU * uniform D, v3 p, v3 rf, v3 e, float tm, float u1, float u2, v3 K, v3 Kw, uniform float ng) {
+  uniform const Zone &Z = F.z; float ox = p.x - Z.ax, oy = p.y - Z.ay, A = rf.x * rf.x + rf.y * rf.y + 1e-12f, B = ox * rf.x + oy * rf.y, C = ox * ox + oy * oy; uniform const float rc = 0.17f; float q = B * B - A * (C - rc * rc); v3 r = e;
+  cif (q > 0.0f && (B < 0.0f || C < rc * rc)) {
+    v3 o = p, d = rf, thr = V3(1, 1, 1), L = V3(0, 0, 0); bool al = true, bt = false; float t0 = (-B - sqrt(q)) / A; if (t0 > 0.0f) o = o + d * t0; else o = o + V3(0, 0, 1) * 3e-4f;
+    zoneCore(F, D, o, d, thr, L, al, bt, 0, tm, u1, u2, K, Kw, ng, 1); if (!al) r = L; else if (bt) r = L + thr * through(F, d);
+  }
+  return r;
+}
+static void zoneCore(uniform const Frame &F, uniform const DishU * uniform D, v3 &o, v3 &d, v3 &thr, v3 &L, bool &alive, bool &bent, int med, float tm, float u1, float u2, v3 K, v3 Kw, uniform float ng, uniform int depth) {
+  uniform const Zone &Z = F.z; bool go = alive; v3 pc = V3(mixf(Z.b.x0, Z.b.x1, tm), mixf(Z.b.y0, Z.b.y1, tm), mixf(Z.b.z0, Z.b.z1, tm)); uniform float dep = F.zw - F.zf; uniform const float off = 2.2e-4f; uniform const float rb = depth > 0 ? 0.175f : Z.rb;
+  for (uniform int ev = 0; ev < 18; ev++) {
+    if (!any(go)) break;
+    cif (go) {
+      float ox = o.x - Z.ax, oy = o.y - Z.ay, A = d.x * d.x + d.y * d.y + 1e-12f, B = ox * d.x + oy * d.y, C = ox * ox + oy * oy - rb * rb;
+      float ts = (-B + sqrt(max(B * B - A * C, 0.0f))) / A, tt = select(d.z > 1e-6f, (Z.z1 - o.z) / max(d.z, 1e-6f), 1e9f), tf = select(d.z < -1e-6f, (F.zf - o.z) / min(d.z, -1e-6f), 1e9f);
+      float tend = select(med == 2, min(tf, 2.0f), min(min(ts, tt), tf)); float t = 0, gr = 0, gz = 0, fl = 0; int hit = 0; bool m = true;
+      for (uniform int k = 0; k < 110; k++) {
+        if (!any(m)) break;
+        if (m) {
+          v3 q = o + d * t; float r = sqrt(sq(q.x - Z.ax) + sq(q.y - Z.ay)); fl = zliq(F, D, Z, q, r, tm); float fg = zglass(Z, q, r, gr, gz); v3 pv = q - pc; float fp = sqrt(dot3(pv, pv)) - Z.b.r;
+          float s = select(med == 1, -fg, min(select(med == 2, -fl, fl), min(fg, fp)));
+          if (s < 7e-5f) { hit = select(med == 1 || s == fg, 2, select(s == fp, 3, 1)); m = false; } else { t += max(s, 1.6e-4f); if (t > tend) m = false; }
+        }
+      }
+      if (med == 2) { float len = min(t, tend); thr = thr * exp3(V3(D->bg[0], D->bg[1], D->bg[2]) * (-len / dep)); }
+      if (med == 1) thr = thr * exp3(V3(-3.2f, -1.5f, -1.2f) * min(t, tend));      /* clear glass is a little cool where it is seen edge on */
+      cif (hit == 0) {
+        cif (med == 2) { v3 p = o + d * min(tf, 2.0f); L = L + thr * floorLit(F, D, p, tm, K, Kw, u1, u2); alive = false; }
+        else cif (med == 1) { L = L + thr * 0.85f; alive = false; }
+        else o = o + d * tend;
+        go = false;
+      } else cif (hit == 3) {
+        v3 p = o + d * t; v3 n = norm3(p - pc); L = L + thr * beadLook(F, D, &Z.b, tm, p, n, V3(0.90f, 0.95f, 0.97f), K); alive = false; go = false;
+      } else cif (hit == 2) {
+        v3 p = o + d * t; float r = sqrt(sq(p.x - Z.ax) + sq(p.y - Z.ay)) + 1e-9f; v3 n = V3((p.x - Z.ax) / r * gr, (p.y - Z.ay) / r * gr, gz);
+        if (med == 0 && Z.mk > 0.0f) {                                                 /* measuring marks etched on the front of the tip, every fifth one longer */
+          float up = p.z - Z.zt - 0.026f, th = atan2(p.x - Z.ax, p.y - Z.ay), k = floor(up / 0.0125f + 0.5f), l = 1.0f - sstep(0.0004f, 0.0009f, abs(up - 0.0125f * k)); int ki = (int)k;
+          float end = select(ki % 5 == 0, 0.55f, 0.02f); l = l * sstep(-0.64f, -0.60f, th) * (1.0f - sstep(end, end + 0.04f, th)); if (ki < 0) l = 0.0f; thr = thr * mix3(V3(1, 1, 1), V3(0.42f, 0.57f, 0.64f), Z.mk * l);
+        }
+        cif (med != 1) {
+          float n1 = select(med == 2, NW, 1.0f), ci = clamp(-dot3(d, n), 0.01f, 1.0f), fr = fresnel(ci, n1, ng); L = L + thr * screen(F, norm3(d + n * (2.0f * ci))) * fr; thr = thr * (1.0f - fr);
+          float eta = n1 / ng; d = norm3(d * eta + n * (eta * ci - sqrt(max(1.0f - eta * eta * (1.0f - ci * ci), 0.0f)))); o = p - n * off; med = 1;
+        } else {
+          v3 q = p + n * 4e-4f; float rq = sqrt(sq(q.x - Z.ax) + sq(q.y - Z.ay)); bool wet = zliq(F, D, Z, q, rq, tm) < 0.0f; float n2 = select(wet, NW, 1.0f), ci = clamp(dot3(d, n), 0.01f, 1.0f), eta = ng / n2, k2 = 1.0f - eta * eta * (1.0f - ci * ci);
+          cif (k2 <= 0.0f) { d = norm3(d - n * (2.0f * ci)); o = p - n * off; }
+          else { float fr = fresnel(ci, ng, n2); L = L + thr * (fr * 0.8f); thr = thr * (1.0f - fr); d = norm3(d * eta - n * (eta * ci - sqrt(k2))); o = p + n * off; med = select(wet, 2, 0); }
+        }
+        bent = true;
+      } else {
+        v3 p = o + d * t; float r = sqrt(sq(p.x - Z.ax) + sq(p.y - Z.ay)) + 1e-9f; float a0, b0; zslope(Z, Z.p0, r, p.z, a0, b0);
+        if (Z.p1 != NULL) { float a1, b1; zslope(Z, Z.p1, r, p.z, a1, b1); a0 = mixf(a0, a1, tm); b0 = mixf(b0, b1, tm); }
+        float il = rsqrt(max(a0 * a0 + b0 * b0, 1e-12f)); v3 n = V3((p.x - Z.ax) / r * a0 * il, (p.y - Z.ay) / r * a0 * il, b0 * il);
+        if (p.z > Z.zt + 1e-4f) n = V3((p.x - Z.ax) / r, (p.y - Z.ay) / r, 0);
+        if (r > Z.ra) { float gx, gy; float h = surf(F, D, p, gx, gy); n = norm3(mix3(n, norm3(V3(-gx, -gy, 1.0f)), sstep(Z.ra, Z.rb, r))); }
+        cif (med == 0) {
+          float ci = -dot3(d, n); if (ci < 0.02f) n = norm3(n - d * (0.03f - ci)); ci = clamp(-dot3(d, n), 0.02f, 1.0f); float fr = fresnel(ci, 1.0f, NW); v3 rf = d + n * (2.0f * ci);
+          bool pool = p.z < F.zw + 0.055f && n.z > 0.35f; v3 e = screen(F, norm3(rf));
+          cif (pool) { rf.z = max(rf.z, 0.03f); rf = norm3(rf); e = envWet(F, rf, sqrt(max(1.0f - n.z * n.z, 0.0f)) / max(n.z, 0.1f)); if (depth == 0) e = zoneMirror(F, D, p, rf, e, tm, u1, u2, K, Kw, ng); } else bent = true;
+          L = L + thr * e * fr; thr = thr * (1.0f - fr); float eta = 1.0f / NW; d = norm3(d * eta + n * (eta * ci - sqrt(max(1.0f - eta * eta * (1.0f - ci * ci), 0.0f)))); o = p - n * off; med = 2;
+        } else {
+          float ci = clamp(dot3(d, n), 0.01f, 1.0f), k2 = 1.0f - NW * NW * (1.0f - ci * ci);
+          cif (k2 <= 0.0f) { d = norm3(d - n * (2.0f * ci)); o = p - n * off; }
+          else { float fr = fresnel(ci, NW, 1.0f); L = L + thr * (fr * 0.7f); thr = thr * (1.0f - fr); d = norm3(d * NW - n * (NW * ci - sqrt(k2))); o = p + n * off; med = 0; }
+          bent = true;
+        }
+      }
+    }
+  }
+  if (go) { L = L + thr * (depth > 0 ? V3(0.9f, 0.93f, 0.94f) : screen(F, d)); alive = false; }
+}
+
+/* ---- glass slips ------------------------------------------------------------------------------------------------ */
+static inline void stain(uniform const Frame &F, uniform int map, float x, float y, v3 &S, v3 &J) {
+  uniform int n = F.sn; uniform float inv = n / (2.0f * F.shw); uniform const float * uniform m = F.sm + (uniform int64)map * n * n * 8; float fx = (x + F.shw) * inv - 0.5f, fy = (y + F.shw) * inv - 0.5f; bool in1 = fx > 0.0f && fy > 0.0f && fx < n - 1.001f && fy < n - 1.001f; S = V3(0, 0, 0); J = V3(0, 0, 0);
+  cif (in1) {
+    int ix = (int)fx, iy = (int)fy; float ax = fx - ix, ay = fy - iy; int i0 = (iy * n + ix) * 8, i1 = i0 + n * 8; float w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay, v[6];
+    #pragma ignore warning(perf)
+    for (uniform int k = 0; k < 6; k++) v[k] = m[i0 + k] * w00 + m[i0 + 8 + k] * w10 + m[i1 + k] * w01 + m[i1 + 8 + k] * w11;
+    S = V3(v[0], v[1], v[2]); J = V3(v[3], v[4], v[5]);
+  }
+}
+static void slips(uniform const Frame &F, v3 &o, v3 &d, v3 &thr, v3 &L, bool &alive, float tb, float u, uniform float ng) {
+  uniform const float Rs = F.sr, hh = F.sh * 0.5f, Rc = Rs - hh; v3 one = V3(1, 1, 1); bool dn = d.z <= 0.0f; float iz = 1.0f / select(abs(d.z) < 1e-5f, select(dn, -1e-5f, 1e-5f), d.z), A = d.x * d.x + d.y * d.y + 1e-12f, B = o.x * d.x + o.y * d.y, q = B * B - A * (o.x * o.x + o.y * o.y - Rs * Rs);
+  bool near = alive && q > 0.0f; q = sqrt(max(q, 0.0f)); float c0 = (-B - q) / A, c1 = (-B + q) / A;
+  for (uniform int i = 0; i < 2 * F.ns; i++) {
+    if (!any(near && alive)) break;
+    uniform int k = i < F.ns ? i : 2 * F.ns - 1 - i; uniform const Slip * uniform s = &F.sl[k]; if (s->a <= 0.0f) continue; bool on = near && alive && (i < F.ns ? dn : !dn);
+    float tA = (s->z + hh - o.z) * iz, tB = (s->z - hh - o.z) * iz; float t0 = max(max(min(tA, tB), c0), 0.0f), t1 = min(max(tA, tB), c1);
+    cif (on && t1 > t0 && t0 < tb) {
+      float x0 = o.x + d.x * t0, y0 = o.y + d.y * t0, r0 = sqrt(x0 * x0 + y0 * y0), x1 = o.x + d.x * t1, y1 = o.y + d.y * t1, r1 = sqrt(x1 * x1 + y1 * y1);
+      cif (r0 < Rc) {                                  /* through the faces */
+        float ci = clamp(abs(d.z), 0.02f, 1.0f), fr = fresnel(ci, 1.0f, ng); fr = 2.0f * fr / (1.0f + fr) * s->a; v3 rf = V3(d.x, d.y, -d.z); v3 e = V3(1.0f - 0.06f * F.slipE, 1.0f - 0.035f * F.slipE, 1.0f - 0.025f * F.slipE); if (rf.z > 0.0f) e = mix3(V3(1, 1, 1), mix3(env(F, rf), V3(1, 1, 1), 0.55f * (1.0f - sstep(0.15f, 0.75f, rf.z))), F.slipE);
+        L = L + thr * e * fr; thr = thr * (1.0f - fr); float cg = sqrt(1.0f - (1.0f - ci * ci) / (ng * ng)); v3 S, J; float tm = select(dn, t0, t1); stain(F, s->map, o.x + d.x * tm, o.y + d.y * tm, S, J); v3 ex = exp3(S * (-s->a / cg)); L = L + thr * J * (one - ex) * 0.96f; thr = thr * ex * mix3(one, V3(0.972f, 0.988f, 0.990f), s->a);
+        cif (r1 >= Rc) { float g = s->a * 0.42f; L = L + thr * V3(0.62f, 0.76f, 0.80f) * g; thr = thr * (1.0f - g); }       /* leaves through the far edge */
+      } else {                                         /* the polished edge: light that has run through the stained glass */
+        float v = clamp((o.z + d.z * t0 - s->z) / hh, -1.0f, 1.0f); float cr = sqrt(1.0f - v * v); v3 n = V3(x0 / r0 * cr, y0 / r0 * cr, v); float ci = clamp(-dot3(d, n), 0.03f, 1.0f), fr = fresnel(ci, 1.0f, ng); v3 rf = d + n * (2.0f * ci);
+        v3 Sa = V3(0, 0, 0); float len = min(c1 - c0, 1.4f); for (uniform int j = 0; j < 6; j++) { v3 S, J; float t = c0 + len * (j + u) / 6.0f; stain(F, s->map, o.x + d.x * t, o.y + d.y * t, S, J); Sa = Sa + S * (1.0f / 6.0f); }
+        v3 gl = exp3(Sa * -1.25f) * V3(0.80f, 0.905f, 0.925f) * (0.66f + 0.34f * cr); float cov = s->a * sat(cr * 3.0f); v3 col = screen(F, norm3(rf)) * fr + gl * (1.0f - fr); L = L + thr * col * cov; thr = thr * (1.0f - cov);
+        cif (max(thr.x, max(thr.y, thr.z)) < 0.01f) alive = false;
+      }
+    }
+  }
 }
 
 /* everything that can happen to a ray inside one dish, in the dish's own coordinates */
@@ -431,6 +637,7 @@ static void dishPath(uniform const Frame &F, uniform const DishU * uniform D, v3
             cif (q < 1e8f) { v3 pb = p + rf * q; e = beadLook(F, D, &D->b[i], tm, pb, ballN(&D->b[i], tm, pb), groundUnder(D, p.x, p.y), K); }
           }
           if (D->nf > 0) e = e * filmLight(D, p, V3(rf.x, rf.y, max(rf.z, 0.15f)));
+          if (F.z.on > 0) e = zoneMirror(F, D, p, rf, e, tm, u1, u2, K, Kw, ng);
           L = L + thr * e * fr; thr = thr * (1.0f - fr);
           float eta = 1.0f / NW, k2 = 1.0f - (1.0f / (NW * NW)) * (1.0f - ci * ci);
           d = norm3(d * eta + n * (eta * ci - sqrt(max(k2, 0.0f)))); o = p; o.z = min(o.z, F.zw + 0.03f); med = 2;
@@ -485,12 +692,13 @@ static void dishPath(uniform const Frame &F, uniform const DishU * uniform D, v3
           v3 q = o + d * (t * 0.5f); Tex8 m = readMap3(D, D->map, D->nz / 2, q.x, q.y); float k = D->nz * min(t * 1.6f / (F.zw - F.zf), 1.5f);
           v3 one = V3(1, 1, 1), ex = exp3(m.s * (-k)); L = L + thr * m.j * (one - ex); thr = thr * ex;
         } else water(F, D, o, d, t, u, thr, L, 1.0f);
+        if (F.dye.on > 0) dyeMarch(F, o, d, t, u2, thr, L);
         v3 p = o + d * t;
         cif (tb <= t) {
           foreach_unique (q in ib) { v3 n = ballN(&D->b[q], tm, p); L = L + thr * beadLook(F, D, &D->b[q], tm, p, n, groundUnder(D, p.x, p.y), Kw); }
           inn = false; alive = false;
         } else cif (tz <= tc) {
-          cif (d.z < 0.0f) { L = L + thr * floorLit(F, D, p, tm, K, Kw, u1, u2); inn = false; alive = false; }
+          cif (d.z < 0.0f) { v3 fl = floorLit(F, D, p, tm, K, Kw, u1, u2); if (F.dye.on > 0) fl = fl * dyeShade(F, p); L = L + thr * fl; inn = false; alive = false; }
           else {
             float ci = clamp(d.z, 0.001f, 1.0f), eta = NW; float k2 = 1.0f - eta * eta * (1.0f - ci * ci);
             cif (k2 <= 0.0f) { d.z = -d.z; o = p; o.z -= 2e-4f; }
@@ -507,9 +715,36 @@ static void dishPath(uniform const Frame &F, uniform const DishU * uniform D, v3
   if (inn) { L = L + thr * 0.75f; alive = false; }
 }
 
+/* ---- the pearl in deep, still water on a white field ----------------------------------------------------------- */
+static v3 field(uniform const Frame &F, v3 d) {                     /* a light box seen through water: white, a breath cooler towards the edges and below */
+  float c = 1.0f / max(d.x * F.c0.f[0] + d.y * F.c0.f[1] + d.z * F.c0.f[2], 0.2f), x = (d.x * F.c0.r[0] + d.y * F.c0.r[1] + d.z * F.c0.r[2]) * c / F.c0.th, y = (d.x * F.c0.u[0] + d.y * F.c0.u[1] + d.z * F.c0.u[2]) * c / F.c0.th;
+  float r = sqrt(x * x * 0.36f + sq(y - 0.25f)), a = F.shadeK * sstep(0.35f, 1.9f, r); return V3(1.0f - 0.95f * a, 1.0f - 0.50f * a, 1.0f - 0.36f * a);
+}
+static v3 dyeThrough(uniform const Frame &F, v3 p, v3 d, float u, uniform float far, uniform int N) { v3 th = V3(1, 1, 1), l = V3(0, 0, 0); uniform float ds = far / N; float a = 0; v3 S = V3(0, 0, 0);
+  for (uniform int i = 0; i < N; i++) { float c, h, up, dn; v3 q = p + d * (ds * (i + u)); dyeAt(F.dye, q, c, h, up, dn); bool in1 = abs(q.x - F.dye.cx) < F.dye.hw && abs(q.y - F.dye.cy) < F.dye.hy && q.z > F.dye.z0 && q.z < F.dye.z1; c = select(in1, c, 0.0f); h = clamp(h, 0.0f, 2.999f); int j = (int)h; float f = h - j; v3 A, B;
+    #pragma ignore warning(perf)
+    A = V3(F.dye.S[j * 3], F.dye.S[j * 3 + 1], F.dye.S[j * 3 + 2]);
+    #pragma ignore warning(perf)
+    B = V3(F.dye.S[j * 3 + 3], F.dye.S[j * 3 + 4], F.dye.S[j * 3 + 5]);
+    S = S + mix3(A, B, f) * (c * F.dye.k * ds); }
+  return exp3(S * -1.0f); }
+static v3 deepShot(uniform const Frame &F, uniform const DishU * uniform D, v3 o, v3 d, float tm, float u1, float u2, float u3, v3 K) {
+  v3 L = V3(0, 0, 0), thr = V3(1, 1, 1); float tp = hitBall(&F.fly[0], tm, o, d); bool on = tp < 1e8f;
+  if (F.dye.on > 0 && F.dye.nx > 1) dyeMarch(F, o, d, tp, u3, thr, L);
+  cif (on) {
+    v3 p = o + d * tp, n = ballN(&F.fly[0], tm, p); v3 c = beadLook(F, D, &F.fly[0], tm, p, n, V3(0.92f, 0.95f, 0.97f), K);
+    if (F.dye.on > 0 && F.dye.nx > 1) { float ph = 6.2831853f * u1, sr = sqrt(u2), cz = sqrt(1.0f - u2); v3 a = norm3(abs(n.z) < 0.9f ? cross3(n, V3(0, 0, 1)) : cross3(n, V3(1, 0, 0))), b = cross3(n, a); v3 w = n * cz + a * (sr * cos(ph)) + b * (sr * sin(ph)); c = c * mix3(V3(1, 1, 1), dyeThrough(F, p + n * 0.0015f, w, u3, 0.09f, 8), 0.9f); }
+    L = L + thr * c;
+  } else L = L + thr * field(F, d);
+  /* small bubbles: clear, with the dark rim that air has in water */
+  for (uniform int i = 1; i < F.nfly; i++) { uniform const Ball * uniform b = &F.fly[i]; if (b->kind != 2) continue;
+    v3 q = o - V3(mixf(b->x0, b->x1, tm), mixf(b->y0, b->y1, tm), mixf(b->z0, b->z1, tm)); float B = dot3(q, d), m2 = (dot3(q, q) - B * B) / (b->r * b->r);
+    cif (m2 < 1.0f && -B < tp) { float m = sqrt(m2); float k = 1.0f - 0.62f * sstep(0.52f, 0.97f, m) * (1.0f - 0.35f * sstep(0.94f, 1.0f, m)); v3 e = q + d * (-B - sqrt(1.0f - m2) * b->r); float g = exp(-(sq(e.x / b->r + 0.42f) + sq(e.z / b->r - 0.52f)) * 34.0f); L = L * V3(k * 0.97f, mixf(k, 1.0f, 0.10f), mixf(k, 1.0f, 0.16f)) + V3(1, 1, 1) * (0.55f * g); } }
+  return L;
+}
 static v3 radiance(uniform const Frame &F, uniform const DishU D[], uniform const int cand[], uniform int nc, v3 o, v3 d, float tm, float u1, float u2, float u3, uniform float ng) {
   v3 L = V3(0, 0, 0), thr = V3(1, 1, 1); bool alive = true, seen = false; int last = -1;
-  v3 K = norm3(V3(F.kx, F.ky, F.kz)); v3 Kw = V3(K.x / NW, K.y / NW, 0); Kw.z = sqrt(1.0f - Kw.x * Kw.x - Kw.y * Kw.y);
+  v3 K = norm3(V3(F.kx, F.ky, F.kz)); if (F.dye.on == 2) return deepShot(F, &D[0], o, d, tm, u1, u2, u3, K); v3 Kw = V3(K.x / NW, K.y / NW, 0); Kw.z = sqrt(1.0f - Kw.x * Kw.x - Kw.y * Kw.y);
   /* beads still in the air */
   float tb = 1e9f; int ib = -1;
   if (F.ndrop > 0) {
@@ -519,6 +754,12 @@ static v3 radiance(uniform const Frame &F, uniform const DishU D[], uniform cons
   for (uniform int i = 0; i < F.nfly; i++) if (F.fly[i].kind == 0) { float q = hitBall(&F.fly[i], tm, o, d); if (q < tb) { tb = q; ib = i; } }
   for (uniform int c = 0; c < nc; c++) if (D[cand[c]].nf > 0) lifted(F, &D[cand[c]], o, d, F.H0, 9.0f, tb, u3, thr, L, K, true, seen);
   for (uniform int i = 0; i < 1; i++) if (nc > 0 && D[cand[0]].nf > 0) { tb = 1e9f; ib = -1; for (uniform int j = 0; j < F.nfly; j++) if (F.fly[j].kind == 0) { float q = hitBall(&F.fly[j], tm, o, d); if (q < tb) { tb = q; ib = j; } } }
+  bool bent = false;
+  if (F.ns > 0) slips(F, o, d, thr, L, alive, tb, u3, ng);
+  if (F.z.on > 0) {
+    uniform const Zone &Z = F.z; float ox = o.x - Z.ax, oy = o.y - Z.ay, A = d.x * d.x + d.y * d.y + 1e-12f, B = ox * d.x + oy * d.y, q = B * B - A * (ox * ox + oy * oy - Z.rb * Z.rb); float te = (-B - sqrt(max(q, 0.0f))) / A;
+    cif (q > 0.0f && B < 0.0f && o.z + d.z * te > F.zw - 0.012f && o.z + d.z * te < Z.z1) { o = o + d * max(te, 0.0f); zoneCore(F, &D[0], o, d, thr, L, alive, bent, 0, tm, u1, u2, K, Kw, ng, 0); }
+  }
   for (uniform int k = 0; k < 4; k++) {
     if (!any(alive)) break;
     cif (alive) {
@@ -540,7 +781,7 @@ static v3 radiance(uniform const Frame &F, uniform const DishU D[], uniform cons
         cif (tt < 1e8f) {
           v3 p = o + d * tt;
           L = L + thr * table(F, D, cand, nc, p, tm, u1, u2);
-        } else L = L + thr * 1.0f;
+        } else { if (bent) L = L + thr * through(F, d); else L = L + thr * 1.0f; }
         alive = false;
       } else {
         foreach_unique (c in id) {
@@ -554,7 +795,7 @@ static v3 radiance(uniform const Frame &F, uniform const DishU D[], uniform cons
       }
     }
   }
-  if (alive) L = L + thr;
+  if (alive) { if (bent) L = L + thr * through(F, d); else L = L + thr; }
   return L;
 }
 
@@ -582,7 +823,7 @@ export void trace_tile(uniform const Frame &F, uniform const DishU D[], uniform 
       v3 cf = V3(mixf(F.c0.f[0], F.c1.f[0], tm), mixf(F.c0.f[1], F.c1.f[1], tm), mixf(F.c0.f[2], F.c1.f[2], tm));
       v3 dir = cf + cr * (nx * th) + cu * (ny * th);
       v3 lo = cr * (lr * cos(la)) + cu * (lr * sin(la));
-      v3 o = co + lo, d = norm3(dir * F.focus - lo);
+      v3 o = co + lo, d = norm3(dir * (F.focus / max(1.0f + F.tfx * nx * th + F.tfy * ny * th, 0.08f)) - lo);
       uniform int ch = s % 3; uniform float ng = NG0 + 0.022f * (ch - 1);
       v3 c = radiance(F, D, cand, nc, o, d, tm, q[5], q[6], fract(q[5] * 7.31f + q[3]), ng);
       c = V3(min(c.x, 12.0f), min(c.y, 12.0f), min(c.z, 12.0f));

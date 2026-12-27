@@ -1,0 +1,11 @@
+__pycache__/
+drop/drop
+drop/drop.bin
+drop/drop.phi0
+drop/drop.set
+ink/deep/
+ink/days/
+ink/meal.npy
+ink/ink.o
+ink/ink_ispc.h
+ink/libink.so

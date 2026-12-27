@@ -50,6 +50,17 @@ void api_waveout(const float *b, float *o, const float *mask, int N) {
   #pragma omp parallel for schedule(static)
   for (int k = 0; k < 4; k++) { int y0 = std::max(1, N * k / 4), y1 = std::min(N - 1, N * (k + 1) / 4); ispc::wave_out(b, o, mask, N, y0, y1); }
 }
+/* pack one moment of the dye: amount and hue as stored, light from above and from below added up on the way */
+void api_dye(const uint8_t *c, const uint8_t *h, int nx, int ny, int nz, float k, uint32_t *o) {
+  const int A = nx * ny; float lut[256]; for (int i = 0; i < 256; i++) lut[i] = (i / 255.f) * (i / 255.f) * k;
+  #pragma omp parallel for schedule(static)
+  for (int y = 0; y < ny; y++) {
+    std::vector<float> s(nx, 0.f);
+    for (int z = nz - 1; z >= 0; z--) { const uint8_t *cc = c + (size_t)z * A + (size_t)y * nx, *hh = h + (size_t)z * A + (size_t)y * nx; uint32_t *q = o + (size_t)z * A + (size_t)y * nx; for (int x = 0; x < nx; x++) { float a = lut[cc[x]]; q[x] = cc[x] | (uint32_t)hh[x] << 8 | (uint32_t)(255.f * expf(-s[x] - .5f * a) + .5f) << 16; s[x] += a; } }
+    std::fill(s.begin(), s.end(), 0.f);
+    for (int z = 0; z < nz; z++) { const uint8_t *cc = c + (size_t)z * A + (size_t)y * nx; uint32_t *q = o + (size_t)z * A + (size_t)y * nx; for (int x = 0; x < nx; x++) { float a = lut[cc[x]]; q[x] |= (uint32_t)(255.f * expf(-s[x] - .5f * a) + .5f) << 24; s[x] += a; } }
+  }
+}
 /* cull dishes per tile by projecting a generous bounding ball, then trace */
 void api_trace(const ispc::Frame *F, const ispc::DishU *D, int nd, float *out) {
   const int TW = 64, TH = 32; int W = F->W, H = F->H, nx = (W + TW - 1) / TW, ny = (H + TH - 1) / TH;

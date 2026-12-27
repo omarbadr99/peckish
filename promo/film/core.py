@@ -38,10 +38,13 @@ class DishU(C.Structure):
     _fields_ = [(k, F) for k in ('x0', 'y0', 'x1', 'y1', 's', 'sx', 'sy', 'seed')] + [('map', C.c_void_p), ('mapB', C.c_void_p), ('wave', C.c_void_p),
         ('mcx', F), ('mcy', F), ('mh', F), ('mn', I), ('nz', I), ('fx', F), ('fy', F), ('fr', F), ('fw', F), ('wamp', F), ('wn', I),
         ('bg', F * 3), ('bgB', F * 3), ('thS', F * 3), ('thJ', F * 3), ('thSB', F * 3), ('thJB', F * 3), ('nb', I), ('b', Ball * 8), ('nf', I), ('film', Film * 4), ('fmap', C.c_void_p), ('fn', I), ('fcx', F), ('fcy', F), ('fhw', F), ('ox', F), ('oy', F)]
+class Zone(C.Structure): _fields_ = [(k, I) for k in ('on', 'nr', 'nz')] + [(k, F) for k in ('ax', 'ay', 'rb', 'ra', 'tz0', 'z1', 'dx', 'zt', 'ro', 'ri', 'tp', 'mk')] + [('b', Ball), ('p0', C.c_void_p), ('p1', C.c_void_p)]
+class Dye(C.Structure): _fields_ = [(k, I) for k in ('on', 'nx', 'ny', 'nz', 'steps')] + [(k, F) for k in ('cx', 'cy', 'hw', 'hy', 'z0', 'z1', 'k', 'amb', 'top', 'bot', 'sha')] + [('S', F * 12), ('J', F * 12), ('Fl', F * 3), ('m', C.c_void_p)]
+class Slip(C.Structure): _fields_ = [('z', F), ('a', F), ('map', I)]
 class Frame(C.Structure):
-    _fields_ = [('c0', Cam), ('c1', Cam), ('W', I), ('H', I), ('spp', I), ('seed', I)] + [(k, F) for k in ('lens', 'focus', 'expo', 'H0', 'zw', 'zf', 'menis', 'caus', 'kx', 'ky', 'kz', 'ksoft', 'spread', 'tableK', 'vign', 'slices', 'par', 'wallTint', 'room0', 'room1', 'room2', 'wet', 'sheet', 'cast', 'filmk', 'bend', 'horizon', 'glare')] + [('nl', I), ('l', Lamp * 8), ('ndrop', I), ('nfly', I), ('fly', Ball * 24), ('bn', C.c_void_p)]
+    _fields_ = [('c0', Cam), ('c1', Cam), ('W', I), ('H', I), ('spp', I), ('seed', I)] + [(k, F) for k in ('lens', 'focus', 'expo', 'H0', 'zw', 'zf', 'menis', 'caus', 'kx', 'ky', 'kz', 'ksoft', 'spread', 'tableK', 'vign', 'slices', 'par', 'wallTint', 'room0', 'room1', 'room2', 'wet', 'sheet', 'cast', 'filmk', 'bend', 'horizon', 'glare')] + [('nl', I), ('l', Lamp * 8), ('ndrop', I), ('nfly', I), ('fly', Ball * 24), ('bn', C.c_void_p)] + [(k, F) for k in ('tfx', 'tfy', 'panel', 'panelS', 'panelD', 'aoK', 'floorK')] + [('fsteps', I), ('z', Zone), ('dye', Dye), ('ns', I), ('sn', I)] + [(k, F) for k in ('sr', 'sh', 'shw', 'pearl', 'shadeK', 'slipE')] + [('sl', Slip * 4), ('sm', C.c_void_p)]
 L.api_trace.argtypes = [C.POINTER(Frame), C.POINTER(DishU), I, C.c_void_p]
-L.api_wave.argtypes = [C.c_void_p] * 4 + [I, F, F, F]; L.api_push.argtypes = [C.c_void_p, I, F, F, F, F]; L.api_waveout.argtypes = [C.c_void_p] * 3 + [I]
+L.api_dye.argtypes = [C.c_void_p, C.c_void_p, I, I, I, F, C.c_void_p]; L.api_wave.argtypes = [C.c_void_p] * 4 + [I, F, F, F]; L.api_push.argtypes = [C.c_void_p, I, F, F, F, F]; L.api_waveout.argtypes = [C.c_void_p] * 3 + [I]
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 def look(cam, eye, at, fov, up=(0, -1e-3, 1), roll=0):
     eye = np.asarray(eye, float); f = unit(np.asarray(at, float) - eye); r = np.cross(up, f)
@@ -56,7 +59,7 @@ BN = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bn.npy'))
 def frame(W, H, spp=8, seed=1):
     f = Frame(); f.W, f.H, f.spp, f.seed = W, H, spp, seed; f.bn = BN.ctypes.data
     f.lens = 0; f.focus = 3; f.expo = 1.0; f.H0 = 0.235; f.zw = 0.088; f.zf = 0.022; f.menis = 0.010; f.caus = 0.02
-    f.kx, f.ky, f.kz = -0.47, -0.56, 0.68; f.ksoft = 0.16; f.spread = 0.20; f.tableK = 0.42; f.slices = 4; f.par = 0.02; f.wallTint = 1.0; f.room0, f.room1, f.room2 = 0.10, 0.34, 0.20; f.wet = 0.25; f.sheet = 0.45; f.cast = 0.55; f.filmk = 1.0; f.bend = 0.5; f.horizon = 0.85; f.glare = 0.06
+    f.kx, f.ky, f.kz = -0.47, -0.56, 0.68; f.ksoft = 0.16; f.spread = 0.20; f.tableK = 0.42; f.slices = 4; f.par = 0.02; f.wallTint = 1.0; f.room0, f.room1, f.room2 = 0.10, 0.34, 0.20; f.wet = 0.25; f.sheet = 0.45; f.cast = 0.55; f.filmk = 1.0; f.bend = 0.5; f.horizon = 0.85; f.glare = 0.06; f.aoK = 1.0; f.floorK = 0.46; f.panel = 0.64; f.panelS = 0.16; f.panelD = 0.30; f.shadeK = 0.10; f.slipE = 1.0
     lamp(f.l[0], (-0.47, -0.56, 0.68), 0.34, 0.22, 0.03, 5.0); lamp(f.l[1], (0.85, -0.25, 0.42), 0.10, 0.45, 0.03, 2.2); lamp(f.l[2], (-0.10, -0.13, 1.0), 0.055, 0.035, 0.006, 6.0); f.nl = 3
     return f
 def thread_ink(pal, mat, kk=1.0):

@@ -57,6 +57,8 @@ None of these needs a credit in the video.
 
 ## Files
 
+The renderer here is shared with the clinical cut in `../clinical`. The parts only that film uses (`Zone`, `Dye` and `Slip` in `src/trace.ispc`) are off in this one.
+
 - `film.py`: timing, camera and motion. Change the film here.
 - `sound.py`: effects, music and mix.
 - `core.py`: Python side of the renderer.
