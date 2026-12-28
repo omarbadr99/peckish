@@ -1,0 +1,30 @@
+{
+  "id": "peckish",
+  "name": "Peckish",
+  "short_name": "Peckish",
+  "description": "Your family's meals, one glass dish a day.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["food", "health", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Log something", "url": "./?go=log", "icons": [{ "src": "icons/shortcut-log.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Calendar", "url": "./?go=calendar", "icons": [{ "src": "icons/shortcut-calendar.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Recipe book", "url": "./?go=recipes", "icons": [{ "src": "icons/shortcut-recipes.png", "sizes": "96x96", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "screenshots/day.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A day as a dish" },
+    { "src": "screenshots/calendar.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A month of dishes" },
+    { "src": "screenshots/recipe.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Recipes sized for each person" }
+  ]
+}

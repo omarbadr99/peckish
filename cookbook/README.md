@@ -16,7 +16,7 @@ This folder is the one place where ingredients and recipes live. The app never s
 
 ```sh
 node cookbook/check.mjs   # check, and write REPORT.md
-node cookbook/build.mjs   # check, then write draft/cookbook.js
+node cookbook/build.mjs   # check, then write draft/cookbook.js and tell phones there is a new version
 ```
 
 Both need only Node 18 or later. Run `check` after every edit; `build` refuses to write when there are errors.

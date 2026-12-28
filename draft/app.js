@@ -11,7 +11,7 @@ const pad = n => String(n).padStart(2, '0');
 const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const dateOf = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
-const TODAY = isoOf(new Date());
+let TODAY = isoOf(new Date());   /* moves on while the app stays open, see wake() */
 const dayName = iso => dateOf(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.32,.72,0,1)';
@@ -46,20 +46,23 @@ function babyEntry(slot, recipe, r, st) {
   return freeEntry(slot, x.n, x.k, x.p, x.f, x.c, x.b, st);
 }
 
+/* A day's meals picked from the recipe book. The same date always gives the same meals. */
+const pk = (a, r) => a[Math.floor(r() * a.length)];
+const dayRng = iso => D.rng(D.hashS('seed' + iso));
+function planFor(members, st, r) {
+  const [rb, rl, rd, rs] = ['b', 'l', 'd', 's'].map(byslot), O = members.omar, U = members.ruba;
+  const bo = pk(rb, r), br = r() < 0.5 ? bo : pk(rb, r), l = pk(rl, r), d = pk(rd, r), so = pk(rs, r), sr = pk(rs, r);
+  return {
+    omar: [mkEntry(O, 'b', bo.id, st), mkEntry(O, 'l', l.id, st)].concat(r() < 0.7 ? [mkEntry(O, 's', so.id, st)] : [], [mkEntry(O, 'd', d.id, st)]),
+    ruba: [mkEntry(U, 'b', br.id, st), mkEntry(U, 'l', l.id, st)].concat(r() < 0.55 ? [mkEntry(U, 's', sr.id, st)] : [], [mkEntry(U, 'd', d.id, st)]),
+    rhea: [babyEntry('b', null, r, st), babyEntry('l', l, r, st), babyEntry('s', null, r, st), babyEntry('d', d, r, st)],
+  };
+}
 function seedDays(members) {
   const days = {};
-  const pk = (a, r) => a[Math.floor(r() * a.length)];
-  const [rb, rl, rd, rs] = ['b', 'l', 'd', 's'].map(byslot);
   for (let i = -46; i <= 1; i++) {
-    const iso = addDays(TODAY, i), r = D.rng(D.hashS('seed' + iso));
-    const past = i < 0, st = past ? 'eaten' : 'planned';
-    const bo = pk(rb, r), br = r() < 0.5 ? bo : pk(rb, r), l = pk(rl, r), d = pk(rd, r), so = pk(rs, r), sr = pk(rs, r);
-    const O = members.omar, U = members.ruba;
-    const e = {
-      omar: [mkEntry(O, 'b', bo.id, st), mkEntry(O, 'l', l.id, st)].concat(r() < 0.7 ? [mkEntry(O, 's', so.id, st)] : [], [mkEntry(O, 'd', d.id, st)]),
-      ruba: [mkEntry(U, 'b', br.id, st), mkEntry(U, 'l', l.id, st)].concat(r() < 0.55 ? [mkEntry(U, 's', sr.id, st)] : [], [mkEntry(U, 'd', d.id, st)]),
-      rhea: [babyEntry('b', null, r, st), babyEntry('l', l, r, st), babyEntry('s', null, r, st), babyEntry('d', d, r, st)],
-    };
+    const iso = addDays(TODAY, i), r = dayRng(iso), past = i < 0;
+    const e = planFor(members, past ? 'eaten' : 'planned', r);
     if (past) {
       if (r() < 0.08) { const who = r() < 0.5 ? 'omar' : 'ruba'; e[who][Math.floor(r() * 2)].st = 'skipped'; }
       if (r() < 0.22) { const x = pk(EXTRAS, r), who = r() < 0.6 ? 'omar' : 'ruba'; e[who].push(freeEntry('s', x[0], x[1], x[2], x[3], x[4], x[5], 'eaten', 'chat')); }
@@ -69,7 +72,7 @@ function seedDays(members) {
       e.omar.forEach(x => { if (x.slot === 's') x.st = 'eaten'; });
       e.rhea.forEach(x => { if (x.slot === 's') x.st = 'eaten'; });
     }
-    days[iso] = { e, chat: [] };
+    days[iso] = past ? { e, chat: [] } : { e, chat: [], pl: 1 };
   }
   /* Three earlier conversations, so the history has something in it. */
   const at = (iso, h, m) => dateOf(iso).getTime() + (h * 60 + m) * 60000;
@@ -105,14 +108,35 @@ function freshState() {
   };
   return { v: 1, me: 'omar', scope: 'omar', tab: 'home', members, days: seedDays(members) };
 }
-let ST;
-try { ST = JSON.parse(localStorage.getItem(KEY)); } catch (e) { ST = null; }
-if (!ST || ST.v !== 1 || !ST.days || !ST.days[TODAY]) ST = freshState();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+/* What was logged is never thrown away. Only a saved state that can't be read is replaced, and it is set aside first. */
+const readState = raw => { try { const s = JSON.parse(raw); return s && s.v === 1 && s.days && s.members ? s : null; } catch (e) { return null; } };
+let seen = null;   /* the saved text as this window last knew it */
+try { seen = localStorage.getItem(KEY); } catch (e) {}
+let ST = readState(seen);
+if (!ST) { if (seen) { try { localStorage.setItem(KEY + '.unread', seen); } catch (e) {} } ST = freshState(); }
+function save() {
+  const put = () => { const raw = JSON.stringify(ST); localStorage.setItem(KEY, raw); seen = raw; };
+  try { put(); return; } catch (e) { if (!/quota/i.test(e.name)) return; }
+  /* The space this phone gives the app is full. The oldest photos in the conversations go first, the log stays. */
+  const shots = Object.keys(ST.days).sort().flatMap(iso => ST.days[iso].chat.filter(x => x.img));
+  while (shots.length) { shots.splice(0, 10).forEach(x => { delete x.img; }); try { put(); return; } catch (e) {} }
+  toast("This phone has no space left, so that wasn't saved");
+}
 
 /* ───────── Selectors ───────── */
 const prof = m => ST.members[m];
 const dayRec = iso => (ST.days[iso] = ST.days[iso] || { e: { omar: [], ruba: [], rhea: [] }, chat: [] });
+/* Today and tomorrow always have a plan. Each day is filled once, empty slots only, so nothing already there changes. */
+function fillPlan() {
+  let added = false;
+  [TODAY, addDays(TODAY, 1)].forEach(iso => {
+    const day = dayRec(iso); if (day.pl) return;
+    const plan = planFor(ST.members, 'planned', dayRng(iso));
+    MEMBERS.forEach(m => plan[m].forEach(x => { if (!day.e[m].some(y => y.slot === x.slot)) day.e[m].push(x); }));
+    day.pl = 1; added = true;
+  });
+  return added;
+}
 const ents = (iso, m) => (ST.days[iso] ? ST.days[iso].e[m] || [] : []);
 const eaten = (iso, m) => ents(iso, m).filter(x => x.st === 'eaten');
 function totals(iso, m) { const t = { k: 0, p: 0, f: 0, c: 0, b: 0, n: 0 }; eaten(iso, m).forEach(x => { t.k += x.k; t.p += x.p; t.f += x.f; t.c += x.c; t.b += x.b; t.n++; }); return t; }
@@ -169,12 +193,46 @@ function render(opt) {
   $('#whoName').textContent = ST.scope === 'family' ? 'Family' : prof(ST.scope).name;
   if (ST.tab === 'home') renderHome(opt || {}); else if (ST.tab === 'cal') renderCal(); else renderBook();
 }
-let toastT = 0, toastUndo = null;
-function toast(text, undo) {
-  $('#toastText').textContent = text; toastUndo = undo || null; $('#toastBtn').hidden = !undo;
-  $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), undo ? 5000 : 3200);
+let toastT = 0, toastAct = null;
+function toast(text, act, label) {
+  $('#toastText').textContent = text; toastAct = act || null; $('#toastBtn').hidden = !act; $('#toastBtn').textContent = label || 'Undo';
+  $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), label ? 12000 : act ? 5000 : 3200);
 }
-$('#toastBtn').onclick = () => { if (toastUndo) toastUndo(); $('#toast').classList.remove('on'); };
+$('#toastBtn').onclick = () => { $('#toast').classList.remove('on'); if (toastAct) toastAct(); };
+
+/* ───────── Back ─────────
+   Every open layer (another tab, a sheet, settings, the conversation, its history) is one step in the browser's
+   history, so the phone's back button or swipe closes the top one instead of leaving the app. */
+const alone = window.self === window.top, layers = [];
+let stepping = 0, stepT = 0;
+function layer(close) { layers.push(close); step(); }
+function unlayer(close) { const i = layers.lastIndexOf(close); if (i >= 0) { layers.splice(i, 1); step(); } }
+function step() {
+  if (!alone) return;
+  clearTimeout(stepT);
+  stepT = setTimeout(() => {
+    if (stepping) return;
+    const at = (history.state && history.state.depth) || 0;
+    for (let i = at + 1; i <= layers.length; i++) history.pushState({ depth: i }, '');
+    if (layers.length < at) { stepping = setTimeout(() => { stepping = 0; }, 600); history.go(layers.length - at); }
+  });
+}
+if (alone) {
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', e => {
+    if (stepping) { clearTimeout(stepping); stepping = 0; step(); return; }
+    const to = (e.state && e.state.depth) || 0;
+    /* When the phone has already animated the swipe, the layer goes away at once. */
+    while (layers.length > to) layers.pop()(e.hasUAVisualTransition === true);
+    step();
+  });
+}
+const toHome = () => { setTab('home'); window.scrollTo(0, 0); render(); };
+function setTab(t) {
+  const was = layers.includes(toHome);
+  ST.tab = t; save();
+  if (t === 'home') unlayer(toHome); else if (!was) { layers.unshift(toHome); step(); }
+}
 
 /* ───────── Home ───────── */
 function statsHTML(m) {
@@ -187,7 +245,7 @@ function statsHTML(m) {
 }
 function nextCardHTML(m) {
   const nx = nextMeal(m);
-  if (!nx) return '<article class="card"><p class="done-note">' + ICON.check + 'Nothing else planned. Tap the dish to log or plan something.</p></article>';
+  if (!nx) return '<article class="card"><p class="done-note">' + ICON.check + 'Nothing else planned. Tap the dish to log ' + (helper() ? 'or plan ' : '') + 'something.</p></article>';
   const e = nx.e, r = e.r ? R(e.r) : null;
   const who = m === ST.me ? 'Your next meal' : prof(m).name + "'s next meal";
   return '<article class="card fade-in">' +
@@ -201,7 +259,7 @@ function renderHome(opt) {
   const m = ST.scope;
   if (m === 'family') return renderFamily(opt);
   view.innerHTML = '<section class="home"><button class="dish-btn" type="button" id="bigDish" aria-label="' + esc(prof(m).name) + "'s dish today. Open the conversation" + '"></button>' +
-    statsHTML(m) + '<p class="hint">Tap the dish to log something or ask</p>' + nextCardHTML(m) + '</section>';
+    statsHTML(m) + '<p class="hint">Tap the dish to log something' + (helper() ? ' or ask' : '') + '</p>' + nextCardHTML(m) + '</section>';
   const cv = cvFor(homeCv, m); $('#bigDish').appendChild(cv);
   paint(cv, TODAY, m, opt.animate);
   $$('[data-thumb]').forEach(c => paintRecipe(c, c.dataset.thumb, m));
@@ -226,34 +284,50 @@ function renderFamily(opt) {
   $$('[data-thumb]').forEach(c => paintRecipe(c, c.dataset.thumb, 'omar'));
 }
 
-/* Logging from the plan */
-function logPlanned(iso, list) {
+/* Logging from the plan. extra: ids of entries that were only added to be logged, so undo takes them out again. */
+function logPlanned(iso, list, extra) {
   const done = [];
-  list.forEach(([m, id]) => { const e = ents(iso, m).find(x => x.id === id); if (e && e.st !== 'eaten') { done.push([m, e, e.st]); e.st = 'eaten'; } });
+  list.forEach(([m, id]) => { const e = ents(iso, m).find(x => x.id === id); if (e && e.st !== 'eaten') { done.push({ m, id, was: e.st, n: e.n, k: e.k }); e.st = 'eaten'; } });
   if (!done.length) return;
   save();
-  const name = done[0][1].n, k = done.reduce((a, d) => a + d[1].k, 0);
-  toast('Logged ' + (done.length > 1 ? 'for everyone' : name) + ' · ' + nf(k) + ' kcal', () => { done.forEach(([, e, was]) => { e.st = was; }); save(); render({ animate: true }); });
+  toast('Logged ' + (done.length > 1 ? 'for everyone' : done[0].n) + ' · ' + nf(done.reduce((a, d) => a + d.k, 0)) + ' kcal', () => {
+    done.forEach(d => { const l = ents(iso, d.m), e = l.find(x => x.id === d.id); if (!e) return; if (extra && extra.includes(d.id)) l.splice(l.indexOf(e), 1); else e.st = d.was; });
+    save(); render({ animate: true });
+  });
   render({ animate: true });
+}
+/* The swap button without the assistant: the next meal in the recipe book for that slot. */
+function swapNow(slot, fam) {
+  const nx = fam ? nextFamily() : nextMeal(ST.scope); if (!nx) return;
+  const per = fam ? nx.per : { [ST.scope]: nx.e }, baby = !fam && prof(ST.scope).baby;
+  const list = byslot(slot).filter(r => !baby || r.rhea), to = list[(list.findIndex(r => r.id === (fam ? nx.rid : nx.e.r)) + 1) % list.length];
+  if (!to) return;
+  const put = (m, id, e) => { const l = ents(nx.iso, m), i = l.findIndex(x => x.id === id); if (i >= 0) l[i] = e; };
+  const was = Object.keys(per).filter(m => !prof(m).baby || to.rhea).map(m => [m, per[m]]);
+  was.forEach(([m, e]) => put(m, e.id, Object.assign(mkEntry(prof(m), slot, to.id, 'planned'), { id: e.id })));
+  save(); render();
+  toast('Swapped for ' + to.n, () => { was.forEach(([m, e]) => put(m, e.id, e)); save(); render(); });
 }
 
 /* ───────── Sheets ───────── */
 const sheet = $('#sheet'), scrim = $('#scrim');
-let sheetBack = null;
+let sheetBack = null, sheetOn = false, sheetT = 0;
 function openSheet(html, label) {
-  sheetBack = document.activeElement;
+  clearTimeout(sheetT);
+  if (!sheetOn) { sheetOn = true; sheetBack = document.activeElement; layer(closeSheet); }
   sheet.innerHTML = '<div class="grab"></div>' + html; sheet.setAttribute('aria-label', label || 'Details');
   sheet.hidden = false; scrim.hidden = false; sheet.scrollTop = 0;
-  requestAnimationFrame(() => { sheet.classList.add('on'); scrim.classList.add('on'); });
+  requestAnimationFrame(() => { if (sheetOn) { sheet.classList.add('on'); scrim.classList.add('on'); } });
   setTimeout(() => { const f = sheet.querySelector('button'); if (f) f.focus({ preventScroll: true }); }, 60);
 }
-function closeSheet() {
-  if (sheet.hidden) return;
+function closeSheet(now) {
+  if (!sheetOn) return;
+  sheetOn = false; unlayer(closeSheet); clearTimeout(sheetT);
   sheet.classList.remove('on'); scrim.classList.remove('on');
-  setTimeout(() => { sheet.hidden = true; scrim.hidden = true; sheet.innerHTML = ''; }, reduce ? 0 : 380);
+  sheetT = setTimeout(() => { sheet.hidden = true; scrim.hidden = true; sheet.innerHTML = ''; }, reduce || now === true ? 0 : 380);
   if (sheetBack && sheetBack.focus) sheetBack.focus({ preventScroll: true });
 }
-scrim.onclick = closeSheet;
+scrim.onclick = () => closeSheet();
 
 function openWho() {
   const row = m => { const t = totals(TODAY, m), g = goals(m); return '<button class="opt" type="button" data-pick="' + m + '"><canvas data-whocv="' + m + '"></canvas><span><b>' + esc(prof(m).name) + (m === ST.me ? ' (you)' : '') + '</b><small class="tnum">' + (g ? nf(t.k) + ' of ' + nf(g.k) + ' kcal today' : t.n + ' meals today') + '</small></span>' + (ST.scope === m ? ICON.sel : '<span></span>') + '</button>'; };
@@ -309,12 +383,11 @@ function logRecipe(r, who) {
   const list = [], added = [];
   who.forEach(m => {
     let e = ents(TODAY, m).find(x => x.r === r.id && x.st === 'planned');
-    if (!e) { e = prof(m).baby ? (r.rhea ? mkEntry({ baby: true }, r.m, r.id, 'planned') : null) : mkEntry(prof(m), r.m, r.id, 'planned'); if (e) { dayRec(TODAY).e[m].push(e); added.push([m, e.id]); } }
+    if (!e) { e = prof(m).baby ? (r.rhea ? mkEntry({ baby: true }, r.m, r.id, 'planned') : null) : mkEntry(prof(m), r.m, r.id, 'planned'); if (e) { dayRec(TODAY).e[m].push(e); added.push(e.id); } }
     if (e) list.push([m, e.id]);
   });
-  ST.tab = 'home';
-  logPlanned(TODAY, list);
-  void added;
+  setTab('home');
+  logPlanned(TODAY, list, added);
 }
 
 /* ───────── Calendar ───────── */
@@ -358,24 +431,25 @@ function dayLine(iso, m) {
   return g ? nf(t.k) + ' of ' + nf(g.k) + ' kcal · ' + t.p + ' g protein' : t.n + ' meals · ' + nf(t.k) + ' kcal';
 }
 const segHTML = () => '<div class="seg" role="group" aria-label="Calendar view"><button type="button" data-cmode="week" aria-pressed="' + (cal.mode === 'week') + '">Week</button><button type="button" data-cmode="month" aria-pressed="' + (cal.mode === 'month') + '">Month</button></div>';
+const sampleNote = () => (ST.sample === false ? '' : ' Earlier days are sample data.');
 function avgHTML(from, to, label) {
   const days = Object.keys(ST.days).filter(iso => iso >= from && iso <= to && iso < TODAY && MEMBERS.some(m => eaten(iso, m).length)).sort();
   if (!days.length) return '<div class="avg"><h3>' + label + '</h3><p class="note">No finished days logged yet in this ' + (cal.mode === 'week' ? 'week' : 'month') + '.</p></div>';
   const span = dayName(days[0]).split(' ').slice(1).join(' ') + ' – ' + dayName(days[days.length - 1]).split(' ').slice(1).join(' ');
   const avg = (m, f) => days.reduce((a, iso) => a + f(totals(iso, m)), 0) / days.length;
   if (ST.scope === 'family') {
-    return '<div class="avg"><h3>Average day, ' + span + '</h3><ul class="fam-avg tnum">' + MEMBERS.map(m => { const g = goals(m); return '<li><i style="background:' + palOf(m).r[1] + '"></i><span><b>' + esc(prof(m).name) + '</b> · ' + (g ? nf(avg(m, t => t.k)) + ' kcal of ' + nf(g.k) + ' · ' + Math.round(avg(m, t => t.p)) + ' g protein' : avg(m, t => t.n).toFixed(1) + ' meals a day') + '</span></li>'; }).join('') + '</ul><p class="note">From ' + days.length + ' finished days. Earlier days are sample data.</p></div>';
+    return '<div class="avg"><h3>Average day, ' + span + '</h3><ul class="fam-avg tnum">' + MEMBERS.map(m => { const g = goals(m); return '<li><i style="background:' + palOf(m).r[1] + '"></i><span><b>' + esc(prof(m).name) + '</b> · ' + (g ? nf(avg(m, t => t.k)) + ' kcal of ' + nf(g.k) + ' · ' + Math.round(avg(m, t => t.p)) + ' g protein' : avg(m, t => t.n).toFixed(1) + ' meals a day') + '</span></li>'; }).join('') + '</ul><p class="note">From ' + days.length + ' finished days.' + sampleNote() + '</p></div>';
   }
   const m = ST.scope, g = goals(m);
-  if (!g) return '<div class="avg"><h3>Average day, ' + span + '</h3><div class="figs"><div class="fig"><p>Meals a day</p><b class="tnum">' + avg(m, t => t.n).toFixed(1) + '</b></div><div class="fig"><p>Calories</p><b class="tnum">' + nf(avg(m, t => t.k)) + '</b><small>kcal, estimated</small></div></div><p class="note">Earlier days are sample data.</p></div>';
+  if (!g) return '<div class="avg"><h3>Average day, ' + span + '</h3><div class="figs"><div class="fig"><p>Meals a day</p><b class="tnum">' + avg(m, t => t.n).toFixed(1) + '</b></div><div class="fig"><p>Calories</p><b class="tnum">' + nf(avg(m, t => t.k)) + '</b><small>kcal, estimated</small></div></div><p class="note">' + sampleNote() + '</p></div>';
   const within = days.filter(iso => Math.abs(totals(iso, m).k - g.k) <= g.k * 0.1).length;
   const fig = (l, v, u, gv) => '<div class="fig"><p>' + l + '</p><b class="tnum">' + nf(v) + '</b><small class="tnum">' + u + (gv ? ' · goal ' + nf(gv) : '') + '</small></div>';
   return '<div class="avg"><h3>Average day, ' + span + '</h3><div class="figs">' + fig('Calories', avg(m, t => t.k), 'kcal', g.k) + fig('Protein', avg(m, t => t.p), 'g', g.p) + fig('Carbs', avg(m, t => t.c), 'g', g.c) + fig('Fat', avg(m, t => t.f), 'g', g.f) + fig('Fiber', avg(m, t => t.b), 'g', g.b) +
-    '<div class="fig"><p>On target</p><b class="tnum">' + within + ' of ' + days.length + '</b><small>days within 10%</small></div></div><p class="note">Earlier days are sample data.</p></div>';
+    '<div class="fig"><p>On target</p><b class="tnum">' + within + ' of ' + days.length + '</b><small>days within 10%</small></div></div><p class="note">' + sampleNote() + '</p></div>';
 }
 function openDay(iso) {
   const fam = ST.scope === 'family', who = fam ? MEMBERS : [ST.scope];
-  const list = m => '<ul class="meals-list">' + (ents(iso, m).slice().sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)).map(e => '<li><span class="sl">' + SLOT[e.slot] + '</span><span class="' + (e.st === 'skipped' ? 'skip' : '') + '">' + esc(e.n) + '</span><span class="st tnum">' + (e.st === 'eaten' ? nf(e.k) + ' kcal' : e.st === 'skipped' ? 'Skipped' : 'Planned') + '</span></li>').join('') || '<li><span></span><span class="soft">Nothing here</span><span></span></li>') + '</ul>';
+  const list = m => '<ul class="meals-list">' + (ents(iso, m).slice().sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)).map(e => '<li><span class="sl">' + SLOT[e.slot] + '</span><span class="' + (e.st === 'skipped' ? 'skip' : '') + '">' + esc(e.n) + '</span><span class="st tnum">' + (e.st === 'eaten' ? nf(e.k) + ' kcal' : e.st === 'skipped' ? 'Skipped' : iso > TODAY ? 'Planned' : '<button class="mini" type="button" data-log="' + iso + '|' + m + '|' + e.id + '" aria-label="Log ' + esc(e.n) + '">Log</button>') + '</span></li>').join('') || '<li><span></span><span class="soft">Nothing here</span><span></span></li>') + '</ul>';
   const chat = (ST.days[iso] && ST.days[iso].chat.length) ? '<div class="sheet-actions"><button class="btn dark" type="button" data-openchat="' + iso + '">Open that day\'s conversation</button></div>' : '';
   openSheet('<h2>' + dayName(iso) + '</h2>' +
     '<div class="fam-dishes" style="margin:10px 0 0">' + who.map(m => '<span style="width:' + (fam ? 31 : 60) + '%;display:grid;justify-items:center;gap:4px"><canvas data-dc="' + m + '" style="width:100%;aspect-ratio:1"></canvas>' + (fam ? '<small class="soft">' + esc(prof(m).name) + '</small>' : '') + '</span>').join('') + '</div>' +
@@ -398,14 +472,14 @@ function listBook() {
   $('#rlist').innerHTML = rs.map(r => {
     const sub = m === 'family' ? 'One cook for ' + (r.rhea ? 'three' : 'two') : prof(m).baby ? (r.rhea ? 'Rhea can share this' : 'Not for Rhea') : nf(B.portion(r, prof(m)).k) + ' kcal for ' + (m === ST.me ? 'you' : esc(prof(m).name));
     return '<li><button type="button" data-recipe="' + r.id + '">' + pic(r, 'data-rc="' + r.id + '"') + '<span><b>' + esc(r.n) + '</b><small class="tnum">' + SLOT[r.m] + ' · ' + r.t + ' min · ' + sub + '</small></span></button></li>';
-  }).join('') || '<li class="note" style="padding:12px 0">Nothing matches. Ask in the chat and Peckish can come up with something.</li>';
+  }).join('') || '<li class="note" style="padding:12px 0">Nothing matches' + (helper() ? '. Ask in the chat and Peckish can come up with something.' : ' that search.') + '</li>';
   $$('canvas[data-rc]').forEach(c => later(() => paintRecipe(c, c.dataset.rc, m === 'family' ? 'omar' : m)));
 }
 
 /* ───────── Settings ───────── */
 const page = $('#settings');
-function openSettings() { renderSettings(); page.hidden = false; document.body.classList.add('page-open'); if (!reduce) page.animate([{ transform: 'translateX(-50%) translateX(40px)', opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: EASE }); $('#setBack').focus(); }
-function closeSettings() { page.hidden = true; document.body.classList.remove('page-open'); render(); $('#openSettings').focus(); }
+function openSettings() { renderSettings(); page.hidden = false; document.body.classList.add('page-open'); layer(closeSettings); if (!reduce) page.animate([{ transform: 'translateX(-50%) translateX(40px)', opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 320, easing: EASE }); $('#setBack').focus(); }
+function closeSettings() { if (page.hidden) return; page.hidden = true; document.body.classList.remove('page-open'); unlayer(closeSettings); render(); $('#openSettings').focus(); }
 function renderSettings() {
   const memberHTML = m => {
     const p = prof(m), g = goals(m);
@@ -422,22 +496,29 @@ function renderSettings() {
   page.innerHTML = '<header class="top" style="padding-left:0;padding-right:0"><button class="ib" id="setBack" type="button" aria-label="Back">' + ICON.back + '</button><h2 style="justify-self:center;font-size:17px;font-weight:500">Settings</h2><span></span></header>' +
     MEMBERS.map(memberHTML).join('') +
     '<section class="set"><h3 style="font-size:17px;font-weight:500">This phone belongs to</h3><div class="chips" style="margin:0">' + ['omar', 'ruba'].map(m => '<button class="chip" type="button" data-me="' + m + '" aria-pressed="' + (ST.me === m) + '">' + prof(m).name + '</button>').join('') + '</div></section>' +
-    '<section class="set" style="border:0"><button class="btn ghost" type="button" id="resetAll">Reset the sample data</button><p class="note">Everything is saved on this device only.</p></section>';
+    (canInstall() ? '<section class="set"><h3 style="font-size:17px;font-weight:500">Install Peckish</h3><p class="soft" style="font-size:15px">It opens like any other app and works without internet.</p><button class="btn ghost" type="button" id="setInstall">' + (offer ? 'Install' : 'Show me how') + '</button></section>' : '') +
+    '<section class="set" style="border:0"><h3 style="font-size:17px;font-weight:500">Your log</h3><button class="btn ghost" type="button" id="startEmpty">Start with an empty log</button><button class="btn ghost" type="button" id="resetAll">Go back to the sample days</button><p class="note">Everything is saved on this device only. Removing the app removes it too.</p></section>';
   $$('canvas[data-sc]', page).forEach(c => paint(c, TODAY, c.dataset.sc));
 }
 page.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'setBack') return closeSettings();
-  if (t.id === 'resetAll') { ST = freshState(); save(); renderSettings(); toast('Sample data reset'); return; }
+  if (t.id === 'setInstall') return install();
+  if (t.id === 'startEmpty') return sure('Start with an empty log?', 'This removes every meal and conversation on this phone, the sample ones included. Names, goals, palettes and preferences stay.', 'Start empty', () => { ST.days = {}; ST.sample = false; fillPlan(); save(); renderSettings(); toast('Your log is empty'); });
+  if (t.id === 'resetAll') return sure('Go back to the sample days?', 'This replaces everything on this phone with the sample family, meals and conversations.', 'Replace everything', () => { ST = Object.assign(freshState(), { me: ST.me, scope: ST.me }); save(); renderSettings(); toast('The sample days are back'); });
   const d = t.dataset;
   if (d.st) { const [m, k, s] = d.st.split('|'); const p = prof(m), lim = { target: [1200, 4000], protein: [40, 260], fiber: [10, 60] }[k]; p[k] = Math.max(lim[0], Math.min(lim[1], p[k] + Number(s))); }
   else if (d.split) { const [m, s] = d.split.split('|'); prof(m).split = s; }
   else if (d.pal) { const [m, n] = d.pal.split('|'); prof(m).pal = n; }
   else if (d.rmpref) { const [m, i] = d.rmpref.split('|'); prof(m).prefs.splice(Number(i), 1); }
-  else if (d.me) { ST.me = d.me; }
+  else if (d.me) { if (ST.scope === ST.me) ST.scope = d.me; ST.me = d.me; }
   else return;
   save(); const y = page.scrollTop; renderSettings(); page.scrollTop = y;
 });
+function sure(title, text, label, go) {
+  openSheet('<h2>' + title + '</h2><p class="soft" style="margin:10px 0 20px">' + text + '</p><div class="row"><button class="btn dark" type="button" id="sureYes">' + label + '</button><button class="btn ghost" type="button" id="sureNo">Cancel</button></div>', title);
+  $('#sureYes').onclick = () => { closeSheet(); go(); }; $('#sureNo').onclick = () => closeSheet();
+}
 page.addEventListener('submit', e => {
   const f = e.target.closest('[data-addpref]'); if (!f) return; e.preventDefault();
   const v = f.t.value.trim(); if (!v) return;
@@ -446,10 +527,25 @@ page.addEventListener('submit', e => {
 
 /* ───────── Chat ───────── */
 const chat = $('#chat'), msgs = $('#msgs'), say = $('#say');
-let chatIso = TODAY, chatFrom = null, chatMember = 'omar', busy = false, photo = null;
+/* An iPhone lays its keyboard over the page instead of making room for it. While it is open, the conversation and the notice
+   keep to the part of the screen that can still be seen. Android makes room by itself, see the viewport tag in index.html. */
+const vv = window.visualViewport;
+function fit() {
+  const css = document.documentElement.style, full = document.documentElement.clientHeight, keys = vv.scale < 1.02 && full - vv.height > 120;
+  css.setProperty('--top', (keys ? vv.offsetTop : 0) + 'px');
+  css.setProperty('--keys', (keys ? Math.max(0, full - vv.height - vv.offsetTop) : 0) + 'px');
+  document.body.classList.toggle('keys', keys);
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+/* When the keyboard makes the list of messages shorter, the last one stays in sight. */
+let tall = 0;
+new ResizeObserver(() => { const h = msgs.clientHeight; if (h < tall) msgs.scrollTop += tall - h; tall = h; }).observe(msgs);
+let chatIso = TODAY, chatFrom = null, chatMember = 'omar', chatOn = false, busy = false, photo = null;
+/* True where the assistant can answer. Elsewhere the conversation manages on its own, see answerAlone(). */
+function helper() { return !!(window.claude && window.claude.use); }
 const lum = h => { const [r, g, b] = D.rgbOf(h).map(v => v / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 function chatLook(m, src) {
-  const P = palOf(m), bg = $('#chatBg'), x = bg.getContext('2d');
+  const P = palOf(m), bg = $('#chatBg'), x = bg.getContext('2d', { willReadFrequently: true });
   x.fillStyle = P.bg; x.fillRect(0, 0, 256, 256);
   if (src) x.drawImage(src, 0, 0, 256, 256);
   else { [[0.3, 0.3, P.r[1]], [0.7, 0.45, P.r[2]], [0.45, 0.75, P.r[0]], [0.6, 0.2, P.r[3]]].forEach(([u, v, c]) => { const g = x.createRadialGradient(u * 256, v * 256, 0, u * 256, v * 256, 120); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }); }
@@ -457,11 +553,19 @@ function chatLook(m, src) {
   chat.classList.toggle('dark', dark);
   chat.style.setProperty('--chatBase', P.bg);
   chat.style.setProperty('--veil', dark ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.14)');
+  /* The phone's status bar takes the colour behind the title while the conversation is open. */
+  const px = x.getImageData(84, 44, 88, 24).data, n = px.length / 4, c = [0, 0, 0];
+  for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) c[k] += px[i + k] / n;
+  const grey = 0.213 * c[0] + 0.715 * c[1] + 0.072 * c[2];   /* the same boost and veil as the blurred picture gets */
+  tint('rgb(' + c.map(v => { v = grey + (v - grey) * 1.35; return Math.round(Math.max(0, Math.min(255, dark ? v * 0.88 : v * 0.86 + 35.7))); }).join(',') + ')');
 }
+const bars = $$('meta[name="theme-color"]'), barWas = bars.map(b => b.content);
+function tint(c) { bars.forEach((b, i) => { b.content = c || barWas[i]; }); }
 function openChat(iso, m, src) {
   chatIso = iso; chatMember = m; chatFrom = src || null;
   chatLook(m, src);
   renderChat();
+  if (!chatOn) { chatOn = true; layer(closeChat); }
   chat.hidden = false; document.body.classList.add('chat-open');
   const ui = $('.chat-ui', chat);
   if (reduce || !src) { chat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); }
@@ -475,12 +579,12 @@ function openChat(iso, m, src) {
   }
   if (iso === TODAY) setTimeout(() => say.focus({ preventScroll: true }), reduce ? 0 : 640);
 }
-function closeChat() {
-  if (chat.hidden) return;
-  $('#hist').hidden = true;
-  const finish = () => { chat.hidden = true; document.body.classList.remove('chat-open'); render({ animate: true }); };
+function closeChat(now) {
+  if (!chatOn) return;
+  closeHist(); chatOn = false; unlayer(closeChat); tint(); say.blur();
+  const finish = () => { if (chatOn) return; chat.hidden = true; document.body.classList.remove('chat-open'); render({ animate: true }); };
   const src = chatFrom && document.body.contains(chatFrom) ? chatFrom : null;
-  if (reduce || !src) { finish(); return; }
+  if (reduce || !src || now === true) { finish(); return; }
   const r = src.getBoundingClientRect(), C = chat.getBoundingClientRect(), cx = r.left - C.left + r.width / 2, cy = r.top - C.top + r.height / 2;
   const far = Math.hypot(Math.max(cx, C.width - cx), Math.max(cy, C.height - cy));
   const a = chat.animate([{ clipPath: 'circle(' + far + 'px at ' + cx + 'px ' + cy + 'px)' }, { clipPath: 'circle(' + (r.width * 0.455) + 'px at ' + cx + 'px ' + cy + 'px)' }], { duration: 420, easing: 'cubic-bezier(.4,0,.6,1)' });
@@ -492,38 +596,42 @@ function renderChat() {
   $('#chatTitle').textContent = past ? dayName(chatIso) : 'Today';
   $('#chatSub').textContent = past ? 'Past conversation' : dayName(TODAY) + ' · ' + (chatMember === 'family' ? 'Family' : prof(chatMember).name);
   $('#composer').hidden = past; $('#pastBar').hidden = !past;
+  $('#photo').closest('label').hidden = !helper(); $('#composer').classList.toggle('solo', !helper());
+  say.placeholder = helper() ? 'Log food or ask anything' : 'Food and calories';
   let html = '';
   if (!day.chat.length) {
     const t = totals(TODAY, ST.me), g = goals(ST.me);
-    html = '<div class="hello"><h2>Hi ' + esc(prof(ST.me).name) + '.</h2><p>' + (g ? nf(Math.max(0, g.k - t.k)) + ' kcal left today. ' : '') + 'Tell me what you ate, send a photo, or ask me to change the plan for anyone.</p></div>';
+    html = '<div class="hello"><h2>Hi ' + esc(prof(ST.me).name) + '.</h2><p>' + (g ? nf(Math.max(0, g.k - t.k)) + ' kcal left today. ' : '') + (helper() ? 'Tell me what you ate, send a photo, or ask me to change the plan for anyone.' : 'Type what you had with its calories, like “croissant 270”, or tap one below.') + '</p></div>';
   }
   day.chat.forEach(msg => { html += msgHTML(msg); });
   msgs.innerHTML = html;
-  $('#suggest').innerHTML = past || day.chat.length > 2 ? '' : ['I just had a snack', "I have tuna. What snack fits what's left?", "I'm skipping breakfast tomorrow, make my lunch bigger", 'Ruba is skipping dinner tonight', 'How did I do this week?'].map(s => '<button type="button" data-say="' + esc(s) + '">' + esc(s) + '</button>').join('');
+  $('#suggest').innerHTML = !helper() ? (past ? '' : EXTRAS.map(x => '<button type="button" data-say="' + esc(x[0]) + '">' + esc(x[0]) + ' <span class="soft tnum">' + x[1] + '</span></button>').join('')) : past || day.chat.length > 2 ? '' : ['I just had a snack', "I have tuna. What snack fits what's left?", "I'm skipping breakfast tomorrow, make my lunch bigger", 'Ruba is skipping dinner tonight', 'How did I do this week?'].map(s => '<button type="button" data-say="' + esc(s) + '">' + esc(s) + '</button>').join('');
   msgs.scrollTop = msgs.scrollHeight;
 }
 function msgHTML(msg) {
   let h = '';
   if (msg.acts && msg.acts.length) h += '<div class="acts">' + msg.acts.map(a => '<span class="act">' + ICON.check + esc(a) + '</span>').join('') + '</div>';
   if (msg.role === 'user') return '<div class="msg me">' + (msg.img ? '<img alt="Photo you sent" src="' + esc(msg.img) + '">' : '') + esc(msg.text) + '</div>';
-  return h + '<div class="msg ai">' + esc(msg.text) + '</div>';
+  return h + '<div class="msg ai">' + esc(msg.text) + '</div>' +
+    (msg.open ? '<div class="acts">' + msg.open.filter(R).map(id => '<button class="act open" type="button" data-open="' + id + '">' + esc(R(id).n) + ICON.next + '</button>').join('') + '</div>' : '');
 }
 function openHist() {
   const days = Object.keys(ST.days).filter(iso => ST.days[iso].chat.length).sort().reverse();
   const h = $('#hist');
   h.innerHTML = '<header class="chat-top"><button class="ib" type="button" id="histClose" aria-label="Close past conversations">' + ICON.back + '</button><div class="chat-title"><b>Conversations</b><small>One for every day</small></div><span></span></header><ul>' +
     (days.length ? days.map(iso => { const first = ST.days[iso].chat.find(x => x.role === 'user'); return '<li><button type="button" data-hday="' + iso + '"><canvas data-hc="' + iso + '"></canvas><span><b>' + (iso === TODAY ? 'Today' : dayName(iso)) + '</b><small>' + esc(first ? first.text : '') + '</small></span></button></li>'; }).join('') : '<li class="note" style="padding:16px 0">No conversations yet.</li>') + '</ul>';
-  h.hidden = false;
+  if (h.hidden) { h.hidden = false; layer(closeHist); }
   $$('canvas[data-hc]', h).forEach(c => paint(c, c.dataset.hc, ST.me));
   $('#histClose').focus();
 }
+function closeHist() { if ($('#hist').hidden) return; $('#hist').hidden = true; unlayer(closeHist); }
 $('#hist').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'histClose') { $('#hist').hidden = true; return; }
-  if (t.dataset.hday) { chatIso = t.dataset.hday; $('#hist').hidden = true; renderChat(); }
+  if (t.id === 'histClose') return closeHist();
+  if (t.dataset.hday) { chatIso = t.dataset.hday; closeHist(); renderChat(); }
 });
 $('#chatHist').onclick = openHist;
-$('#chatClose').onclick = closeChat;
+$('#chatClose').onclick = () => closeChat();
 $('#backToday').onclick = () => { chatIso = TODAY; renderChat(); };
 $('#suggest').addEventListener('click', e => { const t = e.target.closest('[data-say]'); if (t) { say.value = t.dataset.say; send(); } });
 const grow = () => { say.style.height = 'auto'; say.style.height = Math.min(140, say.scrollHeight) + 'px'; $('#send').disabled = busy || (!say.value.trim() && !photo); };
@@ -628,10 +736,39 @@ function makeTools(acts) {
       } },
   ];
 }
+/* Without the assistant (no connection, or outside the Claude app) the conversation still logs what needs no guessing: a
+   food with its calories, or one of the usual snacks. For anything else it looks in the recipe book, or says what it can do. */
+const USUAL = [/flat ?white/i, /croissant/i, /\bdates?\b/i, /mana[ei]*[ckq]h?ish|man[ao]+u?sh/i, /shawarma/i, /ice.?cream/i];
+const STOP = 'about also breakfast calories could dinner else family fits food from have instead just kcal left less like log lunch make meal mine more much need omar please recipe rhea ruba should skip skipping snack some something suggest swap that this today tomorrow tonight want what whats with would your'.split(' ');
+const foodName = s => s.replace(/^[^\p{L}\p{N}]*(?:(?:i|we|she|he|omar|ruba|rhea)(?:'ve)?\s+)?(?:(?:just|also)\s+)*(?:(?:had|have|ate|eaten|drank|log|add)(?:\s+|$))*(?:(?:a|an|some|the|my|her|his)\s+)?/iu, '')
+  .replace(/\s+(?:for|at|with|as)\s+(?:my |her |his |a |an )?(?:breakfast|lunch|dinner|snack|omar|ruba|rhea)\b.*$/i, '').replace(/\s+(?:today|tonight|just now|this \w+ing)\b/gi, '').replace(/^[^\p{L}\p{N}]+|[\s,:(–-]+$/gu, '').slice(0, 60);
+function answerAlone(said, acts) {
+  const text = said.replace(/\bat\s+\d{1,4}(?:[:.]\d\d)?\s*(?:am|pm)?\b/gi, '').trim();
+  const member = MEMBERS.find(m => new RegExp('\\b' + prof(m).name + '\\b', 'i').test(text)) || (chatMember === 'family' ? ST.me : chatMember);
+  const slot = /breakfast/i.test(text) ? 'b' : /lunch/i.test(text) ? 'l' : /dinner/i.test(text) ? 'd' : 's';
+  const log = (name, k, x) => makeTools(acts).find(t => t.name === 'log_food').execute({ member, slot, name, kcal: k, protein: x[2] * k / x[1], fat: x[3] * k / x[1], carbs: x[4] * k / x[1], fiber: x[5] * k / x[1] });
+  const usual = EXTRAS.filter((x, i) => USUAL[i].test(text)), told = !/\?|^(?:how|what|when|why|which|who|can|could|should|is|are|do|does|swap|plan|make|skip)\b|\b(?:skipping|not|no|without|instead|tomorrow|yesterday)\b/i.test(text);
+  if (told) {
+    const m = text.match(/^(.*?\p{L}.*?)[\s,:(–-]+(\d{2,4})\s*(?:k?cal\p{L}*)?[^\p{L}\p{N}]*$/iu), k = m ? Number(m[2]) : 0;
+    if (k >= 10 && k <= 3000) {
+      log(cap(foodName(m[1])) || SLOT[slot], k, usual.length === 1 ? usual[0] : ['', 100, 4, 4, 12, 1]);
+      return { text: usual.length === 1 ? 'Done.' : 'Done. Protein, fat and carbs are a rough guess from the calories.' };
+    }
+    if (usual.length) { usual.forEach(x => log(x[0], x[1], x)); return { text: 'Done, counted as a usual portion.' }; }
+  }
+  const words = (text.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !STOP.includes(w));
+  const open = Object.values(B.RECIPES).map(r => { const n = r.n.toLowerCase(), ing = B.portion(r, prof('omar')).items.map(i => i.n).join(' ').toLowerCase(); return [r.id, words.reduce((a, w) => a + (n.includes(w) ? 3 : ing.includes(w) ? 1 : 0), 0)]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  if (open.length) return { text: 'From your recipe book:', open };
+  if (/\b(?:what|which|ideas?|suggest\w*|recommend\w*)\b/i.test(text) && /breakfast|lunch|dinner|snack/i.test(text)) {
+    const p = prof(member), g = goals(member), left = g ? g.k - totals(TODAY, member).k : Infinity, fits = byslot(slot).filter(r => (p.baby ? r.rhea : B.portion(r, p).k <= Math.max(150, left)));
+    if (fits.length) { const at = D.hashS(TODAY + slot) % fits.length; return { text: 'These fit what is left today:', open: [0, 1, 2].filter(i => i < fits.length).map(i => fits[(at + i) % fits.length].id) }; }
+  }
+  return { text: 'On my own I can only do simple things. Type a food with its calories, like “croissant 270”, and I log it.' };
+}
 async function send() {
   const text = say.value.trim();
   if (busy || (!text && !photo) || chatIso !== TODAY) return;
-  const day = dayRec(TODAY), shot = photo;
+  const iso = TODAY, day = dayRec(iso), shot = photo;
   day.chat.push({ role: 'user', text: text || 'What is this?', img: shot ? shot.thumb : undefined, at: Date.now() });
   say.value = ''; photo = null; $('#photoPrev').hidden = true; busy = true; grow(); save();
   renderChat();
@@ -639,11 +776,18 @@ async function send() {
   const bubble = $('#typing'), acts = [];
   const finish = (reply, extra) => {
     bubble.remove();
-    day.chat.push(Object.assign({ role: 'assistant', text: reply, acts: acts.slice(), at: Date.now() }, extra || {}));
+    dayRec(iso).chat.push(Object.assign({ role: 'assistant', text: reply, acts: acts.slice(), at: Date.now() }, extra || {}));
     busy = false; save(); renderChat(); grow();
   };
   const sample = await getSample();
-  if (!sample) return finish('I answer when this page is open in the Claude app. Your message is saved here, so you can send it again from there.');
+  if (!sample) {
+    const was = JSON.stringify(day.e), own = answerAlone(text, acts);
+    finish(own.text, own.open ? { open: own.open } : {});
+    if (acts.length) toast('Logged ' + acts.map(a => a.split(' · ')[1]).join(' and '), () => {
+      const d = dayRec(iso); d.e = JSON.parse(was); Object.assign(d.chat[d.chat.length - 1], { text: 'Taken back.', acts: [] }); save(); renderChat();
+    });
+    return;
+  }
   const hist = day.chat.slice(-14).map(x => ({ role: x.role, content: x.text + (x.img ? ' [photo]' : '') }));
   hist[hist.length - 1].content = instructions() + '\n\nApp data right now (from the app, not typed by the user):\n' + JSON.stringify(context()) + '\n\n' + prof(ST.me).name + ' says: ' + (text || 'What is this?') + (shot ? '\n(A photo is attached.)' : '');
   const input = [];
@@ -664,7 +808,7 @@ async function send() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || t.closest('#settings') || t.closest('#hist')) return;
   const d = t.dataset;
-  if (d.tab) { ST.tab = d.tab; save(); window.scrollTo(0, 0); render(); }
+  if (d.tab) { setTab(d.tab); window.scrollTo(0, 0); render(); }
   else if (t.id === 'who') openWho();
   else if (t.id === 'openSettings') openSettings();
   else if (d.pick) { ST.scope = d.pick; save(); closeSheet(); render(); }
@@ -672,8 +816,9 @@ document.addEventListener('click', e => {
   else if (d.fam) openChat(TODAY, d.fam, famCv[d.fam]);
   else if (d.meal) { const [iso, m, id] = d.meal.split('|'), en = ents(iso, m).find(x => x.id === id); if (en && en.r) openMeal({ rid: en.r, iso, mode: 'me' }); }
   else if (d.fmeal) { const [iso, slot] = d.fmeal.split('|'), en = ents(iso, 'omar').find(x => x.slot === slot && x.st === 'planned'); if (en) openMeal({ rid: en.r, iso, mode: 'family' }); }
-  else if (d.log) { const [iso, m, id] = d.log.split('|'); logPlanned(iso, [[m, id]]); }
+  else if (d.log) { const [iso, m, id] = d.log.split('|'); logPlanned(iso, [[m, id]]); if (t.closest('.sheet')) { const y = sheet.scrollTop; openDay(iso); sheet.scrollTop = y; } }
   else if (d.flog) { const [iso, slot] = d.flog.split('|'), list = []; MEMBERS.forEach(m => { const en = ents(iso, m).find(x => x.slot === slot && x.st === 'planned'); if (en) list.push([m, en.id]); }); logPlanned(iso, list); }
+  else if (d.swap && !helper()) swapNow(d.swap, !!d.swapfam);
   else if (d.swap) { const src = ST.scope === 'family' ? famCv.omar : homeCv[ST.scope]; openChat(TODAY, ST.scope === 'family' ? 'omar' : ST.scope, src); say.value = d.swapfam ? 'Swap the family ' + SLOT[d.swap].toLowerCase() + ' for something else from the recipe book' : 'Swap my ' + SLOT[d.swap].toLowerCase() + ' for something else from the recipe book'; grow(); }
   else if (d.mon) { const [y, m] = cal.month.split('-').map(Number), x = new Date(y, m - 1 + Number(d.mon), 1); cal.month = x.getFullYear() + '-' + pad(x.getMonth() + 1); renderCal(); }
   else if (d.wk) { cal.week = addDays(cal.week, Number(d.wk)); renderCal(); }
@@ -682,10 +827,13 @@ document.addEventListener('click', e => {
   else if (d.openchat) { closeSheet(); openChat(d.openchat, ST.scope === 'family' ? ST.me : ST.scope, null); }
   else if (d.slot != null && t.classList.contains('chip') && ST.tab === 'book') { book.slot = d.slot; $$('[data-slot]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slot === book.slot))); listBook(); }
   else if (d.recipe) openMeal({ rid: d.recipe });
+  else if (d.open) { closeChat(); openMeal({ rid: d.open }); }
+  else if (t.id === 'instGo') install();
+  else if (t.id === 'instNo') hideInstall(true);
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (!sheet.hidden) closeSheet(); else if (!$('#hist').hidden) $('#hist').hidden = true; else if (!chat.hidden) closeChat(); else if (!page.hidden) closeSettings();
+  if (sheetOn) closeSheet(); else if (!$('#hist').hidden) closeHist(); else if (chatOn) closeChat(); else if (!page.hidden) closeSettings();
 });
 let rsT = 0;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (ST.tab === 'home') render(); }, 200); });
@@ -695,7 +843,92 @@ try {
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ say: say.value }));
   if (hot && hot.ready) hot.ready(d => { if (d && d.say) { say.value = d.say; grow(); } });
+  const kept = sessionStorage.getItem('peckish.say'); if (kept) { sessionStorage.removeItem('peckish.say'); say.value = kept; grow(); }
 } catch (e) {}
 
+/* iPhones show a button's pressed look only when the page listens for touches. */
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+/* ───────── Staying open for days ─────────
+   An installed app is put away and picked up again rather than opened fresh. Each time it comes back it looks for a new
+   date, and for anything another window of the app has saved in the meantime. */
+function wake() {
+  if (busy) return;
+  const was = TODAY, now = isoOf(new Date());
+  let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+  const other = raw && raw !== seen ? readState(raw) : null;
+  if (other) { seen = raw; ST = Object.assign(other, { tab: ST.tab, scope: ST.scope }); }
+  if (now === was && !other) return;
+  if (now !== was) {
+    TODAY = now;
+    if (cal.month === was.slice(0, 7)) cal.month = now.slice(0, 7);
+    if (cal.week === weekStart(was)) cal.week = weekStart(now);
+    if (chatIso === was) chatIso = now;
+    closeSheet();
+  }
+  if (fillPlan()) save();
+  render({ animate: true });
+  if (!page.hidden) { const y = page.scrollTop; renderSettings(); page.scrollTop = y; }
+  if (chatOn) renderChat();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+window.addEventListener('pageshow', wake);
+window.addEventListener('storage', e => { if (e.key === KEY) wake(); });
+/* Midnight while someone is using it: wait until they are back on a main screen. */
+setInterval(() => { if (!document.hidden && TODAY !== isoOf(new Date()) && !sheetOn && !chatOn && page.hidden) wake(); }, 20000);
+
+/* ───────── Installing ───────── */
+const web = alone && !window.claude && /^https?:$/.test(location.protocol);
+const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inst = $('#inst');
+let offer = null;   /* the browser's own install question, where it has one */
+function canInstall() { return web && !installed && !!(offer || iPhone || /Android/.test(navigator.userAgent)); }
+function hideInstall(forGood) {
+  if (forGood) { try { localStorage.setItem('peckish.install', 'no'); } catch (e) {} }
+  if (inst.hidden) return;
+  inst.classList.remove('on'); document.body.classList.remove('inst-on'); setTimeout(() => { inst.hidden = true; }, reduce ? 0 : 220);
+}
+function showInstall() {
+  let no = null; try { no = localStorage.getItem('peckish.install'); } catch (e) {}
+  if (no || !canInstall()) return;
+  $('#instGo').textContent = offer ? 'Install' : 'Show how';
+  if (!inst.hidden) return;
+  inst.hidden = false; document.body.classList.add('inst-on'); void inst.offsetWidth; inst.classList.add('on');
+}
+async function install() {
+  if (offer) { const o = offer; offer = null; o.prompt(); const c = await o.userChoice; hideInstall(c.outcome === 'accepted'); return; }
+  const ic = d => '<svg class="inl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  openSheet('<h2>Put Peckish on your home screen</h2><ol class="steps" style="margin-top:18px">' + (iPhone ?
+    '<li><span>Tap <b>Share</b> ' + ic('M12 15V3.5M8 7l4-4 4 4M7 10.5H5.5V20h13v-9.5H17') + ' in the browser. If you don\'t see it, it is behind the <b>•••</b> button.</span></li><li><span>Scroll down and choose <b>Add to Home Screen</b> ' + ic('M7.5 4h9A3.5 3.5 0 0 1 20 7.5v9a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-9A3.5 3.5 0 0 1 7.5 4zM12 8.5v7M8.5 12h7') + '.</span></li><li><span>Tap <b>Add</b>, then open Peckish from your home screen.</span></li></ol><p class="note" style="margin-top:18px">Do this before you start logging. The installed app keeps its own log, apart from the browser\'s.</p>' :
+    '<li><span>Open the browser\'s menu, the <b>⋮</b> button.</span></li><li><span>Choose <b>Install app</b> or <b>Add to Home screen</b>.</span></li><li><span>Open Peckish from your home screen.</span></li></ol>'), 'Put Peckish on your home screen');
+}
+if (web) {
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; showInstall(); if (!page.hidden) renderSettings(); });
+  window.addEventListener('appinstalled', () => { offer = null; hideInstall(true); toast('Peckish is on your home screen'); });
+  setTimeout(showInstall, 1500);
+  if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+/* ───────── Working offline and staying up to date ─────────
+   sw.js keeps the app on the phone. When it has fetched a newer version it waits, and this offers to switch. */
+if (web && 'serviceWorker' in navigator) window.addEventListener('load', async () => {
+  const sw = navigator.serviceWorker; let reg, asked = false, looked = Date.now();
+  try { reg = await sw.register('sw.js', { updateViaCache: 'none' }); } catch (e) {}
+  if (!reg) return;
+  const ready = () => { if (reg.waiting && sw.controller) toast('A new version is ready', () => { asked = true; reg.waiting.postMessage('switch'); }, 'Update'); };
+  const follow = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') ready(); }); };
+  sw.addEventListener('controllerchange', () => { if (!asked) return; try { sessionStorage.setItem('peckish.say', say.value); } catch (e) {} location.reload(); });
+  reg.addEventListener('updatefound', () => follow(reg.installing)); follow(reg.installing); ready();
+  document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - looked < 36e5) return; looked = Date.now(); reg.update().catch(() => {}); });
+});
+
+/* Start, on the screen a home-screen shortcut asked for if there was one. */
+if (fillPlan()) save();
+const go = alone ? new URLSearchParams(location.search).get('go') : null;
+if (go) { history.replaceState(history.state, '', location.pathname); ST.tab = { calendar: 'cal', recipes: 'book' }[go] || 'home'; }
+if (ST.tab !== 'home') layers.push(toHome);
+step();
 render();
+if (go === 'log') { const m = ST.scope === 'family' ? ST.me : ST.scope; openChat(TODAY, m, (ST.scope === 'family' ? famCv : homeCv)[m]); }
 }

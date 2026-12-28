@@ -422,7 +422,7 @@ void main(){
   vec3 o = dish*dA/max(A, 1e-4);
   FRAG = vec4(pow(clamp(o, 0.0, 1.0), vec3(1.0/2.2)), A);
 }`;
-const GL = (() => {
+function startGL() {
   try {
     const c = document.createElement('canvas'), opts = { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false };
     let gl = c.getContext('webgl2', opts), v2 = !!gl;
@@ -441,9 +441,23 @@ const GL = (() => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.uniform1i(u.uThread, 0);
     const tc = document.createElement('canvas'); tc.width = tc.height = 1024;
+    c.addEventListener('webglcontextlost', repaint);
     return { c, gl, u, tex, tc, tx: tc.getContext('2d') };
   } catch (e) { console.warn('WebGL renderer unavailable, using the simpler one:', e.message); return null; }
-})();
+}
+/* A phone can take the graphics away while the app is in the background. Start again when that happens (at most every
+   3 seconds, with the simpler renderer in between), and draw every dish on screen once more. */
+let GL = startGL(), retryAt = 0;
+const hadGL = !!GL;
+function ready() {
+  if (GL && GL.gl.isContextLost()) GL = null;
+  if (!GL && hadGL && performance.now() >= retryAt) { retryAt = performance.now() + 3000; GL = startGL(); }
+  return !!GL;
+}
+function repaint() {
+  if (document.hidden) { document.addEventListener('visibilitychange', repaint, { once: true }); return; }
+  document.querySelectorAll('canvas').forEach(cv => { const s = live.get(cv); if (s) s.again(); });
+}
 function threadTexture(live, seed) {
   const x = GL.tx, S2 = GL.tc.width, Rp = S2 * 0.455, cx = S2 / 2;
   x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, S2, S2); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
@@ -473,7 +487,7 @@ function drawDishGL(cv, day, cols, q) {
   gl.disable(gl.SCISSOR_TEST);
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, 0, 0, W, W);
 }
-const drawDish = (cv, day, cols, q) => (GL ? drawDishGL(cv, day, cols, q) : drawDish2D(cv, day, cols));
+const drawDish = (cv, day, cols, q) => (ready() ? drawDishGL(cv, day, cols, q) : drawDish2D(cv, day, cols));
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const live = new WeakMap();
@@ -483,8 +497,10 @@ function show(cv, day, pal, opt) {
   const target = layout(day), prev = live.get(cv);
   if (prev && prev.raf) cancelAnimationFrame(prev.raf);
   const paint = (cols, q) => { S.pal = pal; drawDish(cv, day, cols, q); };
-  if (!opt.animate || reduce || !prev) { live.set(cv, { cols: target }); paint(target, opt.q); return; }
-  const from = prev.cols, st = { cols: from }, t0 = performance.now();
+  const again = () => show(cv, day, pal, { q: opt.q });
+  if (!prev) cv.addEventListener('contextrestored', () => live.get(cv).again());
+  if (!opt.animate || reduce || !prev) { live.set(cv, { cols: target, again }); paint(target, opt.q); return; }
+  const from = prev.cols, st = { cols: from, again }, t0 = performance.now();
   live.set(cv, st);
   const tick = now => {
     const p = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - p, 3);

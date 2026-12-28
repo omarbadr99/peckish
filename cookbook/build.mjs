@@ -16,3 +16,5 @@ const imgDir = path.join(here, '..', 'draft', 'images');
 fs.mkdirSync(imgDir, { recursive: true });
 recipes.filter(r => r.image).forEach(r => fs.copyFileSync(path.join(here, 'images', r.image), path.join(imgDir, r.image)));
 console.log('Wrote', path.relative(process.cwd(), out), '·', ingredients.length, 'ingredients ·', recipes.length, 'recipes');
+/* The app's list of files changes with it, so phones notice the new recipes. */
+await import('../pwa/build.mjs');
