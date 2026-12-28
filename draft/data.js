@@ -46,7 +46,7 @@ CB.ingredients.forEach(g => {
   const per = x => (g.per100[x] || 0) * gpu / 100;
   ING[g.id] = { id: g.id, n: g.name, e: g.emoji, aisle: g.aisle, u: g.unit === 'pinch' ? '' : g.unit, grp: g.group,
     k: per('kcal'), p: per('protein'), f: per('fat'), c: per('carbs'), b: per('fiber'),
-    whole: g.whole ? 1 : 0, staple: g.staple ? 1 : 0, herb: g.herb ? 1 : 0, buy: g.buyFactor, cooked: g.basis === 'cooked' ? 1 : 0 };
+    whole: g.whole ? 1 : 0, staple: g.staple ? 1 : 0, herb: g.herb ? 1 : 0, buy: g.buyFactor, cooked: g.basis === 'cooked' ? 1 : 0, state: /^(raw|cooked|dry|drained)$/.test(g.basis) ? g.basis : '' };
 });
 
 /* Recipes. Roles: P protein and C carb scale per person, V vegetables, F fat, X extras stay fixed,
@@ -114,5 +114,5 @@ const BABY = [
   { n: 'Avocado on a soft toast strip', k: 140, p: 3, f: 9, c: 11, b: 4 }, { n: 'Steamed sweet potato and lentils', k: 130, p: 5, f: 1, c: 22, b: 4 },
   { n: 'Scrambled egg and soft bread', k: 150, p: 8, f: 8, c: 10, b: 1 }, { n: 'Mashed banana', k: 90, p: 1, f: 0, c: 21, b: 2 },
 ];
-return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, BABY, portion, mealTarget, fmtAmt };
+return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, BABY, portion, mealTarget, fmtAmt, fmtNum };
 })();

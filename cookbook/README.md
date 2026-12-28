@@ -33,7 +33,7 @@ Both need only Node 18 or later. Run `check` after every edit; `build` refuses t
    The values in `per100` must be for that same state. Using cooked chicken values for raw chicken is the mistake that overstated protein by 15–20 g per chicken meal.
 3. **Pieces and spoons have a weight.** An ingredient measured in `pc`, `tsp`, `tbsp`, `clove` or `ml` lists the grams in `units`, e.g. `"units": {"pc": 50}` for an egg.
 4. **Every number has a source.** `source.db` is `USDA SR Legacy` with the exact USDA food name, or `label` with the brand, or `estimate` with a note. Estimates are marked `needsLabel` and listed in the report until someone checks them against a pack.
-5. **Carbs are total carbs**, fiber included, as USDA and EU labels list them. The app subtracts fiber where it shows carbs.
+5. **Carbs are total carbs**, fiber included, as USDA and labels from the US list them. European labels leave fiber out of the carbs, so add it when you copy one. The app subtracts fiber where it shows carbs.
 
 ## Adding an ingredient
 

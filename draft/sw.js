@@ -3,9 +3,9 @@
    new, keep using the old version until all of it has arrived, and then offer to switch (see the end of app.js).
    pwa/build.mjs writes the list: run it after any change to the app's files. */
 const FILES = {
-  'app.js': '1872886b2b',
+  'app.js': 'ae4172ee62',
   'cookbook.js': 'ac6cbd4645',
-  'data.js': '4330f2e94d',
+  'data.js': 'be2aae51c9',
   'dish.js': '0ff12adf91',
   'fonts/geist-latin-ext.woff2': 'e97e0db858',
   'fonts/geist-latin.woff2': '3e202996e4',
@@ -14,7 +14,8 @@ const FILES = {
   'images/d-salmon-tray.jpg': '00af494fcf',
   'images/l-chicken-rice.jpg': '412adb47bc',
   'images/s-hummus.jpg': 'dba78c0e51',
-  './': 'e2aa8215fb',
+  './': '25b6eae940',
+  'keep.js': '21fe338914',
 };
 
 const HOME = self.registration.scope, CACHE = 'peckish ' + HOME;
