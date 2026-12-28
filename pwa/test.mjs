@@ -163,6 +163,9 @@ const groups = {
     ok('so does an open conversation', (await text(p, '#chatSub')).startsWith('Sat 2 Jan') && await shown(p, '#composer')); await p.tap('#chatClose'); await p.waitForTimeout(600);
     await p.tap('[data-tab=cal]'); await p.waitForTimeout(200); await p.locator('.cday').first().tap(); await p.waitForTimeout(500); const left = await p.locator('#sheet .mini').count(); await p.locator('#sheet .mini').first().tap(); await p.waitForTimeout(300);
     ok('yesterday\'s forgotten meal can still be logged', left > 0 && (await p.locator('#sheet .mini').count()) === left - 1 && (await kept(p)).days['2027-01-01'].e.omar.some(e => e.st === 'eaten'));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(500); await p.tap('[data-tab=home]'); await p.tap('#bigDish'); await p.waitForTimeout(800); await p.fill('#say', 'croissant 270'); await p.tap('#send'); await p.waitForTimeout(300);
+    const offer = await text(p, '.own p'); await p.tap('#ownLog'); await p.waitForTimeout(200); const mine = await kept(p);
+    ok('days later there is still the offer to leave the sample behind, and what they logged stays', offer === 'Your earlier days are still samples.' && mine.sample === false && !mine.days['2026-12-30'] && ['2027-01-01', '2027-01-02'].every(d => mine.days[d].e.omar.filter(e => e.st === 'eaten').length === 1), offer);
     await b.close(); await h.stop();
   },
 

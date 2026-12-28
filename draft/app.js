@@ -876,9 +876,10 @@ function msgHTML(msg, i, here) {
 /* The dashboard under a message. One person's is shown in full, and a line for everyone else who was changed. */
 const leadOf = d => (d.who.includes(d.full) ? d.full : d.who.includes(ST.me) ? ST.me : d.who.find(m => !prof(m).baby) || d.who[0]);
 function cardHTML(d, i) {
-  const m = leadOf(d), sample = ST.sample !== false && eaten(d.iso, m).some(x => !x.at);
+  /* Offered as long as there are sample days, because only a log of their own is kept in the person's account. */
+  const m = leadOf(d), sample = ST.sample !== false, here = sample && eaten(d.iso, m).some(x => !x.at);
   return '<section class="dash glass" data-dash="' + d.iso + '|' + m + '" aria-live="off" aria-label="' + esc(prof(m).name) + ', ' + longDay(d.iso) + '">' + dashHTML(d.iso, m, { ids: d.ids }) +
-    (sample ? '<div class="own"><p>The other food here is a sample.</p><button class="btn dark" type="button" id="ownLog">Start my own log</button></div>' : ST.tip || !eaten(d.iso, m).length ? '' : '<p class="note">Tap a food to change it.</p>') + '</section>' +
+    (sample ? '<div class="own"><p>' + (here ? 'The other food here is a sample.' : 'Your earlier days are still samples.') + '</p><button class="btn dark" type="button" id="ownLog">Start my own log</button></div>' : ST.tip || !eaten(d.iso, m).length ? '' : '<p class="note">Tap a food to change it.</p>') + '</section>' +
     d.who.filter(x => x !== m).map(x => { const t = totals(d.iso, x), g = goals(x); return '<button class="mate glass" type="button" data-full="' + i + '|' + d.iso + '|' + x + '"><canvas data-mate="' + d.iso + '|' + x + '"></canvas><span><b>' + esc(prof(x).name) + '</b><small class="tnum">' + (g ? leftOf(t, g) + ' kcal' : t.n + (t.n === 1 ? ' meal' : ' meals')) + '</small></span>' + ICON.next + '</button>'; }).join('');
 }
 /* A plate the assistant suggests. Nothing is logged until "Add to log", or the words for it. */

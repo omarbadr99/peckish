@@ -3,7 +3,7 @@
    new, keep using the old version until all of it has arrived, and then offer to switch (see the end of app.js).
    pwa/build.mjs writes the list: run it after any change to the app's files. */
 const FILES = {
-  'app.js': 'f8e8b85a4f',
+  'app.js': 'e271e387d5',
   'cookbook.js': 'ac6cbd4645',
   'data.js': 'be2aae51c9',
   'dish.js': '0ff12adf91',
