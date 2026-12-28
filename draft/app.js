@@ -1107,9 +1107,18 @@ function makeTools(turn) {
       if (foods.length) turn.acts.push({ t: 'Saved as usual: ' + foods.map(f => f.n + ' ' + nf(f.k)).join(', ') }); if (gone.length) turn.acts.push({ t: 'Forgot ' + [].concat(i.forget).join(', ') });
       save(); return { ok: true, usual_foods: (prof(m).usual || []).map(u => u.n) };
     }),
-    tool('save_meal_plan', 'Keep a meal plan as a reference for later. Set this_message to true when their whole message is the plan, so it is kept word for word; otherwise give the plan as text, complete.', { member: memberEnum, this_message: { type: 'boolean' }, text: { type: 'string' } }, ['member'], i => {
-      const m = person(i.member), said = dayRec(TODAY).chat.filter(x => x.role === 'user').pop(), t = String(i.this_message === true && said ? said.text : i.text || '').trim().slice(0, 12000); if (!t) throw new Error('Give the plan as text.');
-      prof(m).mealplan = t; turn.acts.push({ t: 'Meal plan saved' + own(m) }); save(); return { ok: true, characters: t.length };
+    tool('save_meal_plan', 'Keep a meal plan as a reference for later, word for word. When it is in a message of theirs don\'t retype it: set this_message to true if their whole message is the plan, or give its first and last words in "from" and "to" and the app copies what is between. Only otherwise give it as text, complete.', { member: memberEnum, this_message: { type: 'boolean' }, from: { type: 'string', description: 'the first few words of the plan, copied exactly' }, to: { type: 'string', description: 'its last few words, copied exactly; left out, it runs to the end of the message' }, text: { type: 'string' } }, ['member'], i => {
+      const m = person(i.member), said = dayRec(TODAY).chat.filter(x => x.role === 'user').slice(-6).reverse().map(x => x.text), from = words(i.from, 200), to = words(i.to, 200);
+/* Marks for bold, bullets and headings between the words, and other quotes, are not a difference. */
+      const find = (t, w, last) => { const ws = w.split(/[\s*_#>|–—-]+/).filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’‘]/g, "['’‘]").replace(/["“”]/g, '["“”]')); if (!ws.length) return null; const all = [...t.matchAll(new RegExp(ws.join('[\\s*_#>|–—-]+'), 'giu'))], hit = last ? all[all.length - 1] : all[0]; return hit ? [hit.index, hit.index + hit[0].length] : null; };
+      let t = String(i.this_message === true ? said[0] || '' : i.text || '');
+      if (from && i.this_message !== true) {
+        const src = said.find(x => find(x, from)), start = src ? find(src, from)[0] : 0, end = src && to ? find(src.slice(start), to, true) : null;
+        if (!src || (to && !end)) throw new Error('The words in ' + (src ? '"to"' : '"from"') + ' are not in their message. Copy them exactly, or give the plan as text.');
+        t = end ? src.slice(start, start + end[1]) : src.slice(start);
+      }
+      t = t.trim(); if (!t) throw new Error('Give the plan as text.');
+      prof(m).mealplan = t.slice(0, 12000).trim(); turn.acts.push({ t: 'Meal plan saved' + own(m) }); save(); return { ok: true, characters: prof(m).mealplan.length, note: t.length > 12000 ? 'Only the first 12,000 characters fit. Tell them that the end is missing.' : undefined };
     }),
     tool('plan_meal', 'Put a meal in the plan for later, in place of what was planned there. recipe_id for the recipe book, or name, amount and numbers. "family" plans it for everyone, with Rhea\'s plain portion where there is one.', Object.assign({ member: { type: 'string', enum: MEMBERS.concat('family') }, slot: slotEnum, date: dateType, recipe_id: { type: 'string' } }, details, numbers), ['member', 'slot'], i => {
       const iso = dayOf(i.date, true), slot = slotOf(i.slot), all = i.member === 'family', r = i.recipe_id ? R(i.recipe_id) : null, x = r ? null : itemOf(i);
