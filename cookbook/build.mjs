@@ -1,9 +1,10 @@
-// Builds draft/cookbook.js from the two JSON files, after the same checks check.mjs runs for errors.
+// Builds draft/cookbook.js from the two JSON files, after the same checks check.mjs runs for errors, and draft/meals.js from meals.json.
 // Usage: node cookbook/build.mjs
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { load, validate } from './lib.mjs';
+import { write } from './meals.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { ingredients, recipes } = load(here);
@@ -16,5 +17,6 @@ const imgDir = path.join(here, '..', 'draft', 'images');
 fs.mkdirSync(imgDir, { recursive: true });
 recipes.filter(r => r.image).forEach(r => fs.copyFileSync(path.join(here, 'images', r.image), path.join(imgDir, r.image)));
 console.log('Wrote', path.relative(process.cwd(), out), '·', ingredients.length, 'ingredients ·', recipes.length, 'recipes');
+write();
 /* The app's list of files changes with it, so phones notice the new recipes. */
 await import('../pwa/build.mjs');

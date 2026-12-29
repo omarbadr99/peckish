@@ -1,6 +1,8 @@
 # Peckish cookbook
 
-This folder is the one place where ingredients and recipes live. The app never stores its own copy of a number: it reads `draft/cookbook.js`, which `build.mjs` makes from these files.
+This folder is the one place where ingredients and recipes live. The app never stores its own copy of a number: it reads `draft/cookbook.js` and `draft/meals.js`, which `build.mjs` makes from these files.
+
+There are two kinds of recipes. The family's own ones (`recipes.json`) are worked out from their ingredients to the gram. The collection (`meals.json`) holds 1,130 simple meals and 11 sauces to plan weeks with.
 
 | File | What it holds |
 |---|---|
@@ -8,7 +10,10 @@ This folder is the one place where ingredients and recipes live. The app never s
 | `recipes.json` | Every recipe: ingredients with amounts and roles, steps, Rhea's portion, swaps, image |
 | `lib.mjs` | Unit maths and the rules both scripts share |
 | `check.mjs` | Checks everything and writes `REPORT.md`: errors, warnings, and each recipe's portion for Omar and Ruba |
-| `build.mjs` | Runs the same checks, then writes `draft/cookbook.js` for the app |
+| `meals.json` | The collection: every meal with its ingredient lines, steps and numbers per portion |
+| `foods.mjs` | Reads one written ingredient line and says which food it is and how many grams |
+| `meals.mjs` | Turns the collection into `draft/meals.js`: numbers it leaves out, pictures, filters |
+| `build.mjs` | Runs the same checks, then writes both files for the app |
 | `REPORT.md` | The latest check (generated) |
 | `AUDIT.md` | The one-time audit of the old numbers, 25 December 2026 |
 
@@ -16,7 +21,8 @@ This folder is the one place where ingredients and recipes live. The app never s
 
 ```sh
 node cookbook/check.mjs   # check, and write REPORT.md
-node cookbook/build.mjs   # check, then write draft/cookbook.js and tell phones there is a new version
+node cookbook/build.mjs   # check, then write both files and tell phones there is a new version
+node cookbook/meals.mjs --report   # how close the worked-out numbers come where a meal prints its own
 ```
 
 Both need only Node 18 or later. Run `check` after every edit; `build` refuses to write when there are errors.
@@ -60,9 +66,27 @@ Copy a recipe in `recipes.json` and change it. Each ingredient line is `{ "ing":
 
 Write amounts for one average portion. The app scales the `P` and `C` lines to each person's meal target. If the check warns that a portion misses its target by more than 10%, the fixed lines are too big or too small for that meal.
 
-Put `{ "rhea": true }` in `steps` where Rhea's portion comes out, and fill `rhea` with what she gets and its texture. Leave `rhea` as `null` if the meal isn't for her.
+Put `{ "rhea": true }` in `steps` where Rhea's portion comes out, and fill `rhea` with what Rhea gets and its texture. Leave `rhea` as `null` if the meal isn't for Rhea.
 
 `image` takes the file name of the recipe's photo in `cookbook/images/`, made with the [meal image guide](https://claude.ai/artifact/3sDuae4ucrHRrtweKXFHGg).
+
+## The collection of meals
+
+One meal in `meals.json`:
+
+| Field | Meaning |
+|---|---|
+| `slot`, `also` | `b` breakfast, `l` lunch, `d` dinner, `s` snack, `x` sauce, and other times it suits |
+| `kcal`, `protein`, `carbs`, `fat` | For one portion, as the recipe prints them. `kcalRange` when it only gives a range |
+| `ingredients`, `steps`, `tips` | The recipe in words, for one portion unless `serves` says otherwise. Meat is weighed after cooking |
+| `dish`, `cuisine`, `filling`, `lowCarb`, `extras` | What the filters use |
+| `baby` | What a baby can have of it: `[0 nothing, 1 a part, 2 suits well; cook plain, offer, leave out, ask the paediatrician about, scoop out before seasoning, soft]` |
+
+- Printed numbers stay as they are, also in the few meals where they don't add up exactly. What is missing (fiber always, sometimes carbs or fat) is worked out from the ingredient lines, and the app calls it an estimate.
+- Which foods are in a meal, for the filters and the picture, comes from its ingredient lines, not from its labels. A meal with meat, fish or jello never counts as vegetarian.
+- A baby is never offered honey, nuts, sweetener, protein powder, coffee, raw fish or salty sauces from a meal. Where honey is in it, the app says to leave it out.
+- `hidden` lists the meals that start out as "never show me this again". Each person can bring them back.
+- The pictures in `draft/food/` are Microsoft's Fluent Emoji (MIT, see `LICENSE.txt` there), put together in a glass ball by `draft/globe.js`.
 
 ## Where the reference numbers come from
 

@@ -10,8 +10,8 @@ import { fileURLToPath } from 'url';
 
 const other = process.argv.slice(2).find(a => !a.startsWith('--'));
 const app = other ? path.resolve(other) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'draft'), swFile = path.join(app, 'sw.js');
-/* Not needed offline: the worker itself, what only the phone's system asks for, and the font's licence. */
-const skip = f => f === 'sw.js' || f === 'manifest.webmanifest' || (f.startsWith('icons/') && f !== 'icons/icon-192.png') || f.startsWith('screenshots/') || f.endsWith('.txt') || path.basename(f).startsWith('.');
+/* Not needed offline: the worker itself, what only the phone's system asks for, licences, and what runs on the server. */
+const skip = f => f === 'sw.js' || f === 'manifest.webmanifest' || (f.startsWith('icons/') && f !== 'icons/icon-192.png') || f.startsWith('screenshots/') || f.endsWith('.txt') || f.startsWith('api/') || f.startsWith('node_modules/') || /^(package(-lock)?|vercel)\.json$/.test(f) || path.basename(f).startsWith('.');
 const files = fs.readdirSync(app, { recursive: true, withFileTypes: true }).filter(d => d.isFile())
   .map(d => path.relative(app, path.join(d.parentPath || d.path, d.name)).split(path.sep).join('/')).filter(f => !skip(f)).sort();
 const code = f => createHash('sha256').update(fs.readFileSync(path.join(app, f))).digest('hex').slice(0, 10);

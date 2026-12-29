@@ -1,0 +1,8 @@
+{
+  "name": "peckish",
+  "private": true,
+  "description": "What the assistant's server part (api/chat.mjs) needs. The app itself has no build step and no dependencies.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0"
+  }
+}
