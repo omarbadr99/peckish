@@ -22,8 +22,7 @@ ingredients.forEach(g => {
   }
 });
 const toLabel = ingredients.filter(g => g.needsLabel);
-recipes.forEach(r => { if (r.image && !fs.existsSync(path.join(here, 'images', r.image))) errors.push(`recipe ${r.id}: image ${r.image} is not in cookbook/images`); });
-const noPhoto = recipes.filter(r => !r.image);
+const noPhoto = recipes.filter(r => !fs.existsSync(path.join(here, '..', 'draft', 'photos', r.id + '.webp')));
 const estimated = ingredients.filter(g => g.source && g.source.db === 'estimate');
 
 /* Portions, with the app's code */
@@ -60,7 +59,7 @@ if (errors.length) md += '## Errors\n\n' + errors.map(e => '- ' + e).join('\n') 
 if (warn.length) md += '## Warnings\n\n' + warn.map(e => '- ' + e).join('\n') + '\n\n';
 md += '## Ingredients to check against a label\n\n';
 md += toLabel.length ? toLabel.map(g => `- **${g.name}** (\`${g.id}\`): ${(g.source && g.source.note) || 'no reference value yet.'}`).join('\n') + '\n\n' : 'None.\n\n';
-md += `## Photos\n\n${recipes.length - noPhoto.length} of ${recipes.length} recipes have a photo. Still to make: ${noPhoto.map(r => r.name).join(', ')}.\n\n`;
+md += `## Photos\n\n${recipes.length - noPhoto.length} of ${recipes.length} recipes have a photo.${noPhoto.length ? ` Still to make: ${noPhoto.map(r => r.name).join(', ')}.` : ''}\n\n`;
 md += '## Portions\n\nWhat each recipe comes to for Omar (2,100 kcal, 150 g protein) and Ruba (1,650 kcal, 110 g protein) on the balanced split. Carbs here exclude fiber.\n\n';
 md += '| Recipe | Slot | Omar kcal | of target | Omar protein (g) | Fat (g) | Carbs (g) | Fiber (g) | Ruba kcal | Ruba protein (g) |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n';
 rows.forEach(({ r, om, ru }) => { md += `| ${r.name} | ${SLOTS[r.slot]} | ${om.k} | ${pct(om.k, om.target)} | ${om.p} | ${om.f} | ${om.c} | ${om.b} | ${ru.k} | ${ru.p} |\n`; });

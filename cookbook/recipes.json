@@ -26,8 +26,7 @@
       { "text": "Slice the cucumber and tomato on the side." }
     ],
     "rhea": { "level": "partly", "text": "Plain labneh on a strip of soft bread, before za'atar or salt", "texture": "Finger-size strip, crust off" },
-    "uc": { "kind": "swaps", "text": "Leave out the raw tomato and the cucumber skin. Peeled cucumber is fine." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the raw tomato and the cucumber skin. Peeled cucumber is fine." }
   },
   {
     "id": "b-omelette",
@@ -55,8 +54,7 @@
       { "text": "Season with salt and pepper, fold, and serve with the bread." }
     ],
     "rhea": { "level": "easy", "text": "A strip of plain omelette, before salt", "texture": "Finger-size strips" },
-    "uc": { "kind": "swaps", "text": "Leave out the mushrooms. Cooked spinach is fine." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the mushrooms. Cooked spinach is fine." }
   },
   {
     "id": "b-oats",
@@ -83,8 +81,7 @@
       { "text": "Top with the berries." }
     ],
     "rhea": { "level": "partly", "text": "A few spoons of the oat mix, before honey. No honey under one", "texture": "Soft and spoonable, with mashed berries" },
-    "uc": { "kind": "swaps", "text": "Leave out the chia and the berries. Use a ripe banana instead." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the chia and the berries. Use a ripe banana instead." }
   },
   {
     "id": "b-shakshuka",
@@ -116,8 +113,7 @@
     ],
     "rhea": { "level": "easy", "text": "One egg with a spoon of sauce, before salt or chilli", "texture": "Mashed together" },
     "uc": { "kind": "swaps", "text": "Leave out the chilli and the pepper skins. Keep the sauce smooth." },
-    "quick": { "name": "Quick shakshuka", "minutes": 10, "text": "Skip the onion and pepper. Warm the passata, crack in the eggs, cover." },
-    "image": "b-shakshuka.jpg"
+    "quick": { "name": "Quick shakshuka", "minutes": 10, "text": "Skip the onion and pepper. Warm the passata, crack in the eggs, cover." }
   },
   {
     "id": "b-yogurt",
@@ -142,8 +138,7 @@
       { "text": "Top with banana, oats, walnuts and a little honey." }
     ],
     "rhea": { "level": "easy", "text": "Plain yogurt with mashed banana. No honey, no whole nuts", "texture": "Spoonable" },
-    "uc": { "kind": "swaps", "text": "Leave out the walnuts and the oats." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the walnuts and the oats." }
   },
   {
     "id": "b-halloumi",
@@ -170,8 +165,7 @@
       { "text": "Fill with halloumi, tomato, cucumber and mint." }
     ],
     "rhea": null,
-    "uc": { "kind": "swaps", "text": "Leave out the raw tomato and cucumber. Add a little cooked zucchini instead." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the raw tomato and cucumber. Add a little cooked zucchini instead." }
   },
   {
     "id": "b-avo",
@@ -198,8 +192,7 @@
       { "text": "Season with salt and pepper. Pile onto the toast." }
     ],
     "rhea": { "level": "easy", "text": "Mashed avocado and a piece of egg, before salt", "texture": "Mashed, or on a soft bread strip" },
-    "uc": { "kind": "friendly", "text": "Usually fine as is. Go easy on the avocado on a flare day." },
-    "image": null
+    "uc": { "kind": "friendly", "text": "Usually fine as is. Go easy on the avocado on a flare day." }
   },
   {
     "id": "b-pancakes",
@@ -226,8 +219,7 @@
       { "text": "Serve with yogurt and berries." }
     ],
     "rhea": { "level": "easy", "text": "One or two plain pancakes", "texture": "Finger-size strips" },
-    "uc": { "kind": "friendly", "text": "Usually fine as is. Swap the berries for more banana on a flare day." },
-    "image": null
+    "uc": { "kind": "friendly", "text": "Usually fine as is. Swap the berries for more banana on a flare day." }
   },
   {
     "id": "b-pb",
@@ -252,8 +244,7 @@
       { "text": "Spread with peanut butter. Top with banana slices and chia." }
     ],
     "rhea": { "level": "partly", "text": "Mashed banana. Peanut butter only if it is already introduced", "texture": "Mashed" },
-    "uc": { "kind": "friendly", "text": "Use smooth peanut butter and leave out the chia." },
-    "image": null
+    "uc": { "kind": "friendly", "text": "Use smooth peanut butter and leave out the chia." }
   },
   {
     "id": "l-chicken-rice",
@@ -283,8 +274,7 @@
     ],
     "rhea": { "level": "easy", "text": "Plain chicken, rice and broccoli, before salt", "texture": "Mashed, or finger-size strips" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Cook the vegetables until very soft." },
-    "quick": { "name": "Quick chicken bowl", "minutes": 10, "text": "Slice the chicken thin so it cooks in four minutes. Use microwave rice." },
-    "image": "l-chicken-rice.jpg"
+    "quick": { "name": "Quick chicken bowl", "minutes": 10, "text": "Slice the chicken thin so it cooks in four minutes. Use microwave rice." }
   },
   {
     "id": "l-tawook",
@@ -316,8 +306,7 @@
     ],
     "rhea": { "level": "partly", "text": "A few plain chicken strips, before the marinade. Cook them in a corner of the pan", "texture": "Finger-size strips, well cooked" },
     "uc": { "kind": "swaps", "text": "Leave out the raw garlic and the tomato. Use peeled cucumber." },
-    "quick": { "name": "Quick tawook plate", "minutes": 10, "text": "Skip the marinade time. Season, sear thin strips, bread on the side." },
-    "image": null
+    "quick": { "name": "Quick tawook plate", "minutes": 10, "text": "Skip the marinade time. Season, sear thin strips, bread on the side." }
   },
   {
     "id": "l-seafood-salad",
@@ -349,8 +338,7 @@
       { "text": "Top with the fish. Bread on the side." }
     ],
     "rhea": { "level": "partly", "text": "A little plain fish, before dressing. Shellfish only if it is already introduced", "texture": "Flaked and mashed. Check for bones" },
-    "uc": { "kind": "swaps", "text": "Leave out the corn and raw vegetables. Use peeled, cooked zucchini." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the corn and raw vegetables. Use peeled, cooked zucchini." }
   },
   {
     "id": "l-kafta",
@@ -380,8 +368,7 @@
     ],
     "rhea": { "level": "easy", "text": "A small patty, shaped before the salt and spices", "texture": "Crumbled, with mashed potato" },
     "uc": { "kind": "friendly", "text": "Peel the potato and tomato. Go light on the spices." },
-    "quick": { "name": "Pan kafta", "minutes": 12, "text": "Skip the oven. Fry thin patties, with tomato in the same pan." },
-    "image": null
+    "quick": { "name": "Pan kafta", "minutes": 12, "text": "Skip the oven. Fry thin patties, with tomato in the same pan." }
   },
   {
     "id": "l-beef-bowl",
@@ -412,8 +399,7 @@
     ],
     "rhea": { "level": "partly", "text": "Plain beef and rice, with mashed avocado", "texture": "Mashed together" },
     "uc": { "kind": "swaps", "text": "Leave out the beans and corn. Keep the rice, beef and avocado." },
-    "quick": { "name": "Quick beef bowl", "minutes": 10, "text": "Use microwave rice and brown the beef on high heat." },
-    "image": null
+    "quick": { "name": "Quick beef bowl", "minutes": 10, "text": "Use microwave rice and brown the beef on high heat." }
   },
   {
     "id": "l-salmon-quinoa",
@@ -443,8 +429,7 @@
     ],
     "rhea": { "level": "easy", "text": "Flaked salmon and mashed avocado, before soy", "texture": "Flaked and mashed. Check for bones" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Peel the cucumber and wilt the spinach." },
-    "quick": { "name": "Quick salmon bowl", "minutes": 10, "text": "Cube the salmon so it cooks in four minutes. Use ready-cooked quinoa." },
-    "image": null
+    "quick": { "name": "Quick salmon bowl", "minutes": 10, "text": "Cube the salmon so it cooks in four minutes. Use ready-cooked quinoa." }
   },
   {
     "id": "l-lentil-soup",
@@ -476,8 +461,7 @@
     ],
     "rhea": { "level": "easy", "text": "A small bowl of the blended soup, before salt and cumin", "texture": "Smooth, from a spoon" },
     "uc": { "kind": "friendly", "text": "Blend it very smooth and leave out the cumin." },
-    "quick": { "name": "Quick lentil soup", "minutes": 12, "text": "Use red split lentils. They are soft in ten minutes." },
-    "image": null
+    "quick": { "name": "Quick lentil soup", "minutes": 12, "text": "Use red split lentils. They are soft in ten minutes." }
   },
   {
     "id": "l-fattoush",
@@ -508,8 +492,7 @@
       { "text": "Toss everything together." }
     ],
     "rhea": null,
-    "uc": { "kind": "swaps", "text": "Leave out the raw vegetables. Serve the halloumi with cooked zucchini and bread." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the raw vegetables. Serve the halloumi with cooked zucchini and bread." }
   },
   {
     "id": "l-fried-rice",
@@ -538,8 +521,7 @@
       { "text": "Season the rest with soy." }
     ],
     "rhea": { "level": "easy", "text": "Egg, rice and soft carrot, before soy", "texture": "Mashed lightly" },
-    "uc": { "kind": "friendly", "text": "Cook the vegetables until very soft. Go light on the soy." },
-    "image": null
+    "uc": { "kind": "friendly", "text": "Cook the vegetables until very soft. Go light on the soy." }
   },
   {
     "id": "l-chickpea",
@@ -569,8 +551,7 @@
       { "text": "Toss everything with the chopped vegetables." }
     ],
     "rhea": { "level": "partly", "text": "Chickpeas mashed with a little water, before tahini and salt", "texture": "Mashed smooth" },
-    "uc": { "kind": "swaps", "text": "Leave out the raw vegetables and whole chickpeas. Try hummus on toast instead." },
-    "image": null
+    "uc": { "kind": "swaps", "text": "Leave out the raw vegetables and whole chickpeas. Try hummus on toast instead." }
   },
   {
     "id": "d-shrimp-tacos",
@@ -601,8 +582,7 @@
     ],
     "rhea": { "level": "partly", "text": "Mashed avocado and tomato. Shrimp only if shellfish is already introduced", "texture": "Mashed, with a soft tortilla strip" },
     "uc": { "kind": "swaps", "text": "Leave out the paprika and raw tomato. Keep the shrimp, avocado and tortilla." },
-    "quick": { "name": "Shrimp taco bowl", "minutes": 10, "text": "Skip warming the tortillas. Sear the shrimp and toss everything over lettuce." },
-    "image": null
+    "quick": { "name": "Shrimp taco bowl", "minutes": 10, "text": "Skip warming the tortillas. Sear the shrimp and toss everything over lettuce." }
   },
   {
     "id": "d-salmon-tray",
@@ -631,8 +611,7 @@
     ],
     "rhea": { "level": "easy", "text": "Flaked salmon, potato and soft green beans, before salt", "texture": "Mashed, or finger-size pieces. Check for bones" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Peel the potatoes." },
-    "quick": { "name": "Pan salmon", "minutes": 10, "text": "Sear the salmon while the potatoes cook in the microwave. Same beans, steamed." },
-    "image": "d-salmon-tray.jpg"
+    "quick": { "name": "Pan salmon", "minutes": 10, "text": "Sear the salmon while the potatoes cook in the microwave. Same beans, steamed." }
   },
   {
     "id": "d-stirfry",
@@ -663,8 +642,7 @@
     ],
     "rhea": { "level": "easy", "text": "Chicken, rice and soft vegetables, before soy and garlic", "texture": "Finger-size strips, or mashed" },
     "uc": { "kind": "swaps", "text": "Leave out the pepper and garlic. Cook the broccoli and carrot until soft." },
-    "quick": { "name": "Quick stir-fry", "minutes": 12, "text": "Use microwave rice and slice everything thin." },
-    "image": null
+    "quick": { "name": "Quick stir-fry", "minutes": 12, "text": "Use microwave rice and slice everything thin." }
   },
   {
     "id": "d-bolognese",
@@ -696,8 +674,7 @@
     ],
     "rhea": { "level": "easy", "text": "Pasta with a spoon of sauce, before salt", "texture": "Chopped small, or mashed" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Keep the sauce smooth and go light on garlic." },
-    "quick": { "name": "Quick bolognese", "minutes": 15, "text": "Skip the onion and carrot. Brown the beef, add passata, simmer while the pasta cooks." },
-    "image": null
+    "quick": { "name": "Quick bolognese", "minutes": 15, "text": "Skip the onion and carrot. Brown the beef, add passata, simmer while the pasta cooks." }
   },
   {
     "id": "d-chicken-tray",
@@ -726,8 +703,7 @@
     ],
     "rhea": { "level": "easy", "text": "Chicken, sweet potato and zucchini, before salt", "texture": "Mashed, or finger-size strips" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Peel the zucchini." },
-    "quick": { "name": "Pan lemon chicken", "minutes": 15, "text": "Slice thin and pan-fry. Sweet potato in the microwave." },
-    "image": null
+    "quick": { "name": "Pan lemon chicken", "minutes": 15, "text": "Slice thin and pan-fry. Sweet potato in the microwave." }
   },
   {
     "id": "d-fish-rice",
@@ -757,8 +733,7 @@
     ],
     "rhea": { "level": "easy", "text": "Flaked fish and rice, before salt and cumin", "texture": "Flaked and mashed. Check for bones" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Go light on the onion." },
-    "quick": { "name": "Quick fish & rice", "minutes": 12, "text": "Pan-cook the fish and use microwave rice. Tahini sauce as usual." },
-    "image": null
+    "quick": { "name": "Quick fish & rice", "minutes": 12, "text": "Pan-cook the fish and use microwave rice. Tahini sauce as usual." }
   },
   {
     "id": "d-seafood-pasta",
@@ -790,8 +765,7 @@
     ],
     "rhea": { "level": "partly", "text": "Plain pasta and soft zucchini, before garlic and chilli", "texture": "Chopped small" },
     "uc": { "kind": "swaps", "text": "Leave out the chilli and garlic. Peel the zucchini." },
-    "quick": { "name": "Quick seafood pasta", "minutes": 12, "text": "Use thin pasta and cook the seafood in the same pan as the zucchini." },
-    "image": null
+    "quick": { "name": "Quick seafood pasta", "minutes": 12, "text": "Use thin pasta and cook the seafood in the same pan as the zucchini." }
   },
   {
     "id": "d-fajitas",
@@ -822,8 +796,7 @@
     ],
     "rhea": { "level": "partly", "text": "A few plain beef strips and mashed avocado", "texture": "Very thin strips, or chopped small" },
     "uc": { "kind": "swaps", "text": "Leave out the pepper, onion and paprika. Keep the beef, avocado and tortilla." },
-    "quick": { "name": "Quick fajita bowl", "minutes": 10, "text": "Skip the tortillas. Sear everything together and eat over lettuce." },
-    "image": null
+    "quick": { "name": "Quick fajita bowl", "minutes": 10, "text": "Skip the tortillas. Sear everything together and eat over lettuce." }
   },
   {
     "id": "d-chickpea-stew",
@@ -854,8 +827,7 @@
     ],
     "rhea": { "level": "easy", "text": "Chickpeas and spinach in sauce with rice, before salt", "texture": "Mashed together" },
     "uc": { "kind": "swaps", "text": "Leave out the whole chickpeas and garlic. Blend the stew smooth." },
-    "quick": { "name": "Quick chickpea stew", "minutes": 10, "text": "Skip the onion. Warm passata, chickpeas and spinach together. Microwave rice." },
-    "image": null
+    "quick": { "name": "Quick chickpea stew", "minutes": 10, "text": "Skip the onion. Warm passata, chickpeas and spinach together. Microwave rice." }
   },
   {
     "id": "d-frittata",
@@ -886,8 +858,7 @@
     ],
     "rhea": { "level": "partly", "text": "A little egg cooked with the soft vegetables, before salt and feta", "texture": "Finger-size strips" },
     "uc": { "kind": "friendly", "text": "Usually fine as is. Peel the zucchini and potato." },
-    "quick": { "name": "Quick veggie scramble", "minutes": 10, "text": "Skip the grill. Scramble the eggs through the softened vegetables." },
-    "image": null
+    "quick": { "name": "Quick veggie scramble", "minutes": 10, "text": "Skip the grill. Scramble the eggs through the softened vegetables." }
   },
   {
     "id": "d-chicken-soup",
@@ -917,8 +888,7 @@
     ],
     "rhea": { "level": "easy", "text": "Chicken, carrot and potato from the pot, before salt", "texture": "Mashed with a little broth" },
     "uc": { "kind": "friendly", "text": "A good flare-day meal as is." },
-    "quick": { "name": "Quick chicken soup", "minutes": 15, "text": "Dice the chicken small so it cooks with the vermicelli." },
-    "image": null
+    "quick": { "name": "Quick chicken soup", "minutes": 15, "text": "Dice the chicken small so it cooks with the vermicelli." }
   },
   {
     "id": "s-yogurt",
@@ -938,8 +908,7 @@
     "steps": [
       { "text": "Spoon the yogurt into a bowl and top with the berries." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   },
   {
     "id": "s-apple",
@@ -959,8 +928,7 @@
     "steps": [
       { "text": "Slice the apple. Peanut butter on the side." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   },
   {
     "id": "s-hummus",
@@ -979,8 +947,7 @@
     "steps": [
       { "text": "Cut the carrot into sticks. Hummus on the side." }
     ],
-    "rhea": null,
-    "image": "s-hummus.jpg"
+    "rhea": null
   },
   {
     "id": "s-labneh",
@@ -1000,8 +967,7 @@
     "steps": [
       { "text": "Slice the cucumber. Labneh and mint on the side." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   },
   {
     "id": "s-almonds",
@@ -1019,8 +985,7 @@
     "steps": [
       { "text": "Count out a small handful." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   },
   {
     "id": "s-choc",
@@ -1041,8 +1006,7 @@
     "steps": [
       { "text": "Slice the banana over the yogurt. Grate the chocolate on top." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   },
   {
     "id": "s-egg",
@@ -1063,7 +1027,6 @@
       { "text": "Boil the egg.", "min": 7 },
       { "text": "Slice the tomato. Salt and pepper on top." }
     ],
-    "rhea": null,
-    "image": null
+    "rhea": null
   }
 ]

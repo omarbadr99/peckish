@@ -67,6 +67,7 @@ claude-share{--claude-height:36px;--claude-radius:999px}
 .portions span{flex:1}
 .row{display:flex;gap:10px;align-items:center}
 .btn{min-height:52px;border-radius:999px;padding:0 22px;font-weight:500;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .16s var(--ease),filter .2s}
+a.btn{color:inherit;text-decoration:none}
 .btn:active{transform:scale(.97)}
 .btn.lime{background:var(--lime);color:var(--limeInk);flex:1}
 .btn.dark{background:var(--ink);color:var(--bg);flex:1}
@@ -191,6 +192,8 @@ button.food:active::before{opacity:.16}
 
 /* calendar */
 .pagehead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
+.rb-n{display:flex;align-items:center;gap:12px;flex:none}a.mini{display:inline-flex;align-items:center;font-size:15px;text-decoration:none}
+.p-edit{margin:18px 0 0;font-size:14px}.p-edit a{color:var(--soft);text-underline-offset:3px}
 .pagehead h2{font-size:28px;font-weight:500;letter-spacing:-.025em}
 .cal-nav{display:flex;gap:4px}
 .grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 2px;margin-top:16px}
@@ -608,11 +611,15 @@ body.chat-open .inst,body.page-open .inst{visibility:hidden}
 
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
 
+<script src="edits.js"></script>
 <script src="cookbook.js"></script>
 <script src="data.js"></script>
 <script src="dish.js"></script>
 <script src="keep.js"></script>
+<script src="photos.js"></script>
+<script src="foods.js"></script>
 <script src="globe.js"></script>
+<script src="shots.js"></script>
 <script src="plan.js"></script>
 <script src="ai.js"></script>
 <script src="app.js"></script>

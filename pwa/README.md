@@ -8,21 +8,27 @@
 | `draft/sw.js` | Keeps the app on the phone, so it opens at once and works offline |
 | `draft/app.js`, last part | Install card, update notice, moving on to a new day, the back button |
 | `draft/plan.js` | Planning the week: the cards to swipe, their filters, a meal's page, the week |
-| `draft/globe.js` | Draws a meal in its glass ball |
+| `draft/globe.js`, `draft/shots.js` | The glass over a meal's photo, and which photo that is |
+| `draft/edits.js` | Fetches what the family changed in the meal manager and lays it over the meals that come with the app |
+| `draft/manage/` | The meal manager: find, change, add and take out meals, check their numbers, make their photos |
 | `draft/keep.js` | Inside the Claude app only: keeps the log in the person's account too, and brings their devices together |
 | `draft/ai.js` | On a phone: asks the app's own server, and runs the assistant's tools on the log in this phone |
 | `draft/api/chat.mjs` | That server. It runs on Vercel, holds the API key and answers only to the family code |
+| `draft/api/meals.mjs` | Keeps the changes to meals. Everybody's app reads them, only the family code can write |
+| `draft/api/photo.mjs` | Makes a photo with the free image model, and keeps and serves the family's own photos |
+| `draft/api/_door.mjs` | The family code, checked in one place for all three |
 | `draft/fonts/` | Geist, stored with the app (licence in `OFL.txt`) |
 | `build.mjs` | Writes the list of files into `draft/sw.js` |
 | `art.mjs` | Draws the icons with the app's own dish and takes the install pictures |
 | `test.mjs` | Checks all of it in Chromium at phone size |
-| `test-server.mjs` | Checks the server against a stand-in for Claude's API |
+| `test-server.mjs` | Checks the server against stand-ins for the services it uses |
+| `store.mjs` | The stand-ins for the store and the image model |
 
 ## After a change in `draft/`
 
 ```
 node pwa/build.mjs     # phones notice a new version by this list
-node pwa/test.mjs      # about a minute; needs Playwright. One part: node pwa/test.mjs log
+node pwa/test.mjs      # two to three minutes; needs Playwright. One part: node pwa/test.mjs manage
 
 # after a change in draft/api/
 npm ci --prefix draft && node pwa/test-server.mjs
@@ -34,18 +40,26 @@ An open app looks for a new version when it starts and then once an hour. It fet
 
 ## Putting it online
 
-Any host that serves plain files over https will do. Upload the contents of `draft/`; all addresses inside are relative, so a subfolder works too. The browser only allows installing and offline use over https, or on `localhost`. On a plain host everything works except the AI chat.
+Any host that serves plain files over https will do. Upload the contents of `draft/`; all addresses inside are relative, so a subfolder works too. The browser only allows installing and offline use over https, or on `localhost`. On a plain host everything works except the AI chat, and changes made in the meal manager stay on the device they were made on.
 
-For the AI chat the app has to be on Vercel, with `draft` as the project's root directory. It needs three environment variables there, and a new deployment after adding them:
+For the rest the app has to be on Vercel, with `draft` as the project's root directory. After adding a setting there, deploy once more. The meal manager shows what is still missing (the word next to its title).
 
 | Variable | What goes in |
 |---|---|
+| `PECKISH_CODE` | The family code, at least 8 characters. It is typed in once on every phone, in Settings or in the meal manager |
+| **For the AI chat** | |
 | `ANTHROPIC_API_KEY` | An API key from the Claude Console, with a monthly spend limit |
-| `PECKISH_CODE` | The family code, at least 8 characters. It is typed in once on every phone, in Settings |
 | `PECKISH_MODEL` | The name of the model that answers |
 | `PECKISH_EFFORT` | Can be left out. How long it thinks: `low`, `medium` (the default) or `high` |
+| **For the photo maker** | |
+| `CLOUDFLARE_ACCOUNT_ID` | From a free Cloudflare account: Workers AI, Use REST API |
+| `CLOUDFLARE_API_TOKEN` | Made on the same page. It is only shown once |
 
 Never put any of them into a file of this project.
+
+**Keeping changes to meals and new photos** needs a store: in the Vercel project, Storage, Create, Blob, with access set to **Private**, connected to this project. Vercel adds its settings by itself. The free plan holds 1 GB; a photo takes about 40 KB.
+
+**The photo maker costs nothing on Cloudflare's free plan.** It holds 10,000 units a day, and a photo takes about 104, so about 95 photos. When they are used up, it says so and goes on after midnight UTC. Nothing is charged as long as the account stays on the free plan.
 
 ## What is kept where
 
@@ -54,6 +68,7 @@ Never put any of them into a file of this project.
 - Everyone's own Claude account has its own log. Omar and Ruba don't see each other's yet.
 - On an iPhone the installed app and Safari each keep their own log. On Android they share one.
 - Safari clears what a website has stored after seven days of use without a visit. The installed app is not affected, so on an iPhone install it before logging anything.
+- Changes to meals and their new photos are kept in the store on Vercel, and on each phone as a copy. Someone who knows the app's address can see them there, like the rest of the recipe book, but only the family code can change them. When two people change the same meal at once, both versions are kept until someone picks one. Without the store, changes stay on the device and are sent once there is one.
 - A saved log is never replaced. If a version can't read it, it is set aside under `peckish.draft.v1.unread`. When the space is full, the oldest photos in the conversations are dropped, never a meal or a word.
 
 ## The conversation

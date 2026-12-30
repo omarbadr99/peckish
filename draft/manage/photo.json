@@ -1,0 +1,36 @@
+{
+ "what": "The words around the description of a dish that make every photo look alike: overhead, white plate, pale stone, cool daylight. Used by the page to manage meals and by photos/make.py.",
+ "on": {
+  "p": {
+   "name": "Plate",
+   "words": "on a small plain matte white round ceramic plate with a thin rim, the food generously covering almost the whole plate",
+   "rim": "white plate"
+  },
+  "b": {
+   "name": "Bowl",
+   "words": "in a shallow matte white round ceramic bowl with a thin rim, filled almost to the edge",
+   "rim": "white bowl"
+  },
+  "s": {
+   "name": "Small bowl",
+   "words": "in a small matte white round ceramic bowl with a thin rim, filled almost to the edge",
+   "rim": "small white bowl"
+  },
+  "g": {
+   "name": "Glass",
+   "words": "in a clear round drinking glass seen from directly above, showing only its circular top",
+   "rim": "glass"
+  },
+  "m": {
+   "name": "Cup",
+   "words": "in a white ceramic cup, filled almost to the edge",
+   "rim": "white cup"
+  },
+  "k": {
+   "name": "Small plate",
+   "words": "on a very small plain matte white round ceramic plate with a thin rim, the food covering most of the plate",
+   "rim": "small white plate"
+  }
+ },
+ "photo": "Overhead close-up food photograph, camera looking straight down from directly above: {look}, served {on}. The round {rim} is so close that it fills the entire square picture from edge to edge, its thin rim just touching all four sides, with only a little pale grey stone visible in the four corners. Soft cool daylight from the upper left, a gentle shadow to the lower right, bright and airy. Honest home cooking, one neat portion, natural matte textures, true-to-life colours, crisp focus everywhere, high-resolution editorial photograph."
+}

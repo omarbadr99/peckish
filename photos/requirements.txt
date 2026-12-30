@@ -1,0 +1,10 @@
+# The versions the photos were made with
+torch==2.15.0
+diffusers==0.44.0
+transformers==5.27.1
+accelerate==1.16.0
+safetensors==0.8.0
+sentencepiece==0.2.3
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0

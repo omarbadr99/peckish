@@ -32,7 +32,7 @@ const ICON = {
 /* ───────── State, saved on this device ───────── */
 const KEY = 'peckish.draft.v1';
 const EXTRAS = [['Flat white', 120, 7, 6, 9, 0], ['Croissant', 270, 5, 14, 30, 1], ['Three dates', 200, 2, 0, 48, 5], ["Za'atar manakish", 420, 10, 18, 52, 4], ['Shawarma sandwich', 520, 30, 22, 48, 3], ['Scoop of ice cream', 210, 4, 11, 24, 1]];
-const byslot = m => Object.values(B.RECIPES).filter(r => r.m === m);
+const byslot = m => Object.values(B.RECIPES).filter(r => r.m === m && !r.off);
 const R = id => B.RECIPES[id] || null;
 
 function mkEntry(prof, slot, rid, st, fac) {
@@ -475,6 +475,8 @@ function openWho() {
   MEMBERS.forEach(m => paint($('[data-whocv="' + m + '"]'), TODAY, m));
 }
 
+/* The way from a meal to the page where it can be changed (manage/). */
+const manage = id => (web && id ? '<p class="p-edit"><a href="manage/#' + encodeURIComponent(id) + '">Change this meal or its photo</a></p>' : '');
 /* How much, and for meat, rice and the like whether that is raw, cooked, dry or drained. */
 const weighed = (l, amt) => B.fmtAmt(amt, l.u) + (amt && l.u === 'g' && l.g.state && (l.role === 'P' || l.role === 'C') ? ' ' + l.g.state : '');
 /* Meal detail: ingredients and steps, sized for one person or the whole family. o: { e an entry or rid, iso, m, mode }.
@@ -507,7 +509,7 @@ function openMeal(o) {
     const canLog = o.iso === TODAY || !o.iso, there = o.iso >= TODAY ? who.filter(m => ents(o.iso, m).some(x => x.r === r.id && x.st === 'planned')) : [];
     $('.p-meal', sheet).innerHTML = '<h2 class="p-name">' + P.title(r.n, l.ti) + '</h2><p class="p-sub">' + [o.iso ? cap(P.whichDay(o.iso)) : '', SLOT[r.m], r.t + ' min'].filter(Boolean).join(' · ') + '</p>' +
       '<div class="seg" role="group" aria-label="Portions for"><button type="button" data-mode="me" aria-pressed="' + !fam + '">For ' + (me === ST.me ? 'me' : esc(prof(me).name)) + '</button><button type="button" data-mode="family" aria-pressed="' + fam + '">Family</button></div>' +
-      mac + '<h3>Ingredients</h3><ul class="ing">' + ing + '</ul><h3>Steps</h3><ol class="steps">' + steps + '</ol>' +
+      mac + '<h3>Ingredients</h3><ul class="ing">' + ing + '</ul><h3>Steps</h3><ol class="steps">' + steps + '</ol>' + manage(r.id) +
       (canLog || there.length ? '<div class="sheet-actions">' + (canLog ? '<button class="btn lime" type="button" id="mdLog">' + ICON.check + (fam ? 'Log for all' : 'Add to log') + '</button>' : '') + (there.length ? '<button class="btn ' + (canLog ? 'ghost' : 'dark') + '" type="button" id="mdSwap">' + ICON.swap + 'Swap</button><button class="btn ghost" type="button" id="mdDrop">Remove</button>' : '') + '</div>' : '');
     $('.p-meal', sheet).prepend(top); P.balls(sheet);
     $$('[data-mode]', sheet).forEach(b => { b.onclick = () => { mode = b.dataset.mode; draw(); }; });
@@ -695,13 +697,13 @@ const book = { q: '', slot: '', list: [], n: 0 }, ROWS = 40;
 /* The family's own recipes and the whole collection, by name. '-' stands for the ones someone never wants to see. */
 function renderBook() {
   const off = P.nevers().length; if (!off && book.slot === '-') book.slot = '';
-  view.innerHTML = '<section><div class="pagehead"><h2>Recipe book</h2><p class="eyebrow tnum" id="rn"></p></div><input class="search" id="rq" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes" value="' + esc(book.q) + '">' +
+  view.innerHTML = '<section><div class="pagehead"><h2>Recipe book</h2><span class="rb-n"><span class="eyebrow tnum" id="rn"></span>' + (web ? '<a class="mini" href="manage/">Manage</a>' : '') + '</span></div><input class="search" id="rq" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes" value="' + esc(book.q) + '">' +
     '<div class="chips" role="group" aria-label="Meal">' + [['', 'All'], ['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snacks']].concat(off ? [['-', 'Hidden']] : []).map(([k, n]) => '<button class="chip" type="button" data-slot="' + k + '" aria-pressed="' + (book.slot === k) + '">' + n + '</button>').join('') + '</div><ul class="rlist" id="rlist"></ul></section>';
   $('#rq').oninput = e => { book.q = e.target.value; listBook(true); };
   listBook();
 }
 let every = null;
-function everything() { if (!every || (P.ready() && every.length < 100)) { const by = new Intl.Collator('en'); every = Object.values(B.RECIPES).concat(P.all()).sort((a, b) => by.compare(a.n, b.n)); } return every; }
+function everything() { if (!every || (P.ready() && every.length < 100)) { const by = new Intl.Collator('en'); every = Object.values(B.RECIPES).filter(r => !r.off).concat(P.all()).sort((a, b) => by.compare(a.n, b.n)); } return every; }
 const recipeOf = id => R(id) || P.meal(id);
 /* Is it for this meal of the day, and does this person still want to see it? */
 const served = (r, slot) => (R(r.id) ? !slot || r.m === slot : (!slot || r.slots.includes(slot)) && !P.never(r.id));
@@ -769,6 +771,7 @@ function renderSettings() {
   page.innerHTML = '<header class="top" style="padding-left:0;padding-right:0"><button class="ib" id="setBack" type="button" aria-label="Back">' + ICON.back + '</button><h2 style="justify-self:center;font-size:17px;font-weight:500">Settings</h2><span></span></header>' +
     MEMBERS.map(memberHTML).join('') + aiHTML() +
     '<section class="set"><h3 style="font-size:17px;font-weight:500">This phone belongs to</h3><div class="chips" style="margin:0">' + ['omar', 'ruba'].map(m => '<button class="chip" type="button" data-me="' + m + '" aria-pressed="' + (ST.me === m) + '">' + prof(m).name + '</button>').join('') + '</div></section>' +
+    (web ? '<section class="set"><h3 style="font-size:17px;font-weight:500">Meals</h3><p class="soft" style="font-size:15px">Change a meal, its numbers or its photo, add your own, or take one out. The photos are drawn from the recipes by an image model.</p><a class="btn ghost" href="manage/">Manage meals</a></section>' : '') +
     (canInstall() ? '<section class="set"><h3 style="font-size:17px;font-weight:500">Install Peckish</h3><p class="soft" style="font-size:15px">It opens like any other app and works without internet.</p><button class="btn ghost" type="button" id="setInstall">' + (offer ? 'Install' : 'Show me how') + '</button></section>' : '') +
     '<section class="set" style="border:0"><h3 style="font-size:17px;font-weight:500">Your log</h3><button class="btn ghost" type="button" id="startEmpty">Start with an empty log</button>' + (ST.kept ? '' : '<button class="btn ghost" type="button" id="resetAll">Go back to the sample days</button>') + '<p class="note">' +
       (K && K.on() ? 'Kept in your Claude account, so it is the same on every device where you open Peckish in Claude. Only you can see it.' : !inClaude() ? 'Everything is saved on this device only. Removing the app removes it too.' : ST.sample === false ? 'Saved on this device. Your Claude account can\'t be reached right now.' : 'These are sample days. Your own log is kept in your Claude account once you start it.') + '</p></section>';
@@ -1571,10 +1574,17 @@ if (web && 'serviceWorker' in navigator) window.addEventListener('load', async (
 
 /* The week planner. Its meals are a big file that comes last, so that nothing waits for it. */
 P = window.Plan({
-  quiet, $, $$, esc, nf, cap, few, plain, uid, hash: D.hashS, later, addDays, dateOf, weekStart, EASE, reduce, MEMBERS, SLOT, ICON, prof, ents, dayRec, goals, hush, save, toast, openSheet, closeSheet, layer, unlayer, dayText, putBack, logPlanned, setTab, openDay, render,
+  quiet, $, $$, esc, nf, cap, few, plain, uid, hash: D.hashS, later, addDays, dateOf, weekStart, EASE, reduce, MEMBERS, SLOT, ICON, prof, ents, dayRec, goals, hush, save, toast, openSheet, closeSheet, layer, unlayer, dayText, putBack, logPlanned, setTab, openDay, render, manage,
   state: () => ST, today: () => TODAY, openOld: openMeal,
 });
 document.addEventListener('DOMContentLoaded', () => { if (P.ready() && ST.tab === 'book') render(); });
+
+/* What was changed on the page to manage meals, on whichever device, is in the app a moment after it opens. */
+window.Edits.hear(() => { B.anew(); P.anew(); every = null; if (!P.deckOn()) render(); });
+if (web) {
+  let asked = 0; const news = () => { if (document.hidden || Date.now() - asked < 6e5) return; asked = Date.now(); window.Edits.load(); };
+  setTimeout(news, 900); document.addEventListener('visibilitychange', news);
+}
 
 /* Start, on the screen a home-screen shortcut asked for if there was one. */
 if (fillPlan()) save();

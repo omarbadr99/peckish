@@ -1,0 +1,56 @@
+// From a picture to the photo of a meal: finds the round rim of the plate, bowl or glass, cuts the picture there, and makes the two
+// files the app shows, large and small. The rim of the plate then meets the rim of the glass ball. photos/finish.py does the same
+// for the photos that come with the app.
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h || w });
+const N = 120, COS = Array.from({ length: N }, (_, i) => Math.cos(i / N * 2 * Math.PI)), SIN = Array.from({ length: N }, (_, i) => Math.sin(i / N * 2 * Math.PI));
+
+/* An image that is drawn the right way up, whatever the camera noted. */
+export const open = blob => createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => new Promise((done, no) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => no(new Error('picture')); i.src = URL.createObjectURL(blob); }));
+
+/* { x, y, r } in pixels of the picture, and s, how clear the rim is: below .55 it isn't one. White is bright and has no colour,
+   that is what a plate is and food is not. A circle is a rim if it is brighter just inside of it than just outside. */
+export function rim(pic, glass) {
+  const S = 256, K = [-3, -2, -1, 0, 1, 2, 3].map(d => Math.exp(-d * d / (2 * .64))), sum = K.reduce((a, b) => a + b), cv = canvas(S), c = cv.getContext('2d', { willReadFrequently: true }), W = Math.min(pic.width, pic.height), ox = (pic.width - W) / 2, oy = (pic.height - W) / 2;
+  c.imageSmoothingQuality = 'high'; c.drawImage(pic, ox, oy, W, W, 0, 0, S, S); const px = c.getImageData(0, 0, S, S).data, a = new Float32Array(S * S), t = new Float32Array(S * S), g = new Float32Array(S * S), lim = v => Math.max(0, Math.min(S - 1, v));
+  for (let i = 0; i < a.length; i++) { const r = px[i * 4], e = px[i * 4 + 1], b = px[i * 4 + 2]; a[i] = (r + e + b) / 3 - .6 * (Math.max(r, e, b) - Math.min(r, e, b)); }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let v = 0; for (let d = -3; d <= 3; d++) v += K[d + 3] * a[y * S + lim(x + d)]; t[y * S + x] = v / sum; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let v = 0; for (let d = -3; d <= 3; d++) v += K[d + 3] * t[lim(y + d) * S + x]; g[y * S + x] = v / sum; }
+  const at = (x, y) => { x = Math.max(0, Math.min(S - 1.001, x)); y = Math.max(0, Math.min(S - 1.001, y)); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * S + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + S] * (1 - u) + g[k + S + 1] * u) * v; }, inside = (x, y) => x >= 1 && x <= S - 2 && y >= 1 && y <= S - 2;
+  const R0 = 84, RN = 62, score = new Float32Array(RN);
+  const look = (cx, cy) => {
+    let top = 0;
+    for (let i = 0; i < RN; i++) {
+      const r = R0 + i; let v = 0, n = 0;
+      for (let k = 0; k < N; k++) { const x1 = cx + (r - 2) * COS[k], y1 = cy + (r - 2) * SIN[k], x2 = cx + (r + 2) * COS[k], y2 = cy + (r + 2) * SIN[k]; if (!inside(x1, y1) || !inside(x2, y2)) continue; let d = at(x1, y1) - at(x2, y2); if (glass) d = Math.abs(d); v += Math.max(-.35, Math.min(1, d / 14)); n++; }
+      score[i] = n / N > .55 ? v / n : -1; if (score[i] > score[top]) top = i;
+    }
+    /* The hollow of a plate has an edge too: the outermost circle that is nearly as clear is the rim. */
+    let j = top; const least = Math.max(.3, score[top] * .8); for (let i = 0; i < RN; i++) if (score[i] >= least) j = i;
+    return { v: score[j] + (R0 + j) * .0015, x: cx, y: cy, r: R0 + j, s: score[j] };
+  };
+  let best = null;
+  for (const [step, span] of [[6, 24], [2, 4], [1, 1]]) { const x0 = best ? best.x : 128, y0 = best ? best.y : 128; let b = null; for (let x = x0 - span; x <= x0 + span; x += step) for (let y = y0 - span; y <= y0 + span; y += step) { const s = look(x, y); if (!b || s.v > b.v) b = s; } best = b; }
+  return { x: ox + best.x * W / S, y: oy + best.y * W / S, r: best.r * W / S, s: best.s };
+}
+/* Where to cut: at the rim, or in the middle if there is no clear one. */
+export function place(pic, glass) {
+  const W = Math.min(pic.width, pic.height), b = rim(pic, glass), clear = b.s >= .55 && b.r > W * .36, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
+  return { clear, x, y, r: Math.min(clear ? b.r : W * .46, x + e, y + e, pic.width - x + e, pic.height - y + e) };
+}
+
+/* A square cut around a circle. */
+export function cut(pic, { x, y, r }, size) {
+  const cv = canvas(size), c = cv.getContext('2d'), k = size / (2 * r); c.fillStyle = '#e9edf2'; c.fillRect(0, 0, size, size); c.imageSmoothingQuality = 'high';
+  c.drawImage(pic, (r - x) * k, (r - y) * k, pic.width * k, pic.height * k); return cv;
+}
+const save = (cv, type, q) => new Promise(done => cv.toBlob(done, type, q));
+/* Not every browser can write WebP. Then it is a JPEG. */
+async function file(cv, q) { const b = await save(cv, 'image/webp', q); return b && b.type === 'image/webp' ? b : save(cv, 'image/jpeg', q + .06); }
+
+/* The two files, and a code that is different for every photo, with the number of its glass at the end. */
+export async function files(pic, box, id) {
+  const big = cut(pic, box, 640), small = canvas(192), c = small.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(big, 0, 0, 192, 192);
+  const l = await Promise.all([file(big, .8), file(small, .8)]), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await l[0].arrayBuffer()));
+  return { big: l[0], small: l[1], shot: [...hash.slice(0, 5)].map(v => v.toString(16).padStart(2, '0')).join('') + window.Globe.suit(c.getImageData(0, 0, 192, 192).data, id) };
+}
+export function tint(pic, box, id) { const cv = cut(pic, box, 64); return window.Globe.suit(cv.getContext('2d').getImageData(0, 0, 64, 64).data, id); }

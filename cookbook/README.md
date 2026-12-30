@@ -1,31 +1,36 @@
 # Peckish cookbook
 
-This folder is the one place where ingredients and recipes live. The app never stores its own copy of a number: it reads `draft/cookbook.js` and `draft/meals.js`, which `build.mjs` makes from these files.
+This folder is where the ingredients and recipes live that come with the app. The app never stores its own copy of a number: it reads `draft/cookbook.js` and `draft/meals.js`, which `build.mjs` makes from these files.
+
+**For a single change, use the meal manager instead: `/manage/` at the app's address, or Settings, Manage meals.** It changes meals, their numbers and photos, takes meals out and adds new ones, without touching a file. What is changed there lies on top of these files and is kept in the app's own store (see `pwa/README.md`). These files are for changes to many meals at once and for the rules.
 
 There are two kinds of recipes. The family's own ones (`recipes.json`) are worked out from their ingredients to the gram. The collection (`meals.json`) holds 1,130 simple meals and 11 sauces to plan weeks with.
 
 | File | What it holds |
 |---|---|
 | `ingredients.json` | One line per ingredient: what it is, how it is weighed, nutrition per 100 g, and where that came from |
-| `recipes.json` | Every recipe: ingredients with amounts and roles, steps, Rhea's portion, swaps, image |
+| `recipes.json` | Every family recipe: ingredients with amounts and roles, steps, Rhea's portion, swaps |
 | `lib.mjs` | Unit maths and the rules both scripts share |
 | `check.mjs` | Checks everything and writes `REPORT.md`: errors, warnings, and each recipe's portion for Omar and Ruba |
 | `meals.json` | The collection: every meal with its ingredient lines, steps and numbers per portion |
-| `foods.mjs` | Reads one written ingredient line and says which food it is and how many grams |
-| `meals.mjs` | Turns the collection into `draft/meals.js`: numbers it leaves out, pictures, filters |
-| `build.mjs` | Runs the same checks, then writes both files for the app |
+| `meals.mjs` | Turns the collection into `draft/meals.js`: numbers it leaves out, filters |
+| `photos.json`, `photos.mjs` | Which glass goes with which photo, and the app's list of photos (`draft/photos.js`) |
+| `build.mjs` | Runs the same checks, then writes the files for the app |
 | `REPORT.md` | The latest check (generated) |
 | `AUDIT.md` | The one-time audit of the old numbers, 25 December 2026 |
+
+Two parts are shared with the meal manager and stand in `draft/manage/`: `foods.mjs` reads one written ingredient line and says which food it is and how many grams, and `meal.mjs` works out a meal's numbers from its lines and checks them. So a meal typed in on a phone is worked out exactly like one in these files.
 
 ## Commands
 
 ```sh
 node cookbook/check.mjs   # check, and write REPORT.md
-node cookbook/build.mjs   # check, then write both files and tell phones there is a new version
+node cookbook/build.mjs   # check, then write the files and tell phones there is a new version
 node cookbook/meals.mjs --report   # how close the worked-out numbers come where a meal prints its own
+node cookbook/photos.mjs --missing # which meals and foods have no photo
 ```
 
-Both need only Node 18 or later. Run `check` after every edit; `build` refuses to write when there are errors.
+They need only Node 18 or later. Run `check` after every edit; `build` refuses to write when there are errors.
 
 ## Rules that keep the numbers right
 
@@ -68,7 +73,7 @@ Write amounts for one average portion. The app scales the `P` and `C` lines to e
 
 Put `{ "rhea": true }` in `steps` where Rhea's portion comes out, and fill `rhea` with what Rhea gets and its texture. Leave `rhea` as `null` if the meal isn't for Rhea.
 
-`image` takes the file name of the recipe's photo in `cookbook/images/`, made with the [meal image guide](https://claude.ai/artifact/3sDuae4ucrHRrtweKXFHGg).
+The photo goes by the recipe's `id`: describe it in `draft/manage/looks.txt` and make it as `photos/README.md` says. Until then the recipe shows plain glass.
 
 ## The collection of meals
 
@@ -86,7 +91,7 @@ One meal in `meals.json`:
 - Which foods are in a meal, for the filters and the picture, comes from its ingredient lines, not from its labels. A meal with meat, fish or jello never counts as vegetarian.
 - A baby is never offered honey, nuts, sweetener, protein powder, coffee, raw fish or salty sauces from a meal. Where honey is in it, the app says to leave it out.
 - `hidden` lists the meals that start out as "never show me this again". Each person can bring them back.
-- The pictures in `draft/food/` are Microsoft's Fluent Emoji (MIT, see `LICENSE.txt` there), put together in a glass ball by `draft/globe.js`.
+- Every meal has its own photo, drawn from its own ingredient lines (`photos/README.md`). A new meal needs a line in `draft/manage/looks.txt`.
 
 ## Where the reference numbers come from
 

@@ -11,17 +11,11 @@
    What it sends back is one JSON value per line: {"t": "some text"} while the answer is being written, then {"end": the message} or
    {"error": what went wrong}. Empty lines only keep the connection open. */
 import Anthropic from '@anthropic-ai/sdk';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { missing, setting, shut } from './_door.mjs';
 
 const ROLE = 'You are the assistant inside Peckish, a family’s private food log and meal planner. Help only with food, cooking, meals, shopping for them, the log and the plan. For anything else say in one short sentence that this is what you are here for.';
 const MOST = 4.4e6, BEAT = 8000, HEAD = { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 const line = x => JSON.stringify(x) + '\n', answer = (status, x) => new Response(line(x), { status, headers: HEAD });
-const wait = ms => new Promise(r => setTimeout(r, ms));
-
-/* Capitals and spaces don't matter in the code, a phone's keyboard changes them. Comparing takes equally long for every wrong one. */
-const bare = t => String(t || '').normalize('NFC').toLowerCase().replace(/\s+/g, ''), print = t => createHash('sha256').update(bare(t)).digest();
-const setting = n => (process.env[n] || '').trim();
-function typed(request) { try { return decodeURIComponent(request.headers.get('x-peckish-code') || ''); } catch (e) { return ''; } }
 
 /* What went wrong, in one word the page has a sentence for. why is only shown to someone who knows the family code. */
 function reason(e) {
@@ -49,11 +43,8 @@ function read(body) {
 }
 
 export async function POST(request) {
-  const from = request.headers.get('origin'), host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-  try { if (from && new URL(from).host !== host) return answer(403, { error: 'code' }); } catch (e) { return answer(403, { error: 'code' }); }
-  const code = setting('PECKISH_CODE'); if (bare(code).length < 8) return answer(503, { error: 'setup', missing: ['PECKISH_CODE'], short: !!code });
-  if (!timingSafeEqual(print(code), print(typed(request)))) { await wait(600); return answer(401, { error: 'code' }); }
-  const missing = ['ANTHROPIC_API_KEY', 'PECKISH_MODEL'].filter(n => !setting(n)); if (missing.length) return answer(503, { error: 'setup', missing });
+  const no = await shut(request); if (no) return answer(...no);
+  const without = missing('ANTHROPIC_API_KEY', 'PECKISH_MODEL'); if (without.length) return answer(503, { error: 'setup', missing: without });
 
   const text = await request.text(); if (text.length > MOST) return answer(413, { error: 'too_big' });
   let body; try { body = JSON.parse(text); } catch (e) { body = null; } if (!plain(body)) return answer(400, { error: 'refused_request' });

@@ -50,19 +50,24 @@ CB.ingredients.forEach(g => {
 });
 
 /* Recipes. Roles: P protein and C carb scale per person, V vegetables, F fat, X extras stay fixed,
-   S seasoning goes in after Rhea's portion. A step marked rhea is where her portion comes out. */
-const RECIPES = {};
-CB.recipes.forEach(r => {
-  RECIPES[r.id] = {
+   S seasoning goes in after Rhea's portion. A step marked rhea is where her portion comes out. What the family changed is in
+   edits.js, and anew() takes it in while the app is open. off: taken out, still there for a plan that has it but offered nowhere. */
+const RECIPES = {}, E = window.Edits || { recipes: l => l, off: () => false }, known = r => r.ingredients.every(l => ING[l.ing] || (l.ing === 'ALT' && r.alts && ING[r.alts[0]]));
+function anew() {
+ Object.keys(RECIPES).forEach(id => { delete RECIPES[id]; });
+ E.recipes(CB.recipes).filter(known).forEach(r => {
+  RECIPES[r.id] = { off: E.off(r.id) ? 1 : 0,
     id: r.id, n: r.name, s: r.short, m: r.slot, p: r.protein, dish: r.dish, t: r.minutes, fill: r.fill, e: r.emoji,
-    bread: r.bread ? 1 : 0, sweet: r.sweet ? 1 : 0, alts: r.alts, img: r.image || null,
+    bread: r.bread ? 1 : 0, sweet: r.sweet ? 1 : 0, alts: r.alts,
     i: r.ingredients.map(l => ({ id: l.ing, a: l.qty, role: l.role })),
     steps: r.steps.map(s => s.rhea ? '@rhea' : s.text + (s.min ? '|' + s.min : '')),
     rhea: r.rhea ? [r.rhea.level, r.rhea.text, r.rhea.texture] : null,
     uc: r.uc ? [r.uc.kind, r.uc.text] : null,
     quick: r.quick ? [r.quick.name, r.quick.minutes, r.quick.text] : null,
   };
-});
+ });
+}
+anew();
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const splitOf = prof => SPLITS.find(x => x.id === prof.split) || SPLITS[0];
@@ -114,5 +119,5 @@ const BABY = [
   { n: 'Avocado on a soft toast strip', k: 140, p: 3, f: 9, c: 11, b: 4 }, { n: 'Steamed sweet potato and lentils', k: 130, p: 5, f: 1, c: 22, b: 4 },
   { n: 'Scrambled egg and soft bread', k: 150, p: 8, f: 8, c: 10, b: 1 }, { n: 'Mashed banana', k: 90, p: 1, f: 0, c: 21, b: 2 },
 ];
-return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, BABY, portion, mealTarget, fmtAmt, fmtNum };
+return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, anew, BABY, portion, mealTarget, fmtAmt, fmtNum };
 })();

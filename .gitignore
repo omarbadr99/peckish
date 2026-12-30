@@ -1,2 +1,4 @@
 node_modules/
 .vercel/
+photos/work/
+__pycache__/

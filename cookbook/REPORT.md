@@ -23,7 +23,7 @@ Made by `node cookbook/check.mjs` from 65 ingredients and 37 recipes. No errors.
 
 ## Photos
 
-4 of 37 recipes have a photo. Still to make: Labneh & za'atar toast, Spinach & mushroom omelette, Overnight oats with berries, Greek yogurt bowl, Halloumi & tomato wrap, Egg & avocado toast, Banana oat pancakes, Peanut butter & banana toast, Shish tawook wrap, Seafood salad bowl, Kafta & potato tray, Beef & bean bowl, Salmon & quinoa bowl, Lentil soup & toast, Halloumi fattoush, Egg fried rice, Chickpea & tahini bowl, Shrimp tacos, Chicken & veg stir-fry, Beef bolognese, Lemon chicken tray bake, Fish & rice with tahini, Garlic seafood pasta, Beef & pepper fajitas, Chickpea & spinach stew, Veggie frittata, Chicken & vermicelli soup, Yogurt & berries, Apple & peanut butter, Labneh & cucumber, A handful of almonds, Banana, yogurt & dark chocolate, Boiled egg & tomato.
+37 of 37 recipes have a photo.
 
 ## Portions
 

@@ -2,10 +2,10 @@
    week itself. Plan(app) takes what it needs from app.js and gives back what app.js shows and calls. The styles are in index.html.
 
    A meal in the plan is an entry like any other, with a few more fields: via 'week', r its id in the collection, fac how many
-   portions, and a, ti and t (picture, colour, minutes), so that it can be shown before the collection has loaded. */
+   portions, and t its minutes. Its photo is found by that id, so it can be shown before the collection has loaded. */
 window.Plan = app => {
 const { $, $$, esc, nf, cap, few, plain, uid, hash, later, addDays, dateOf, weekStart, EASE, reduce, MEMBERS, SLOT, ICON, prof, ents, dayRec, goals, hush, save, toast, openSheet, closeSheet, layer, unlayer, dayText, putBack, logPlanned } = app;
-const S = () => app.state(), NOW = () => app.today(), B = window.Book, G = window.Globe, sheet = $('#sheet');
+const S = () => app.state(), NOW = () => app.today(), B = window.Book, E = window.Edits, sheet = $('#sheet');
 const ORDER = ['b', 'l', 'd', 's'], LOTS = { b: 'breakfasts', l: 'lunches', d: 'dinners', s: 'snacks' }, KINDS = { b: 'Breakfast', l: 'Lunch', d: 'Dinner', s: 'Snacks' };
 const ic = (d, s, w) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
 const I = {
@@ -19,16 +19,18 @@ let by = null, all = [], hid = null;
 function ready() {
   if (by) return true; const X = window.MEALS; if (!X) return false;
   by = new Map(); hid = new Set(X.hidden);
-  all = X.list.map(r => {
+  all = E.rows(X.list).map(r => {
     /* Many names carry their translation in brackets. It is shown on a line of its own. */
-    const t = r[1].match(/^(.+?)(?:\s*\(([^()]+)\))?$/), o = { id: r[0], n: t[1], sub: t[2] || '', slots: r[2], k: r[3], p: r[4], f: r[5], c: Math.max(0, Math.round(r[6] - r[7])), b: Math.round(r[7]), est: r[8], serves: r[9], t: r[10], dish: X.dishes[r[11]], from: X.cuisines[r[12]], fill: r[13], has: r[14], a: r[15], ti: r[16], ing: r[17], steps: r[18], tips: r[19] || [], baby: r[20], fl: r[21] };
-    by.set(o.id, o); return o;
-  });
+    const t = r[1].match(/^(.+?)(?:\s*\(([^()]+)\))?$/), o = { id: r[0], n: t[1], sub: t[2] || '', slots: r[2], k: r[3], p: r[4], f: r[5], c: Math.max(0, Math.round(r[6] - r[7])), b: Math.round(r[7]), est: r[8], serves: r[9], t: r[10], dish: typeof r[11] === 'number' ? X.dishes[r[11]] : r[11], from: typeof r[12] === 'number' ? X.cuisines[r[12]] : r[12], fill: r[13], has: r[14], ing: r[15], steps: r[16], tips: r[17] || [], baby: r[18], fl: r[19] };
+    o.ti = look(o).ti; by.set(o.id, o); return o;
+  }).filter(o => !E.off(o.id));   /* taken out: still there for a plan that has it, but offered nowhere */
   return true;
 }
+/* Something was changed on the page to manage meals. */
+function anew() { by = null; hay.clear(); }
 const meal = id => (ready() && by.get(id)) || null;
 /* A planned food that isn't from the collection, as if it were a meal of it. */
-const loose = e => { const l = look(e); return { id: e.r || '', n: e.n, sub: '', slots: e.slot, k: e.k, p: e.p, f: e.f, c: e.c, b: e.b, est: 0, serves: 0, t: 0, from: 'Other', a: l.a, img: l.img, ti: l.ti, ing: [], steps: [], tips: [], baby: [0] }; };
+const loose = e => ({ id: e.r || '', n: e.n, sub: '', slots: e.slot, k: e.k, p: e.p, f: e.f, c: e.c, b: e.b, est: 0, serves: 0, t: 0, from: 'Other', ti: look(e).ti, ing: [], steps: [], tips: [], baby: [0] });
 /* Every word of a recipe, from the collection or from the family's own cookbook, for searching. */
 const hay = new Map(), wordsOf = o => hay.get(o) || hay.set(o, ' ' + plain((o.ing ? [o.n, o.sub, o.dish, o.from].concat(o.ing.flatMap(g => g[1])) : [o.n].concat(o.i.map(l => (B.ING[l.id] || { n: '' }).n))).join(' ')).replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ').get(o);
 const root = w => plain(w).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/(?<=\w{3})(?:(?<=[xo]|ch|sh|ss)e)?s$/, '');
@@ -63,7 +65,7 @@ function forBaby(o) {
 }
 /* A meal as an entry in someone's plan, or null when it has nothing for them. */
 function make(m, o, slot, x, st, via) {
-  const e = { id: uid(), slot, r: o.id, st: st || 'planned', via: via || 'week', a: o.a, ti: o.ti, t: o.t };
+  const e = { id: uid(), slot, r: o.id, st: st || 'planned', via: via || 'week', t: o.t };
   if (prof(m).baby) { const z = forBaby(o); return z.ok ? Object.assign(e, { n: z.n, baby: 1 }, times(o, .25)) : null; }
   x = quarter(x || plateOf(m, slot)); return Object.assign(e, { n: o.n, q: portions(x), fac: x }, times(o, x));
 }
@@ -95,36 +97,8 @@ function sized(line, x) {
   return out + line.slice(from);
 }
 
-/* ───────── Pictures ─────────
-   A meal is shown in a glass ball. The collection says what is in it; for other foods their name does. */
-const SEEN = [[/shakshu|omelet|frittata|scrambl|fried egg/, 'pan'], [/burger/, 'burger'], [/mana[ei]*[ckq]h?ish|manou?sh/, 'flatbread'], [/pizza|lahmacun|lahm bi/, 'pizza'], [/shawarma|taw?ou?[kq]|wrap|burrito|fajita|quesadilla/, 'burrito'], [/\btacos?\b/, 'taco'], [/sandwich|panini|\bsub\b/, 'sandwich'], [/pancake/, 'pancakes'], [/waffle/, 'waffle'], [/croissant/, 'croissant'], [/cookie|biscuit/, 'cookie'], [/muffin|cupcake/, 'cupcake'],
-  [/(?:rice|corn) ?cake|cracker/, 'ricecake'], [/\bcake\b|brownie|cheesecake/, 'cake'], [/sushi|poke/, 'sushi'], [/noodle|ramen/, 'noodles'], [/pasta|spaghetti|penne|bolognese|lasagn/, 'pasta'], [/soup|stew/, 'pot'], [/salad|fattoush|tabb?ou?l/, 'salad'], [/curry/, 'curry'], [/shrimp|prawn/, 'shrimp'], [/salmon|tuna|fish|hammour|sardine/, 'fish'], [/meatball|falafel|kibb/, 'balls'], [/chicken|turkey/, 'chicken'], [/steak|beef|kafta|kofta|lamb|\bmeat\b/, 'steak'],
-  [/\bfries\b|wedges/, 'fries'], [/sweet ?potato/, 'sweetpotato'], [/potato/, 'potato'], [/\brice\b|quinoa|bulgur|burghul/, 'rice'], [/\beggs?\b/, 'egg'], [/toast|bread|sourdough|bagel|baguette|\bbuns?\b/, 'bread'], [/pita|tortilla|\bsaj\b|markouk|tannour/, 'flatbread'], [/\boats?\b|granola|cereal|muesli/, 'wheat'], [/avocado|guac/, 'avocado'], [/coffee|latte|flat ?white|cappuccino|espresso|mocha|americano/, 'coffee'], [/hummus|chickpea|lentil|\bbeans?\b|\bfoul\b/, 'beans'],
-  [/ice ?cream|gelato/, 'icecream'], [/choc|nutella|brownie/, 'chocolate'], [/halloumi|cheese|feta|mozzarella|labneh/, 'cheese'], [/smoothie|shake|juice|cola|soda/, 'cup'], [/\btea\b|matcha/, 'tea'], [/milk|laban|ayran|yogh?urt|kefir/, 'milk'], [/strawberr/, 'strawberry'], [/berr/, 'blueberries'], [/banana/, 'banana'], [/apple/, 'apple'], [/mango/, 'mango'], [/orange|clementine/, 'orange'], [/peach|apricot/, 'peach'], [/melon/, 'watermelon'], [/cherr|grape/, 'cherries'], [/kiwi/, 'kiwi'], [/\bdates?\b/, 'chestnut'], [/pear\b/, 'mango'],
-  [/peanut|almond|cashew|walnut|\bnuts?\b/, 'peanuts'], [/honey/, 'honey'], [/\bjam\b/, 'jar'], [/popcorn/, 'popcorn'], [/broccoli/, 'broccoli'], [/cucumber/, 'cucumber'], [/tomato/, 'tomato'], [/carrot/, 'carrot'], [/mushroom/, 'mushroom'], [/eggplant|aubergine/, 'eggplant'], [/zucchini|courgette|spinach|greens|lettuce|cabbage/, 'leaves'], [/pepper/, 'pepper'], [/\bcorn\b/, 'corn']];
-const looks = {};
-function guess(name, more) {
-  const key = name + '|' + (more || ''); if (looks[key]) return looks[key];
-  const find = t => SEEN.filter(([re]) => re.test(plain(t))).map(x => x[1]), list = [...new Set(find(name).concat(more ? find(more) : []))].slice(0, 4); if (!list.length) list.push('salad');
-  return looks[key] = { a: list.join(' '), ti: G.SUITS[list[0]] == null ? 7 : G.SUITS[list[0]] };
-}
-function look(e) {
-  if (e.a) return { a: e.a, ti: e.ti };
-  const r = B.RECIPES[e.r || e.id]; if (!r || (e.r && e.baby)) return guess(e.n);
-  return Object.assign({ img: r.img }, guess(r.n, r.i.filter(l => l.role !== 'S' && !/oil/.test(l.id)).slice(0, 4).map(l => (B.ING[l.id] || { n: 'shrimp' }).n).join(', ')));
-}
-const inkOf = ti => G.TINT[ti] || G.TINT[7];
-/* The place of a ball in the page. balls() draws every one that isn't drawn yet, those it has drawn before at once. */
-const ball = (e, cls, attrs) => { const l = look(e), T = inkOf(l.ti); return '<span class="ball ' + (cls || '') + '" style="--g:' + T[0] + ';--i:' + T[1] + '"' + (attrs ? ' ' + attrs : '') + '><canvas data-ball="' + esc([l.a, l.ti, e.n].join('|')) + '"' + (l.img ? ' data-photo="images/' + esc(l.img) + '"' : '') + '></canvas></span>'; };
-function drawBall(cv) { const [a, ti, n] = cv.dataset.ball.split('|'); return cv.dataset.photo ? G.photo(cv, cv.dataset.photo, Number(ti)) : G.paint(cv, a, Number(ti), n); }
-function balls(el) {
-  $$('canvas[data-ball]', el).forEach(cv => {
-    if (cv._ball === cv.dataset.ball) return; cv._ball = cv.dataset.ball;
-    const [a, ti, n] = cv.dataset.ball.split('|'); if (!G.again(cv, cv.dataset.photo || a, Number(ti), n)) later(() => drawBall(cv), cv);
-  });
-}
-/* The first word of a name in the colour of its glass. */
-const title = (n, ti) => { const m = n.match(/^(\S+)([\s\S]*)$/); return '<em style="--i:' + inkOf(ti)[1] + '">' + esc(m[1]) + '</em>' + esc(m[2]); };
+/* Every meal is shown by its photo, in a glass ball (shots.js). */
+const { of: shotOf, look, file: fileOf, ink: inkOf, ball, balls, draw: drawBall, title } = window.Shots({ esc, later });
 
 /* ───────── The week ─────────
    Which days there are, what is on them, and what is still open. */
@@ -217,15 +191,15 @@ const target = () => (dk.one ? dk.one.iso : dk.day && open(dk.day, dk.slot) ? dk
 let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(store, 420); }, store = () => { if (saveT) { clearTimeout(saveT); saveT = 0; save(); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
 
-/* The order is drawn once per week. Meals made for this time of day come first, pictures and colours take turns, and what someone said
+/* The order is drawn once per week. Meals that have their photo come first, then those made for this time of day. Dishes and colours take turns, and what someone said
    no to stays away for that week, unless there is nothing else left. */
 function lineUp() {
   const D = S().swipes, used = new Set(dk.line.map(o => o.id)); if (dk.one) used.add(dk.one.r); days(dk.s).forEach(iso => MEMBERS.forEach(m => ents(iso, m).forEach(x => { if (x.r && x.st !== 'skipped') used.add(x.r); })));
   const fit = choice(dk.slot).filter(o => !used.has(o.id)); let list = fit.filter(o => !D.seen[o.id]); dk.again = !list.length && fit.length > 0;
   if (dk.again) { fit.forEach(o => { delete D.seen[o.id]; }); list = fit; }
-  const rank = new Map(list.map(o => [o, (o.slots[0] === dk.slot ? 0 : 1) + hash(D.seed + o.id) / 4294967296])), hero = o => o.a.split(' ')[0]; list.sort((a, b) => rank.get(a) - rank.get(b));
+  const rank = new Map(list.map(o => [o, (shotOf(o.id) ? 0 : 2) + (o.slots[0] === dk.slot ? 0 : 1) + hash(D.seed + o.id) / 4294967296])), kind = o => o.dish; list.sort((a, b) => rank.get(a) - rank.get(b));
   while (list.length && dk.line.length < 24) {
-    const near = dk.line.slice(-2).map(hero), last = dk.line[dk.line.length - 1], other = list.slice(0, 16).filter(o => !near.includes(hero(o))), o = other.find(x => !last || x.ti !== last.ti) || other[0] || list[0];
+    const near = dk.line.slice(-2).map(kind), last = dk.line[dk.line.length - 1], other = list.slice(0, 16).filter(o => !near.includes(kind(o))), o = other.find(x => !last || x.ti !== last.ti) || other[0] || list[0];
     list.splice(list.indexOf(o), 1); dk.line.push(o);
   }
 }
@@ -477,11 +451,11 @@ function extras(M) {
   return (q ? '<details class="more"><summary>' + esc(q.name) + ' marinade</summary><p class="body">' + esc(q.text) + '</p></details>' : '') + (/bread list|bread of choice/.test(text) ? list('Which bread', 'about 100 to 120 kcal each', X.breads) : '') +
     (text.includes('fruit list') ? list('Which fruit', 'about 100 kcal each', X.fruits) : '') + (text.includes('sauce list') ? list('Which sauce', 'per portion', all.filter(s => s.slots === 'x').map(s => [nf(s.k) + ' kcal', s.n])) : '');
 }
-const estimates = M => { const l = [[1, 'calories'], [2, 'protein'], [4, 'carbs'], [8, 'fat']].filter(x => M.est & x[0]).map(x => x[1]).concat('fiber'); return cap(l.join(', ').replace(/, ([^,]*)$/, ' and $1')) + (l.length > 1 ? ' are' : ' is') + ' worked out from the ingredients.'; };
+const estimates = M => { const l = [[1, 'calories'], [2, 'protein'], [4, 'carbs'], [8, 'fat']].filter(x => M.est & x[0]).map(x => x[1]).concat(M.est & 16 ? [] : 'fiber'); return l.length ? cap(l.join(', ').replace(/, ([^,]*)$/, ' and $1')) + (l.length > 1 ? ' are' : ' is') + ' worked out from the ingredients. ' : ''; };
 function openMeal(o) {
   if (!ready()) return toast('The recipes are still loading. Try again in a moment.');
   const id = o.id || o.e.r, M = meal(id) || (o.e ? loose(o.e) : null); if (!M) return;
-  const slot = o.slot || (M.slots === 'x' ? 's' : M.slots[0]), sauce = M.slots === 'x', own = !!meal(id), card = o.from === 'card', big = document.createElement('canvas'); let iso = o.iso || '', plan = false;
+  const slot = o.slot || (M.slots === 'x' ? 's' : M.slots[0]), sauce = M.slots === 'x', own = !!meal(id), card = o.from === 'card', big = document.createElement('canvas'); big.dataset.ball = fileOf(look(o.e || M), true) + '|' + M.ti; let iso = o.iso || '', plan = false;
   const mine = m => (iso ? ents(iso, m).find(x => x.slot === slot && x.r === id && (id || x.n === M.n)) : null), size = Object.assign({}, card ? dk.size[id] : null);
   const xOf = m => (prof(m).baby ? .25 : (mine(m) || {}).fac || (own ? size[m] || plateOf(m, slot) : 1)), hers = own ? forBaby(M) : null, numbers = m => (own ? times(M, xOf(m)) : mine(m) || M);
   let who = card ? viewer() : o.m || (S().scope === 'family' ? 'all' : S().scope);
@@ -496,16 +470,16 @@ function openMeal(o) {
       : sauce ? '' : never(id) ? '<button class="btn dark" type="button" data-p="again">Show it again</button>' : '<button class="btn dark" type="button" data-p="plan">Plan it</button><button class="btn ghost" type="button" data-p="log">Add to log</button><button class="btn round" type="button" data-p="never" aria-label="Never show this again">' + I.never + '</button>';
     const dates = (list, key) => '<div class="p-days">' + list.map(d => '<button type="button" data-' + key + '="' + d + '"' + (key === 'move' ? ' aria-pressed="' + (d === iso) + '"' : '') + (d < NOW() ? ' disabled' : '') + ' aria-label="' + dayWord(d) + '"><small>' + dayWord(d, 'short') + '</small>' + dateOf(d).getDate() + '</button>').join('') + '</div>';
     const where = fixed ? '' : '<h3>Day</h3>' + dates(days(weekStart(iso)), 'move') + (own ? '<h3>Who has it</h3><div class="chips">' + MEMBERS.map(m => '<button class="chip" type="button" data-has="' + m + '" aria-pressed="' + !!mine(m) + '"' + (prof(m).baby && !hers.ok ? ' disabled' : '') + '>' + esc(prof(m).name) + '</button>').join('') + '</div>' : '');
-    $('#mealBody').innerHTML = '<div class="p-top"><span class="ball big"></span></div><h2 class="p-name">' + title(M.n, M.ti) + '</h2>' + (M.sub ? '<p class="p-sub">' + esc(M.sub) + '</p>' : '') + '<p class="p-sub">' + [iso ? cap(whichDay(iso)) : '', sauce ? 'Sauce' : SLOT[slot], M.t ? M.t + ' min' : '', M.from === 'Other' ? '' : M.from].filter(Boolean).join(' · ') + '</p>' + (plan ? '<h3>Which day</h3>' + dates([0, 1, 2, 3, 4, 5, 6].map(i => addDays(NOW(), i)), 'plan') : '') +
+    $('#mealBody').innerHTML = '<div class="p-top"><span class="ball big"></span></div><h2 class="p-name">' + title(M.n, M.ti) + '</h2>' + (M.sub ? '<p class="p-sub">' + esc(M.sub) + '</p>' : '') + '<p class="p-sub">' + [iso ? cap(whichDay(iso)) : '', sauce ? 'Sauce' : SLOT[slot], M.t ? M.t + ' min' : '', M.from === 'Other' ? '' : esc(M.from)].filter(Boolean).join(' · ') + '</p>' + (plan ? '<h3>Which day</h3>' + dates([0, 1, 2, 3, 4, 5, 6].map(i => addDays(NOW(), i)), 'plan') : '') +
       (seg.length > 1 ? '<div class="seg" role="group" aria-label="Whose plate">' + seg.map(m => '<button type="button" data-plate-of="' + m + '" aria-pressed="' + (m === who) + '">' + (m === 'all' ? 'Together' : esc(prof(m).name)) + '</button>').join('') + '</div>' : '') +
       (quiet ? '' : '<div class="dk-mac tnum">' + fig(nf(z.k), '', 'kcal') + fig(z.p, 'g', 'protein') + fig(z.f, 'g', 'fat') + fig(z.c, 'g', 'carbs') + fig(z.b, 'g', 'fiber') + '</div>') +
       (kid ? '<p class="p-kid">' + esc(hers ? hers.text : 'Planned for ' + prof(who).name + '.') + '</p><p class="note">Your paediatrician has the last word on new foods and amounts.</p>' : who === 'all' ? '<p class="p-sub tnum">' + P.map(m => esc(prof(m).name) + ' ' + (prof(m).baby ? (hers && !hers.ok ? 'something else' : 'a little of it') : portions(xOf(m)))).join(' · ') + '</p>' : sauce || done || !own ? '' : '<div class="field"><span>' + (who === S().me ? 'Your plate' : esc(prof(who).name) + '’s plate') + '</span><div class="step"><button type="button" data-p="less" aria-label="Smaller">−</button><output class="tnum">' + portions(x) + '</output><button type="button" data-p="more" aria-label="Bigger">+</button></div></div>') + where +
       (kid || !M.ing.length ? '' : '<h3>Ingredients</h3>' + (M.serves ? '<p class="note">These amounts make about ' + portions(M.serves) + '.</p>' : '') + M.ing.map(([t, ls]) => (t ? '<p class="f-kind">' + esc(t) + '</p>' : '') + '<ul class="ing">' + ls.map(l => '<li>' + esc(sized(l, M.serves ? 1 : x)) + '</li>').join('') + '</ul>').join('') + extras(M) +
-        (M.steps.length ? '<h3>Steps</h3><ol class="steps">' + M.steps.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') + (M.tips.length ? '<h3>Good to know</h3>' + M.tips.map(t => '<p class="body">' + esc(t) + '</p>').join('') : '') + '<p class="note">' + (quiet ? '' : estimates(M) + ' ') + 'Meat is weighed after cooking.</p>') +
+        (M.steps.length ? '<h3>Steps</h3><ol class="steps">' + M.steps.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') + (M.tips.length ? '<h3>Good to know</h3>' + M.tips.map(t => '<p class="body">' + esc(t) + '</p>').join('') : '') + '<p class="note">' + (quiet ? '' : estimates(M)) + 'Meat is weighed after cooking.</p>' + (own ? app.manage(id) : '')) +
       (act ? '<div class="sheet-actions">' + act + '</div>' : '');
     $('.p-top .ball', sheet).append(big);
   }
-  const T = inkOf(M.ti); openSheet('<div id="mealBody" class="p-meal" style="--g:' + T[0] + ';--i:' + T[1] + '"></div>', M.n); draw(); if (M.img) G.photo(big, 'images/' + M.img, M.ti); else G.paint(big, M.a, M.ti, M.n);
+  const T = inkOf(M.ti); openSheet('<div id="mealBody" class="p-meal" style="--g:' + T[0] + ';--i:' + T[1] + '"></div>', M.n); draw(); balls(sheet);
   /* After a change: everything behind the page shows it, and a notice can take it back. */
   const edited = (text, back) => { save(); app.render({ animate: true }); if (dk.on) { dk.past = []; redeal(); } if (text) toast(text, () => { back(); save(); app.render({ animate: true }); if (dk.on) redeal(); }); };
   sheet.onclick = e => {
@@ -540,12 +514,12 @@ function trade(a, z, r) {
 function swap(iso, slot, r, n, who) { const w = who || sharing(iso, slot, r); openDeck({ one: { iso, slot, r, n, who: w.length ? w : team(), via: planning(iso) ? 'week' : 'swap' } }); }
 
 /* ───────── The week on its own page ───────── */
-/* What someone has in one place: the main thing there, and how many more. */
+/* What someone has in one place: the main thing there, how many more, and the calories of all of it. */
 function cell(iso, m, slot) {
   const l = ents(iso, m).filter(x => x.slot === slot && !x.way), e = l.find(x => x.st !== 'skipped' && /^(week|swap)$/.test(x.via)) || l.find(x => x.st === 'eaten') || l.find(x => x.st === 'planned') || l[0];
-  return e ? { e, more: l.filter(x => x !== e && x.st === 'eaten').length } : null;
+  const rest = l.filter(x => x !== e && x.st === 'eaten'); return e ? { e, more: rest.length, k: rest.reduce((a, x) => a + x.k, e.k) } : null;
 }
-const TASTE = [{ n: 'Fried eggs', a: 'pan tomato leaves', ti: 6 }, { n: 'Shrimp and avocado', a: 'shrimp salad avocado', ti: 7 }, { n: 'Berries', a: 'pancakes blueberries strawberry', ti: 5 }];
+const TASTE = [{ n: 'Fried eggs' }, { id: 'l-salmon-quinoa', n: 'Salmon' }, { id: 'b-pancakes', n: 'Pancakes' }];
 function renderWeek(view, opt) {
   const s = shown(), fam = S().scope === 'family', me = fam ? S().me : S().scope, past = addDays(s, 6) < NOW(), n = ORDER.map(x => count(s, x)), any = days(s).some(iso => MEMBERS.some(m => ents(iso, m).length)), chosen = n.some(Boolean), free = x => days(s).some(iso => open(iso, x)), nextUp = ORDER.find(free);
   let h = '<section class="week"><div class="pagehead"><div><h2>' + weekName(s) + '</h2><p class="eyebrow tnum">' + span(s) + '</p></div><div class="cal-nav"><button class="ib" type="button" data-week="-7" aria-label="Week before">' + ICON.back + '</button><button class="ib" type="button" data-week="7" aria-label="Week after">' + ICON.next + '</button></div></div>';
@@ -561,8 +535,8 @@ function renderWeek(view, opt) {
 function cellHTML(iso, slot, fam, me) {
   const got = (fam ? MEMBERS.filter(m => !prof(m).baby) : [me]).map(m => cell(iso, m, slot)).filter(Boolean), c = got[0], late = over(iso, slot), key = iso + '|' + slot;
   if (!c) return late ? '<span class="w-cell none"><span class="gap"></span></span>' : '<button class="w-cell none" type="button" data-gap="' + key + '" aria-label="Plan ' + SLOT[slot].toLowerCase() + ' for ' + dayWord(iso) + '"><span class="gap">' + I.plus + '</span></button>';
-  const e = c.e, two = got[1] && (got[1].e.r || got[1].e.n) !== (e.r || e.n) ? got[1].e : null;
-  return '<button class="w-cell ' + e.st + (two ? ' pair' : '') + '" type="button" data-cell="' + key + '"' + (e.st === 'planned' && !late && !two ? ' data-hold' : '') + ' aria-label="' + esc(SLOT[slot] + ', ' + e.n + (two ? ' and ' + two.n : '')) + '"><span class="w-ball">' + ball(e) + (two ? ball(two) : '') + (e.st === 'eaten' ? '<i class="ok">' + I.check + '</i>' : '') + '</span><b>' + esc(e.n) + (two ? ' / ' + esc(two.n) : '') + (c.more ? ' +' + c.more : '') + '</b>' + (fam || hush(me) ? '' : '<small class="tnum">' + nf(e.k) + '</small>') + '</button>';
+  const e = c.e, two = got[1] && (got[1].e.r || got[1].e.n) !== (e.r || e.n) ? got[1].e : null, under = [fam || hush(me) ? '' : nf(c.k), c.more ? '+' + c.more : ''].filter(Boolean).join(' · ');
+  return '<button class="w-cell ' + e.st + (two ? ' pair' : '') + '" type="button" data-cell="' + key + '"' + (e.st === 'planned' && !late && !two ? ' data-hold' : '') + ' aria-label="' + esc(SLOT[slot] + ', ' + e.n + (two ? ' and ' + two.n : '') + (c.more ? ' and ' + c.more + ' more' : '')) + '"><span class="w-ball">' + ball(e) + (two ? ball(two) : '') + (e.st === 'eaten' ? '<i class="ok">' + I.check + '</i>' : '') + '</span><b>' + esc(e.n) + (two ? ' / ' + esc(two.n) : '') + '</b>' + (under ? '<small class="tnum">' + under + '</small>' : '') + '</button>';
 }
 /* A tap on something of the planner's. Says whether it was one. */
 function click(t) {
@@ -615,5 +589,5 @@ function homeCard() {
   return '<button class="card w-card" type="button" data-tab="plan"><span class="trail">' + (got.length ? got : TASTE).map(e => ball(e)).join('') + '</span><span><b>' + (n ? weekName(s) : 'Plan ' + weekName(s).toLowerCase()) + '</b><small class="tnum">' + (n ? n + ' of 21 meals planned' : 'Swipe through meals') + '</small></span>' + I.go + '</button>';
 }
 
-return { ready, meal, all: () => (ready() ? all : []), make, resize, written, look, ball, balls, title, plateOf, portions, times, forBaby, has, form, never, nevers, openMeal, swap, change, whichDay, renderWeek, click, homeCard, planning, closeDeck, deckOn: () => dk.on };
+return { ready, anew, meal, all: () => (ready() ? all : []), make, resize, written, look, ball, balls, title, plateOf, portions, times, forBaby, has, form, never, nevers, openMeal, swap, change, whichDay, renderWeek, click, homeCard, planning, closeDeck, deckOn: () => dk.on };
 };

@@ -1,8 +1,9 @@
 {
   "name": "peckish",
   "private": true,
-  "description": "What the assistant's server part (api/chat.mjs) needs. The app itself has no build step and no dependencies.",
+  "description": "What the server part (api/) needs: Claude for the assistant, storage for changed meals and their photos. The app itself has no build step and no dependencies.",
   "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0"
+    "@anthropic-ai/sdk": "1.25.0",
+    "@vercel/blob": "3.0.1"
   }
 }

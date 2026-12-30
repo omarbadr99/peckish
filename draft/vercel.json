@@ -1,5 +1,7 @@
 {
   "functions": {
-    "api/chat.mjs": { "maxDuration": 60, "supportsCancellation": true }
+    "api/chat.mjs": { "maxDuration": 60, "supportsCancellation": true },
+    "api/meals.mjs": { "maxDuration": 30 },
+    "api/photo.mjs": { "maxDuration": 60 }
   }
 }
