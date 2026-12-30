@@ -1,6 +1,6 @@
 # What the photo of each meal shows: id|on|description, and a number after that if the picture was drawn with another seed than 7.
 # on: p plate, b bowl, s small bowl, k small plate, g glass, m cup. The words around it are in photo.json.
-A003-1|p|one round rice cake with mashed avocado and black sesame seeds, one round rice cake with turkey slices, a halved boiled egg and cucumber sticks
+A003-1|p|two round crunchy diet rice cakes from a packet, one topped with mashed avocado and black sesame seeds, one with turkey slices, a halved boiled egg and cucumber sticks beside them
 A003-2|b|chopped lettuce with diced turkey, red onion and chopped pickles in a light creamy dressing
 A003-3|b|chopped lettuce with diced turkey, avocado cubes, cherry tomatoes and red onion in a light mustard dressing
 A003-4|p|two raw bell pepper halves filled with lettuce, pickles and folded turkey slices
@@ -8,7 +8,7 @@ A003-5|p|two halves of a folded flatbread sandwich lying side by side with their
 A003-6|p|one slice of toasted bread with mashed avocado, diced turkey and a little red jam
 A004-2|p|two halves of a folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of turkey slices, lettuce and tomato inside
 A004-4|p|two halves of a folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of diced turkey, mashed avocado and romaine lettuce inside
-A005-2|p|two round rice cakes with mashed avocado and turkey slices, cucumber slices on the side
+A005-2|p|two round crunchy diet rice cakes from a packet, topped with mashed avocado and turkey slices, cucumber slices on the side
 A005-4|b|chopped lettuce with diced turkey, avocado cubes and diced tomato in a pale mustard dressing
 A005-6|b|green salad leaves with diced cherry tomatoes, turkey pieces, chopped boiled egg, avocado cubes and sliced black olives
 A006-2|p|one slice of toasted sourdough spread with red pepper walnut dip and topped with turkey slices
@@ -93,13 +93,13 @@ A021-4|p|a golden breaded chicken escalope cut into strips with a dollop of thic
 A021-5|b|red tomato soup with beef chunks, broken lasagna sheets, zucchini and carrot pieces
 A021-6|b|chicken pieces and chopped mushrooms in a creamy white coconut sauce
 A022-2|p|two halves of a thick rolled flatbread wrap lying side by side with their cut ends facing up, showing the filling of golden brown roasted chicken breast cubes, hummus and lettuce inside
-A022-3|p|baked kafta patties with browned edges cut into squares
+A022-3|p|baked minced beef kafta with little flecks of green parsley and onion, browned on top, cut into juicy squares
 A022-4|p|a thin round crisp flatbread topped with minced beef, finely chopped tomato and onion
 A022-5|p|a grilled beef burger patty cut into slices over chopped fattoush salad with lettuce, tomato, cucumber and radish
 A022-6|p|two grilled beef burger patties without buns, each topped with green guacamole with diced tomato and red onion
 A023-1|p|a heap of white popcorn next to a small glass of dark pink berry smoothie
 A023-2|b|a heap of light golden crunchy protein puffs
-A023-3|p|a heap of small round mini rice cakes next to a swirl of hummus
+A023-3|p|a heap of small round mini crunchy diet rice cakes next to a swirl of hummus
 A023-4|p|a heap of popcorn, a swirl of vivid pink beetroot hummus and a small heap of yellow lupini beans
 A023-5|s|shiny red jello cubes with a creamy pale pink berry sauce
 A023-6|p|a heap of light golden chips next to a heap of bright green edamame beans
@@ -216,7 +216,7 @@ A044-4|b|shredded iceberg lettuce, carrot, white and purple cabbage with glossy 
 A044-5|b|brown soba noodles with chicken pieces, shredded carrot, cabbage and green onions, sprinkled with sesame seeds
 A044-6|b|glossy brown chicken pieces with yellow corn next to creamy cabbage and carrot coleslaw
 A045-1|p|golden brown roasted chicken breast cubes, a swirl of hummus and a row of small rolled green vine leaves
-A045-2|p|four small round rice cakes topped with glossy soy chicken pieces and shredded carrot
+A045-2|p|four small round crunchy diet rice cakes topped with glossy soy chicken pieces and shredded carrot
 A045-4|b|pasta with chicken pieces and broccoli florets in a creamy pink rose sauce
 A045-5|b|golden brown roasted chicken breast cubes with yellow corn, halved cherry tomatoes, green and pink pickles, shredded lettuce and carrot
 A045-6|b|short pasta with golden brown roasted chicken breast cubes, green and pink small olive green gherkin pieces, shredded lettuce and halved cherry tomatoes in a light garlic dressing
@@ -345,13 +345,13 @@ A070-3|k|soft baked golden apple slices with cinnamon and a light maple glaze
 A070-5|s|a heap of shiny yellow lupini beans
 A071-1|p|a small pool of smooth beige hummus with orange carrot sticks beside it
 A071-2|k|one banana sliced into rounds with a small dollop of peanut butter on top
-A071-3|k|one golden brown nutty protein bar
+A071-3|k|one long rectangular golden brown nutty protein bar with straight edges
 A071-4|s|shiny clear red jello cut into cubes
 A071-5|k|two split brown medjool dates filled with golden peanut butter
 A072-1|k|half a ripe avocado cut into slices
-A072-3|k|one round puffed rice cake spread with mashed green avocado
-A072-4|k|one round puffed rice cake spread with golden peanut butter, seen close
-A072-5|k|one round puffed rice cake spread with peanut butter and red strawberry jam
+A072-3|k|one round crunchy diet rice cake from a packet, spread with mashed green avocado
+A072-4|k|one round crunchy diet rice cake from a packet, spread with golden peanut butter
+A072-5|k|one round crunchy diet rice cake from a packet, spread with golden peanut butter and red strawberry jam
 A072-6|k|diced red apple cubes around a small pool of golden peanut butter
 B003-1|m|smooth set pink creamy jello with an even surface
 B003-3|s|creamy white yoghurt layered over biscuit and dusted with dark cocoa powder like tiramisu
@@ -360,11 +360,11 @@ B003-5|b|thick white Greek yoghurt with tiny black chia seeds and a dollop of re
 B003-6|b|thick white Greek yoghurt with a layer of chia pudding, topped with mixed berries
 B003-7|s|thick caramel cocoa yoghurt topped with diced strawberries and a dollop of hazelnut chocolate spread
 B004-3|b|creamy oatmeal topped with a warm red raspberry compote and a dollop of peanut butter
-B004-7|b|coffee-brown oats covered with a layer of creamy cocoa yoghurt and dusted with dark cocoa powder like tiramisu
+B004-7|b|soft creamy soaked coffee-brown oatmeal covered with a layer of creamy cocoa yoghurt and dusted with dark cocoa powder like tiramisu
 B005-1|b|creamy cinnamon oatmeal topped with melting dark chocolate squares and a drizzle of chocolate syrup
 B005-2|b|chocolate brown oatmeal topped with a dollop of hazelnut butter and chopped strawberries
 B005-3|b|creamy oatmeal topped with a swirl of peanut butter and dark purple blueberry jam
-B005-6|b|creamy oats covered with thick white yoghurt and glossy red strawberry jam
+B005-6|b|soft creamy cooked oatmeal covered with thick white yoghurt and glossy red strawberry jam in the middle
 B005-7|b|creamy light brown gingerbread oatmeal topped with shredded coconut and chopped cashews
 B006-1|b|thick white Greek yoghurt topped with mixed berries and golden granola
 B006-2|b|thick white Greek yoghurt topped with bright yellow mango cubes and a small heap of golden granola
@@ -373,13 +373,13 @@ B006-4|b|thick white Greek yoghurt topped with diced green kiwi and a small heap
 B006-5|b|thick white Greek yoghurt streaked with dark red mashed cherries, topped with chopped cherries and golden granola
 B006-6|b|creamy light chocolate yoghurt topped with sliced strawberries and golden granola
 B006-7|b|thick light brown mocha yoghurt topped with golden granola and strawberry pieces
-B007-1|b|golden crumbled wheat biscuits covered with white Greek yoghurt and mixed berries
-B007-2|s|coffee-soaked wheat biscuits covered with thick white yoghurt cream and dusted with dark cocoa powder
-B007-3|b|white Greek yoghurt over a wheat biscuit base, topped with soft golden cinnamon apple slices
-B007-4|b|soft wheat biscuits covered with creamy light chocolate yoghurt and diced strawberries
-B007-5|b|two soft oval wheat biscuits in milk topped with mixed berries
+B007-1|b|golden crumbled wheat flake cereal biscuits covered with white Greek yoghurt and mixed berries
+B007-2|s|coffee-soaked wheat flake cereal biscuits covered with thick white yoghurt cream and dusted with dark cocoa powder
+B007-3|b|white Greek yoghurt over a base of crushed wheat flake cereal, topped with soft golden cinnamon apple slices
+B007-4|b|soft wheat flake cereal biscuits covered with creamy light chocolate yoghurt and diced strawberries
+B007-5|b|two golden brown oval pressed wheat flake cereal biscuits soaking in white milk, topped with mixed berries
 B007-6|b|thick purple berry smoothie topped with golden crumbled wheat flakes
-B007-7|b|smooth white creamy yoghurt over a wheat biscuit base, topped with diced strawberries like a cheesecake
+B007-7|b|smooth white creamy yoghurt over a base of crushed wheat flake cereal, topped with diced strawberries like a cheesecake
 B008-1|p|two halves of a folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of turkey cubes, mozzarella, lettuce, diced tomato and pickles in a light creamy sauce inside
 B008-2|p|a white toast sandwich cut into two triangles, showing turkey, mozzarella slices and lettuce
 B008-3|p|two halves of a folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of diced turkey and creamy Caesar romaine lettuce inside
@@ -435,7 +435,7 @@ B015-7|p|a thin flatbread covered with golden melted white cheeses and black ses
 B016-1|p|one slice of toasted bread with cream cheese, smoked salmon, fresh dill and capers
 B016-4|p|one slice of toast spread with mashed avocado, topped with smoked salmon cubes, green edamame beans and mango cubes
 B016-5|p|one slice of toasted bread with mashed avocado, smoked salmon, fresh dill and capers
-B016-7|p|two round rice cakes topped with cream cheese, avocado slices, smoked salmon, dill and capers
+B016-7|p|two round crunchy diet rice cakes from a packet, topped with cream cheese, avocado slices, smoked salmon, dill and capers
 B017-1|p|one slice of toast layered with fresh white mozzarella and red tomato slices, chopped basil and a drizzle of dark balsamic
 B017-2|p|one slice of toasted bread with mashed avocado, slices of fresh white mozzarella and tomato, a little dark balsamic drizzle
 B017-3|p|a thin flatbread with red tomato sauce, melted slices of fresh mozzarella and basil leaves
@@ -479,7 +479,7 @@ B023-3|b|creamy light chocolate yoghurt topped with sliced strawberries and a do
 B023-4|b|thick smooth white Greek yoghurt with a deep swirl on the surface
 B023-5|b|thick smooth pink berry yoghurt with a swirl on the surface
 B023-6|b|thick white Greek yoghurt with a swirl of peanut butter and a dusting of cinnamon
-B023-7|b|thick chia pudding yoghurt with tiny black seeds, topped with diced strawberries
+B023-7|b|thick creamy pale chia pudding, small soaked grey chia seeds all through it like fine speckles, topped with a heap of diced strawberries
 B024-1|b|thick smooth white Greek yoghurt topped with frosted red strawberries
 B024-3|b|thick white Greek yoghurt with a caramel swirl, topped with diced strawberries and a dollop of hazelnut chocolate spread
 B024-4|b|thick white Greek yoghurt with a dollop of peanut butter and warm dark red strawberry jam
@@ -490,11 +490,11 @@ B025-4|b|thick white Greek yoghurt topped with chopped peach
 B025-5|b|thick smooth pale orange frozen peach yoghurt with a few black chia seeds
 B025-6|b|thick white Greek yoghurt topped with golden caramelised grilled peach slices and chopped walnuts
 B025-7|b|a banana split lengthways with thick white yoghurt poured over the middle and mixed berries on top
-B026-1|s|thick white chia pudding full of tiny black seeds, topped with a handful of mixed berries
-B026-2|s|thick white chia pudding full of tiny black seeds, topped with red jam and a dollop of peanut butter
+B026-1|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, covered with a big handful of mixed berries
+B026-2|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, topped with red jam and a dollop of peanut butter
 B026-3|s|thick dark chocolate chia pudding topped with a handful of mixed berries
-B026-4|s|a round rice cake layered with thick white cream and dusted with dark cocoa powder like tiramisu
-B026-5|s|thick creamy white chia yoghurt with tiny black seeds, dusted with dark cocoa powder
+B026-4|s|a round crunchy diet rice cake layered with thick white cream and dusted with dark cocoa powder like tiramisu
+B026-5|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, dusted with dark cocoa powder
 B026-6|s|layers of thick white cream dusted with dark cocoa powder like tiramisu
 B026-7|s|light fluffy pale brown coffee mousse with soft peaks
 B027-1|p|one folded crisp yellow corn taco shell filled with scrambled eggs, melted cheese, diced tomato and red onion, lettuce and green onions, a thin drizzle of red sriracha
@@ -534,7 +534,7 @@ B031-7|p|one slice of toasted bread topped with creamy orange buffalo egg mash w
 B032-1|b|warm mashed brown fava beans with diced tomato, chopped parsley, onion, green onions and sliced radishes
 B032-2|p|a stack of thin golden pancakes with a spread of peanut butter on top
 B032-3|p|a thin round flatbread topped with browned minced beef and diced tomato, pickles beside it
-B032-4|s|thick white chia pudding full of tiny black seeds, topped with mixed berries
+B032-4|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, topped with mixed berries
 B032-6|b|smooth creamy white savoury yoghurt wheat soup with small golden toast pieces on top
 B032-7|b|crumbled reddish spiced aged cheese with diced tomato, onion and green onions
 B033-2|b|tuna with shredded purple and white cabbage and carrot in a light mayonnaise dressing
@@ -652,8 +652,8 @@ B066-1|p|two halves of a toasted folded flatbread sandwich lying side by side wi
 B066-3|p|a toasted sourdough sandwich cut in half, showing chicken slices, green pesto and melted cheese
 B066-4|p|one large slice of toasted sourdough topped with barbecue chicken pieces and melted mozzarella
 B066-5|p|two halves of a thick rolled flatbread wrap lying side by side with their cut ends facing up, showing the filling of chicken pieces, mashed green avocado and lettuce inside
-B067-1|p|three round rice cakes topped with red marinara sauce, chicken pieces and melted mozzarella
-B067-2|p|four small round rice cakes next to glossy brown chicken pieces with shredded carrot and onion
+B067-1|p|three round crunchy diet rice cakes from a packet, topped with red marinara sauce, chicken pieces and melted mozzarella
+B067-2|p|four small round crunchy diet rice cakes next to glossy brown chicken pieces with shredded carrot and onion
 B067-3|p|a thin flatbread pizza with red sauce, melted mozzarella, chicken pieces, red onion, tomato, peppers and mushrooms
 B067-4|b|chicken pieces in a creamy orange tomato sauce with white rice beside them
 B067-6|b|lettuce with sliced chicken breast, cherry tomatoes, red onion and yellow corn with a white yoghurt dressing
@@ -904,23 +904,23 @@ B123-3|k|one round smooth milk chocolate truffle ball
 B123-4|k|three small pieces of dark chocolate
 B123-5|k|one thick cube of dark chocolate
 B123-7|k|one small milk chocolate bar broken into squares
-B124-1|k|one round puffed rice cake spread with white creamy labneh
-B124-2|k|one round puffed rice cake spread with beige creamy hummus
-B124-3|k|one round puffed rice cake topped with folded thin turkey slices
-B124-4|k|one round puffed rice cake spread with golden peanut butter
-B124-5|k|one round puffed rice cake spread with glossy chocolate cream
-B124-6|k|two round rice cakes covered with smooth milk chocolate
-B124-7|k|three small round golden seasoned rice cakes
+B124-1|k|one round crunchy diet rice cake from a packet, spread with white creamy labneh
+B124-2|k|one round crunchy diet rice cake from a packet, spread with beige creamy hummus
+B124-3|k|one round crunchy diet rice cake from a packet, topped with folded thin turkey slices
+B124-4|k|one round crunchy diet rice cake from a packet, spread with smooth golden peanut butter
+B124-5|k|one round crunchy diet rice cake from a packet, spread with glossy chocolate cream
+B124-6|k|two round crunchy diet rice cakes covered with smooth milk chocolate
+B124-7|k|three small round golden seasoned crunchy diet rice cakes
 B125-1|m|creamy pale green coconut matcha latte with fine foam
 B125-2|m|creamy green matcha latte with fine foam
 B125-4|g|thick creamy pale green iced matcha yoghurt drink with ice cubes
 B125-6|g|iced milk with bright green matcha on top, red mashed strawberry showing at the edge, ice cubes
 B125-7|g|creamy pale green iced matcha latte with ice cubes
 B126-1|b|thick white Greek yoghurt with a dollop of glossy red strawberry jam in the middle
-B126-2|k|one round puffed rice cake spread with white cream cheese and topped with red strawberry jam
+B126-2|k|one round crunchy diet rice cake from a packet, spread with white cream cheese and topped with red strawberry jam
 B126-3|s|a small heap of colourful fruit gummies
 B126-4|s|shiny red jello topped with a thick layer of white Greek yoghurt
-B126-5|k|one round puffed rice cake spread with peanut butter and topped with sliced strawberries
+B126-5|k|one round crunchy diet rice cake from a packet, spread with golden peanut butter and topped with sliced strawberries
 O1-005-1|p|a folded golden carrot pancake filled with sliced cherry tomatoes, diced turkey and melted mozzarella
 O1-005-4|p|a toast sandwich cut in half, showing turkey slices, cheese, yellow honey mustard sauce, lettuce and cherry tomatoes
 O1-005-5|p|golden potato cubes scrambled with eggs and diced turkey, a thin drizzle of ketchup
@@ -962,7 +962,7 @@ O1-017-7|p|a thin tortilla pizza with red sauce, sliced chicken, onion, diced pe
 O1-018-1|p|two golden brown slices of French toast topped with mixed berries
 O1-018-2|b|white rice with small pink shrimps, sliced onion and pepper strips, a dollop of sour cream on top
 O1-018-3|b|thick pink berry yoghurt smoothie bowl topped with fresh strawberries and blueberries
-O1-018-4|p|two round rice cakes topped with dill cream cheese, avocado slices, smoked salmon, red onion and butter lettuce, drizzled with pale yellow sauce
+O1-018-4|p|two round crunchy diet rice cakes from a packet, topped with dill cream cheese, avocado slices, smoked salmon, red onion and butter lettuce, drizzled with pale yellow sauce
 O1-018-5|p|one large round chocolate pancake topped with sliced strawberries
 O1-018-6|b|golden fried eggplant cubes covered with creamy white tahini yoghurt sauce, sprinkled with chopped parsley
 O1-018-7|p|a toasted tortilla wrap cut in half, showing chicken pieces, vegetables and melted mozzarella
@@ -972,14 +972,14 @@ O1-020-3|k|one slice of moist golden apple cake with thin red apple slices on to
 O1-020-4|k|one round cluster of puffed rice coated in dark chocolate and peanut butter
 O1-020-5|b|a heap of popcorn dusted with orange spice and fine grated parmesan
 O1-020-6|k|two pale pink strawberry yoghurt popsicles on wooden sticks
-O1-020-7|k|two round golden rice cakes spread with white cream cheese, topped with butter lettuce leaves and folded turkey
+O1-020-7|k|two round crunchy diet rice cakes from a packet, spread with white cream cheese and topped with butter lettuce leaves and folded turkey
 O1-021-1|k|three round brown date and walnut energy balls dusted with cocoa
 O1-021-2|s|smooth frozen pale peach yoghurt cream with a soft swirl
 O1-021-3|g|thick purple pink berry banana smoothie with fine foam
 O1-021-4|s|a soft cloud of whipped cream topped with diced strawberries and dark chocolate chips
 O1-021-5|k|one milk chocolate ice popsicle on a wooden stick
 O1-021-6|p|a small pool of smooth beige hummus with a neat row of orange carrot sticks beside it
-O1-021-7|k|one round puffed rice cake spread with soft white fresh cheese, topped with sliced strawberries and a drizzle of honey
+O1-021-7|k|one round crunchy diet rice cake from a packet, spread with soft white fresh cheese, topped with sliced strawberries and a drizzle of honey
 O1-022-1|b|red watermelon cubes topped with crumbled white feta cheese
 O1-022-2|k|six strawberries dipped in smooth dark chocolate with their red tops showing
 O1-022-3|b|creamy white yoghurt topped with small diced kiwi, strawberries and peach, sprinkled with shredded coconut
@@ -987,7 +987,7 @@ O1-022-4|s|shiny pink red jello topped with a swirl of whipped cream
 O1-022-5|k|one square golden blondie bar with dark chocolate chips
 O1-022-6|k|small sushi-like turkey rolls standing upright, filled with grated carrot and purple cabbage
 O1-022-7|k|three round brown date and almond energy balls
-O1-023-1|k|one crispy brown puffed rice bar
+O1-023-1|k|one rectangular golden brown crispy puffed cereal bar with straight edges
 O1-023-2|s|thin round orange carrot slices with a squeeze of lemon and a dusting of cumin
 O1-023-3|k|one chocolate banana muffin with chocolate chips on top
 O1-023-4|k|two small square dark brownies with a drizzle of dark chocolate and walnut pieces
@@ -1081,20 +1081,20 @@ O2-037-1|b|spaghetti in red tomato sauce topped with melted mozzarella, plain gr
 O2-037-3|p|a row of small sushi rolls, slices of raw salmon sashimi and a small heap of creamy crab salad
 O2-037-4|b|short pasta in white yoghurt sauce topped with browned minced beef, plain vegetables on the side
 O2-037-5|b|large pearl couscous with chickpeas in a light brown spiced sauce topped with sliced chicken breast
-O2-048-1|k|one small chocolate covered crispy wafer bar
+O2-048-1|k|one long rectangular milk chocolate covered wafer bar with straight edges
 O2-048-10|s|a heap of small thin golden crackers with green thyme
 O2-048-11|s|a heap of thin crispy golden potato sticks
 O2-048-12|k|three round golden wholegrain biscuits with seeds
 O2-048-13|k|one small square slice of light chocolate mousse cake
 O2-048-15|k|one round golden brown homemade cookie
 O2-048-16|k|one round dark chocolate protein ball
-O2-048-2|k|one small golden oat snack bar with chocolate
+O2-048-2|k|one long rectangular golden oat snack bar with straight edges and little chocolate pieces
 O2-048-3|s|small golden bite-size biscuits in a heap
 O2-048-4|k|two round golden oat cookies
 O2-048-5|s|two scoops of creamy vanilla ice cream
 O2-048-6|k|two smooth squares of dark chocolate
 O2-048-7|s|thick smooth white Greek yoghurt with a soft swirl
-O2-048-8|k|two round rice cakes coated with dark chocolate
+O2-048-8|k|two round crunchy diet rice cakes coated with dark chocolate
 O2-048-9|s|a heap of small round cocoa biscuit bites
 O3-001-1|p|two halves of a toasted folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of stretchy melted white cheese and turkey slices inside, cucumber and tomato on the side
 O3-001-2|p|two halves of a toasted folded flatbread sandwich lying side by side with their cut sides facing up, showing the filling of melted white cheeses, diced tomato, onion and red pepper paste inside
@@ -1201,7 +1201,7 @@ f-cheese|k|slices of pale yellow cheese
 f-cheesecake|k|one slice of cheesecake with berries
 f-cheesemanoushe|p|a round flat manakish flatbread covered with golden melted white cheese
 f-cherries|s|a heap of dark red cherries with stems
-f-chia|s|thick white chia pudding full of tiny black seeds with berries
+f-chia|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, with a few berries
 f-chicken|p|sliced golden grilled chicken breast
 f-chickenpasta|b|penne pasta with sliced chicken breast in a creamy white sauce
 f-chickensandwich|p|a toasted bread sandwich cut in half with the cut sides facing up, showing sliced chicken breast, lettuce and tomato
@@ -1229,7 +1229,7 @@ f-croutons|s|small golden bread croutons
 f-cucumber|k|one cucumber cut into thin round slices
 f-curry|b|chicken pieces in creamy yellow curry sauce
 f-darkchocolate|k|neat squares of dark chocolate
-f-dates|k|three shiny brown dates lying close together
+f-dates|k|three brown dates side by side in a row|2
 f-donut|k|one round glazed donut with chocolate icing
 f-driedfruit|k|dried apricots, dried figs and prunes
 f-edamame|s|green shelled edamame beans
@@ -1257,7 +1257,7 @@ f-fruitpuree|s|smooth golden apple and pear puree
 f-fruitsalad|b|colourful fruit salad of strawberry, kiwi, orange, mango and grapes
 f-garlicsauce|s|thick smooth white garlic sauce with a swirl
 f-granola|b|crunchy golden granola with nuts in white yoghurt
-f-granolabar|k|two golden oat granola bars
+f-granolabar|k|two long rectangular golden oat granola bars side by side
 f-grapes|s|a small bunch of green and red grapes
 f-greeksalad|b|tomato, cucumber, red onion, black olives and a slice of white feta
 f-greenbeans|b|cooked bright green beans
@@ -1347,7 +1347,7 @@ f-pomegranate|s|a heap of shiny ruby red pomegranate seeds
 f-popcorn|b|a heap of white fluffy popcorn
 f-porridge|s|smooth creamy baby oat porridge
 f-potato|p|golden roasted potato wedges
-f-proteinbar|k|one chocolate covered protein bar cut in half
+f-proteinbar|k|one long rectangular chocolate covered protein bar cut in half
 f-pudding|s|smooth creamy white rice pudding with cinnamon
 f-puree|s|smooth orange carrot and sweet potato puree
 f-quesadilla|p|golden crispy quesadilla triangles with melted cheese
@@ -1356,7 +1356,7 @@ f-ramen|b|ramen noodles in broth with half a boiled egg and green onions
 f-raspberry|s|a heap of fresh raspberries
 f-rice|b|plain fluffy white rice
 f-riceandveg|b|white rice with mixed cooked carrot cubes, green peas and yellow corn
-f-ricecake|k|three round puffed rice cakes
+f-ricecake|k|three round crunchy diet rice cakes from a packet
 f-ricevermicelli|b|white rice with golden brown toasted vermicelli
 f-risotto|b|creamy mushroom risotto
 f-roastchicken|p|golden oven-roasted chicken leg and breast
