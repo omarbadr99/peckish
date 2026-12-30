@@ -32,7 +32,7 @@ def rim(im, glass=False):
     """Middle and radius of the plate, bowl or glass, out to the edge of its rim, and how clear it is (0 to 1)."""
     k = 256 / im.width; a = np.asarray(im.convert("RGB").resize((256, 256), Image.LANCZOS), dtype=np.float32)
     # white is bright and has no colour: what the plate is and the food is not
-    g = gaussian_filter(a.mean(2) - .6 * (a.max(2) - a.min(2)), .8); R = np.arange(84, 146, 1.); best = (0, 128, 128, 0, 0)
+    g = gaussian_filter(a.mean(2) - .6 * (a.max(2) - a.min(2)), .8); R = np.arange(95, 140, 1.); best = (-9, 128, 128, 0, 0)
     for step, span in ((6, 24), (2, 4), (1, 1)):
         x0, y0 = best[1:3]; got = []
         for cx in np.arange(x0 - span, x0 + span + .1, step):
@@ -40,7 +40,8 @@ def rim(im, glass=False):
                 s = clear(g, cx, cy, R, glass); i = int(s.argmax())
                 # the hollow of a plate has a round edge too, so the outermost circle counts that is nearly as clear
                 far = np.nonzero(s >= max(.3, s[i] * .8))[0]; j = int(far.max()) if len(far) else i
-                got.append((s[j] + R[j] * .0015, cx, cy, R[j], s[j]))
+                # the plate stands in the middle, so a circle far from it must be much clearer to count: shadows and bowls have edges too
+                got.append((s[j] + R[j] * .0015 - np.hypot(cx - 128, cy - 128) * .012, cx, cy, R[j], s[j]))
         best = max(got)
     return best[1] / k, best[2] / k, best[3] / k, float(best[4])
 

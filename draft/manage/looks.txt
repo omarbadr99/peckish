@@ -1238,7 +1238,7 @@ f-eggsandwich|p|a soft bread sandwich cut in half with the cut sides facing up, 
 f-empty|p|nothing at all, a completely empty clean plate without any food
 f-escalope|p|one golden breaded chicken escalope with a lemon wedge
 f-espresso|m|a small dark espresso with golden crema
-f-falafel|p|six round golden brown falafel balls with a small dollop of tahini sauce
+f-falafel|p|six crispy dark brown deep-fried falafel with a rough crumbly crust, one broken open showing a bright green herb inside, a little white tahini sauce beside them
 f-fatteh|b|chickpeas and toasted bread pieces covered with white yoghurt sauce and pine nuts
 f-fattoush|b|chopped lettuce, tomato, cucumber and radish with small toasted flatbread pieces and red sumac
 f-feta|k|white feta cheese cubes with olive oil
@@ -1265,7 +1265,7 @@ f-greenpuree|s|smooth pale green pea and broccoli puree
 f-greensalad|b|mixed green salad leaves with cucumber and tomato
 f-greentea|m|clear pale green tea
 f-grill|p|mixed grilled meat cubes, kafta and chicken cubes with grilled tomato
-f-grilledcheese|p|a golden crisp grilled cheese sandwich cut into two triangles with melted cheese between the slices
+f-grilledcheese|p|two triangles of a golden crisp toasted sandwich side by side, melted yellow cheese oozing out between the slices
 f-halloumi|k|golden grilled halloumi slices
 f-herbs|s|finely chopped fresh green parsley and mint
 f-honey|s|clear golden honey

@@ -16,7 +16,7 @@ export function rim(pic, glass) {
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let v = 0; for (let d = -3; d <= 3; d++) v += K[d + 3] * a[y * S + lim(x + d)]; t[y * S + x] = v / sum; }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let v = 0; for (let d = -3; d <= 3; d++) v += K[d + 3] * t[lim(y + d) * S + x]; g[y * S + x] = v / sum; }
   const at = (x, y) => { x = Math.max(0, Math.min(S - 1.001, x)); y = Math.max(0, Math.min(S - 1.001, y)); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * S + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + S] * (1 - u) + g[k + S + 1] * u) * v; }, inside = (x, y) => x >= 1 && x <= S - 2 && y >= 1 && y <= S - 2;
-  const R0 = 84, RN = 62, score = new Float32Array(RN);
+  const R0 = 95, RN = 45, score = new Float32Array(RN);
   const look = (cx, cy) => {
     let top = 0;
     for (let i = 0; i < RN; i++) {
@@ -26,7 +26,8 @@ export function rim(pic, glass) {
     }
     /* The hollow of a plate has an edge too: the outermost circle that is nearly as clear is the rim. */
     let j = top; const least = Math.max(.3, score[top] * .8); for (let i = 0; i < RN; i++) if (score[i] >= least) j = i;
-    return { v: score[j] + (R0 + j) * .0015, x: cx, y: cy, r: R0 + j, s: score[j] };
+    /* The plate stands in the middle, so a circle far from it must be much clearer to count: shadows and bowls have edges too. */
+    return { v: score[j] + (R0 + j) * .0015 - Math.hypot(cx - S / 2, cy - S / 2) * .012, x: cx, y: cy, r: R0 + j, s: score[j] };
   };
   let best = null;
   for (const [step, span] of [[6, 24], [2, 4], [1, 1]]) { const x0 = best ? best.x : 128, y0 = best ? best.y : 128; let b = null; for (let x = x0 - span; x <= x0 + span; x += step) for (let y = y0 - span; y <= y0 + span; y += step) { const s = look(x, y); if (!b || s.v > b.v) b = s; } best = b; }
@@ -34,7 +35,7 @@ export function rim(pic, glass) {
 }
 /* Where to cut: at the rim, or in the middle if there is no clear one. */
 export function place(pic, glass) {
-  const W = Math.min(pic.width, pic.height), b = rim(pic, glass), clear = b.s >= .55 && b.r > W * .36, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
+  const W = Math.min(pic.width, pic.height), b = rim(pic, glass), clear = b.s >= .55, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
   return { clear, x, y, r: Math.min(clear ? b.r : W * .46, x + e, y + e, pic.width - x + e, pic.height - y + e) };
 }
 
