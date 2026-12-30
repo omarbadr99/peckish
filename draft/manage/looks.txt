@@ -215,7 +215,7 @@ A044-3|b|thin white rice noodles with chicken pieces, shredded carrot, white and
 A044-4|b|shredded iceberg lettuce, carrot, white and purple cabbage with glossy chicken strips
 A044-5|b|brown soba noodles with chicken pieces, shredded carrot, cabbage and green onions, sprinkled with sesame seeds
 A044-6|b|glossy brown chicken pieces with yellow corn next to creamy cabbage and carrot coleslaw
-A045-1|p|golden brown roasted chicken breast cubes, a swirl of hummus and a row of small rolled green vine leaves
+A045-1|p|golden brown roasted chicken breast cubes, a swirl of hummus and a row of dark olive green stuffed grape leaves rolled up like short fat cigars
 A045-2|p|four small round crunchy diet rice cakes topped with glossy soy chicken pieces and shredded carrot
 A045-4|b|pasta with chicken pieces and broccoli florets in a creamy pink rose sauce
 A045-5|b|golden brown roasted chicken breast cubes with yellow corn, halved cherry tomatoes, green and pink pickles, shredded lettuce and carrot
@@ -818,10 +818,10 @@ B101-8|p|two halves of a large sushi burrito wrapped in dark nori lying side by 
 B102-1|b|dark green mloukhieh leaf stew with chicken pieces, white rice beside it
 B102-2|b|dark green spinach stew with pieces of beef, white rice beside it
 B102-3|b|okra stew with pieces of meat in red tomato sauce, white rice beside it
-B102-4|p|baked eggplants stuffed with minced meat in red tomato sauce, white rice beside them
-B102-5|p|a neat heap of small rolled green stuffed vine leaves, a small pool of white yoghurt and a few pieces of cooked meat
+B102-4|p|four small dark purple baked eggplants slit open and filled with minced meat, in red tomato sauce, white rice beside them
+B102-5|p|dark olive green stuffed grape leaves rolled up like short fat cigars lying side by side, a small pool of white yoghurt and a few pieces of cooked meat
 B102-6|p|five rolled stuffed cabbage leaves with a small pool of white yoghurt
-B102-7|p|five small stuffed zucchini in a light tomato broth with a small pool of white yoghurt
+B102-7|p|five small whole pale green zucchini lying side by side in light tomato sauce, their open ends filled with rice and minced meat, a small pool of white yoghurt beside them
 B103-1|b|green bean stew with pieces of meat in red tomato sauce, white rice beside it
 B103-2|b|white bean stew with pieces of meat in red tomato sauce, white rice beside it
 B103-3|b|green pea and carrot stew with pieces of meat in light red tomato sauce, white rice beside it
@@ -846,7 +846,7 @@ B105-7|p|round meatballs in a rich red tomato sauce, white rice beside them
 B106-1|b|tender lamb pieces and small whole onions in a smooth white yoghurt sauce, white rice beside them
 B106-2|b|small round meat dumplings in a smooth white warm yoghurt sauce
 B106-3|b|short pasta covered in a smooth white warm yoghurt sauce
-B106-4|b|five small stuffed zucchini in a smooth white warm yoghurt sauce
+B106-4|b|five small whole pale green zucchini lying side by side in smooth white warm yoghurt sauce, their open ends filled with rice and minced meat
 B106-6|b|white rice with chicken pieces in a smooth white warm yoghurt sauce
 B106-7|b|short pasta in a smooth white yoghurt sauce topped with browned minced beef
 B107-2|p|one square piece of golden baked mashed potato pie with a layer of minced meat
@@ -1063,10 +1063,10 @@ O2-032-1|b|green zucchini stew in light red tomato sauce with chicken pieces, wh
 O2-032-2|b|thick red tomato stew with minced beef, white rice beside it
 O2-032-3|b|green bean stew in red tomato sauce, white rice beside it and a small dollop of white yoghurt
 O2-032-4|b|couscous with a chickpea, carrot and zucchini stew and chicken pieces on top
-O2-032-5|p|five small baked eggplants stuffed with minced meat in light tomato sauce, white rice and plain vegetables beside them
+O2-032-5|p|five small dark purple baked eggplants slit open and filled with minced meat, in light tomato sauce, white rice and plain steamed vegetables beside them
 O2-033-1|p|brown lentils and rice topped with dark caramelised onions, sliced chicken breast and plain green vegetables on the side
-O2-033-3|p|five small stuffed zucchini in light tomato sauce with pieces of cooked beef and plain vegetables on the side
-O2-033-4|p|a neat heap of small rolled green stuffed vine leaves with pieces of cooked beef and plain vegetables on the side
+O2-033-3|p|five small whole pale green zucchini lying side by side in light tomato sauce, their open ends filled with rice and minced meat, with pieces of cooked beef and plain steamed vegetables beside them
+O2-033-4|p|dark olive green stuffed grape leaves rolled up like short fat cigars lying side by side, with pieces of cooked beef and plain steamed vegetables beside them
 O2-033-5|p|a diamond-cut piece of brown baked kibbeh with a small pool of white yoghurt and plain vegetables on the side
 O2-034-3|b|beef strips and mushrooms in a creamy light brown sauce, white rice beside them
 O2-034-4|p|six small grilled kafta pieces, white rice and a small pool of white yoghurt
@@ -1201,7 +1201,7 @@ f-cheese|k|slices of pale yellow cheese
 f-cheesecake|k|one slice of cheesecake with berries
 f-cheesemanoushe|p|a round flat manakish flatbread covered with golden melted white cheese
 f-cherries|s|a heap of dark red cherries with stems
-f-chia|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, with a few berries
+f-chia|s|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, topped with a heap of mixed berries
 f-chicken|p|sliced golden grilled chicken breast
 f-chickenpasta|b|penne pasta with sliced chicken breast in a creamy white sauce
 f-chickensandwich|p|a toasted bread sandwich cut in half with the cut sides facing up, showing sliced chicken breast, lettuce and tomato
@@ -1223,7 +1223,7 @@ f-cottagecheese|s|soft white cottage cheese curds
 f-couscous|b|plain fluffy golden couscous
 f-crackers|k|a heap of small golden crackers
 f-creamsoup|b|smooth pale creamy mushroom soup
-f-crispbread|k|two thin brown rye crispbreads
+f-crispbread|k|two thin crunchy light brown rye crispbread rectangles covered with small round dimples|2
 f-croissant|k|one golden flaky butter croissant
 f-croutons|s|small golden bread croutons
 f-cucumber|k|one cucumber cut into thin round slices
@@ -1366,7 +1366,7 @@ f-saladtuna|b|flaked tuna on mixed green salad leaves with corn, cherry tomatoes
 f-salmon|p|one baked salmon fillet with a lemon wedge
 f-sambousek|p|small golden half-moon pastries
 f-sandwich|p|a toasted sandwich cut in half with cheese, lettuce and tomato
-f-sardines|k|silvery canned sardines with a lemon wedge
+f-sardines|k|five headless canned sardine fillets glistening with oil beside a lemon wedge
 f-sashimi|p|slices of raw orange salmon sashimi
 f-sausage|p|browned grilled sausages
 f-scrambled|p|soft creamy scrambled eggs
@@ -1386,7 +1386,7 @@ f-steak|p|a grilled sirloin steak cut into even strips lying side by side, every
 f-steakpotato|p|sliced medium steak next to golden roasted potato wedges
 f-stew|b|beef stew with carrots and potatoes in brown sauce
 f-strawberry|s|a heap of fresh red strawberries
-f-stuffedzucchini|b|small stuffed zucchini in light tomato broth
+f-stuffedzucchini|b|five small whole pale green zucchini lying side by side in light tomato sauce, their open ends filled with rice and minced meat
 f-sushi|p|a row of salmon and avocado sushi rolls
 f-sweetpotato|p|roasted orange sweet potato wedges
 f-tabbouleh|b|finely chopped green parsley salad with small tomato cubes and a little bulgur
@@ -1407,7 +1407,7 @@ f-turkeybacon|k|crispy browned turkey bacon strips
 f-turkeysandwich|p|a soft bread sandwich cut in half with the cut sides facing up, showing folded turkey slices, cheese and lettuce
 f-turkishcoffee|m|strong dark Turkish coffee with thin brown foam
 f-veggies|p|mixed roasted vegetables with carrot, zucchini, pepper and broccoli
-f-vineleaves|p|a neat heap of small rolled green stuffed vine leaves
+f-vineleaves|p|ten dark olive green stuffed grape leaves rolled up like short fat cigars, lying side by side in two rows, with a lemon wedge
 f-waffle|p|one round golden waffle with strawberries
 f-walnuts|s|a handful of walnut halves
 f-water|g|clear still water with ice cubes and a slice of lemon
