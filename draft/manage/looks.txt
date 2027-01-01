@@ -304,7 +304,7 @@ A061-1|b|light yellow rice with plenty of pink shrimps, green peas, small carrot
 A061-2|b|golden brown fried rice with plenty of pink shrimps, shredded carrot and chopped green onion
 A061-3|b|plenty of pink shrimps in a chunky red tomato and onion sauce with coriander, fluffy white rice beside them
 A061-4|b|light red tomato rice with plenty of pink shrimps, diced bell pepper, onion and tomato, a few chili flakes
-A061-5|p|fluffy white rice topped with plenty of pink cooked shrimps, a dollop of chunky green guacamole with diced tomato and red onion
+A061-5|p|fluffy white rice topped with plenty of pink cooked shrimps, a dollop of chunky green guacamole with diced tomato and red onion on the left side
 A062-1|p|an oven-baked salmon fillet with garlic, a few chili flakes and two lemon wedges beside a mixed green salad
 A062-2|p|an oven-baked salmon fillet with a golden mustard glaze beside green edamame with chopped green onion
 A062-3|p|an oven-baked salmon fillet with an orange and garlic glaze and chopped green onion, a small green side salad beside it
@@ -356,7 +356,7 @@ A072-6|k|diced raw apple with red skin and a tablespoon of golden brown peanut b
 B003-1|m|smooth set pale pink creamy jello made with yoghurt, firm and slightly airy, with an even soft surface
 B003-3|s|a creamy white yoghurt layer over biscuit crumbs, its whole top dusted with a fine uneven coat of dark cocoa powder like tiramisu
 B003-4|s|thick frozen raspberry yoghurt, evenly pink with tiny raspberry seeds in it, softly scooped and slightly frosty like frozen yoghurt
-B003-5|b|thick white Greek yoghurt with soft natural swirls, speckled with tiny black chia seeds, a small pool of red berry jam in the middle
+B003-5|b|thick white Greek yoghurt with soft natural swirls, speckled with tiny black chia seeds, a small pool of red berry jam on one side
 B003-6|b|thick white Greek yoghurt with soft natural swirls, beside it a layer of translucent pale grey soaked chia pudding, topped with a handful of blueberries, raspberries and sliced strawberries
 B003-7|s|thick light brown caramel cocoa yoghurt topped with diced fresh strawberries, a thin drizzle of caramel syrup and a small dab of hazelnut butter
 B004-3|b|thick creamy oatmeal with soft visible oat flakes, topped with a warm chunky red raspberry compote and one small dab of smooth peanut butter
@@ -643,7 +643,7 @@ B060-2|p|a rolled tortilla wrap cut in half diagonally, both halves resting on t
 B060-3|p|golden grilled chicken breast cubes with lightly browned edges, golden air-fried potato wedges and a few sliced pickles
 B060-4|p|golden air-fried potato pieces, golden brown chicken cubes, a small dollop of thick white garlic sauce, a few tomato slices and pickles
 B060-7|p|fluffy white rice, golden brown chicken cubes and a swirl of smooth hummus
-B062-2|p|fluffy white rice, thin browned shawarma meat strips and a pool of white garlic yoghurt sauce flecked with dill
+B062-2|p|fluffy white rice, thin browned shawarma meat strips and a pool of white garlic yoghurt sauce flecked with dill on the left side
 B062-6|p|fluffy white rice, a generous heap of thin browned shawarma meat strips, lettuce, sliced pickles, sliced onion and a lemon wedge
 B062-7|p|smooth beige hummus spread over the plate, topped with thin browned shawarma strips, with diced tomato, cucumber and onion beside it
 B064-2|p|two crisp yellow corn taco shells lying on their sides next to each other, filled with fajita chicken strips and melted mozzarella, shredded lettuce spilling out at the open edge
@@ -916,7 +916,7 @@ B125-2|m|milky green matcha latte with a thin layer of fine foam|11
 B125-4|g|thick creamy pale green blended matcha yoghurt drink with fine foam on top
 B125-6|g|an iced strawberry matcha latte seen from above, bright green matcha floating on white milk with a few ice cubes and a trace of mashed red strawberry at the edge
 B125-7|g|pale green blended iced matcha with fine foam on top
-B126-1|b|thick white Greek yoghurt with a spoonful of red strawberry jam in the middle
+B126-1|b|thick white Greek yoghurt with a spoonful of red strawberry jam on one side
 B126-2|k|one round puffed rice cake thickly spread with white cream cheese, one uneven spoonful of red strawberry jam smeared across the top
 B126-3|s|a small handful of colourful soft fruit gummies
 B126-4|s|cubes of clear red jelly with a thick spoonful of white Greek yoghurt on top
@@ -1069,7 +1069,7 @@ O2-033-3|p|five small whole pale green stuffed zucchini in a light tomato broth,
 O2-033-4|p|thirteen dark olive green stuffed vine leaf rolls lying side by side in loose rows, pieces of cooked beef and steamed carrot slices, green beans and cauliflower florets beside them
 O2-033-5|p|a large diamond-cut piece of brown tray-baked kibbeh with a layer of minced meat at the cut side, a small pool of white yoghurt and steamed carrot slices, green beans and cauliflower florets beside it
 O2-034-3|b|strips of beef and sliced mushrooms in a creamy light brown stroganoff sauce, a small portion of white rice and steamed carrot slices, green beans and cauliflower florets beside them
-O2-034-4|p|a few browned kafta pieces, fluffy white rice and a small pool of white yoghurt
+O2-034-4|p|a few browned kafta pieces, fluffy white rice and a small pool of white yoghurt side by side
 O2-034-5|p|two golden brown roasted chicken pieces, fluffy white rice and a heap of steamed carrot slices and green beans side by side
 O2-035-1|b|pea stew with plenty of green peas and diced carrot in a light red tomato sauce, a small portion of white rice beside it, a spoonful of white yoghurt at the side
 O2-035-2|b|white bean stew with plenty of white beans in a red tomato sauce, a small portion of white rice beside it, a spoonful of white yoghurt at the side
@@ -1177,14 +1177,14 @@ f-beefrice|b|browned crumbly minced beef beside fluffy white rice|12
 f-beer|g|golden beer with white foam on top
 f-beetroot|b|diced boiled beetroot, deep purple red and moist
 f-berries|s|a mix of fresh strawberries, blueberries and raspberries
-f-biscuits|k|a few plain round golden biscuits, loosely overlapping
+f-biscuits|o|four plain round golden biscuits lying in a loose overlapping row
 f-blueberry|s|a heap of fresh blueberries with their natural pale bloom
 f-bluecheese|o|a wedge of soft white brie and a few cubes of pale yellow cheese
 f-boiledegg|o|four boiled egg halves with set yellow yolks, lying loosely
 f-boiledpotato|b|boiled potato pieces with slightly crumbly edges and a little chopped parsley
 f-bread|k|two slices of fresh wholegrain bread
 f-breakfast|p|two fried eggs with set white edges and bright yolks, one slice of toast, cucumber and tomato slices
-f-broccoli|b|steamed green broccoli florets|12
+f-broccoli|b|a loose pile of steamed green broccoli florets of different sizes, lying in different directions|12
 f-brownie|o|two square chocolate brownies with crackled tops|9
 f-brownrice|b|plain fluffy cooked brown rice with separate light tan grains
 f-bulgur|b|plain fluffy cooked bulgur wheat with small light brown grains
@@ -1203,7 +1203,7 @@ f-cheesemanoushe|p|a round flat manakish flatbread covered with golden melted wh
 f-cherries|s|a heap of fresh dark red cherries with green stems|12
 f-chia|s|a dense pudding of soaked chia seeds in milk, greyish white with dark specks, its surface rough like porridge, topped with fresh mixed berries
 f-chicken|o|one golden brown pan-cooked chicken breast cut into slices, with uneven browning|21
-f-chickenpasta|b|penne pasta with sliced chicken breast in a light creamy white sauce
+f-chickenpasta|b|penne pasta mixed with pieces of chicken breast, all lightly coated with a creamy white sauce
 f-chickensandwich|p|a toasted bread sandwich cut in half, with sliced chicken breast, lettuce and tomato showing at the cut edges|9
 f-chickensoup|b|a clear golden chicken soup with vermicelli, shredded chicken and sliced carrot
 f-chickpeas|b|plain cooked chickpeas, pale golden beige and moist
@@ -1212,7 +1212,7 @@ f-chocolate|o|a few squares of milk chocolate broken from a bar
 f-chocshake|g|thick creamy brown chocolate shake with fine foam on top
 f-chocspread|k|one slice of toasted bread spread with brown smooth chocolate spread
 f-clementine|k|a loose pile of peeled clementine segments
-f-coconutwater|g|slightly cloudy coconut water with three clear ice cubes|12
+f-coconutwater|g|nearly clear water, only faintly cloudy, with three ice cubes|12
 f-coffee|m|black coffee with a thin ring of light brown foam at the edge
 f-cola|g|dark brown cola with three clear ice cubes and small bubbles
 f-coleslaw|b|a light creamy slaw of shredded white cabbage and carrot
@@ -1239,7 +1239,7 @@ f-empty|p|nothing at all, a completely empty clean plate without any food
 f-escalope|o|one large golden breaded chicken escalope with an uneven crisp crust, a lemon wedge beside it
 f-espresso|m|a small dark espresso with golden brown crema
 f-falafel|p|a loose pile of dark golden brown fried falafel with a rough crumbly crust, one broken open and green inside, a small pool of pale tahini sauce at the side
-f-fatteh|b|chickpeas and toasted bread pieces under white garlic yoghurt with a few toasted pine nuts on top
+f-fatteh|b|thick white garlic yoghurt over warm chickpeas on the left half of the bowl, toasted flatbread pieces and a few toasted pine nuts heaped on the right half
 f-fattoush|b|chopped lettuce, tomato, cucumber and radish with small toasted flatbread pieces and a dusting of red sumac
 f-feta|k|white feta cubes with a little olive oil
 f-fig|k|a loose group of fresh fig halves with pink insides beside one whole fig
@@ -1261,14 +1261,14 @@ f-granolabar|o|two rectangular golden oat granola bars side by side with slightl
 f-grapes|k|a small bunch of green and red grapes on their stem
 f-greeksalad|b|tomato wedges, cucumber, red onion and black olives with a slice of white feta and a little dried oregano
 f-greenbeans|b|cooked green beans
-f-greenpuree|s|smooth pale green pea and broccoli puree
+f-greenpuree|s|smooth finely blended pale green vegetable puree with a soft swirl
 f-greensalad|b|mixed green salad leaves with cucumber and tomato
 f-greentea|m|clear pale green tea
 f-grill|p|browned cubes of cooked beef, browned kafta fingers and golden brown chicken cubes with a roasted tomato, lying loosely together
 f-grilledcheese|p|a golden crisp toasted sandwich cut into two triangles with melted yellow cheese at the cut edges
 f-halloumi|k|four unevenly browned pan-fried halloumi slices, partly overlapping|9
 f-herbs|s|finely chopped fresh parsley and mint
-f-honey|s|thick dark amber honey, dense and slowly folding where it was just poured
+f-honey|s|thick golden yellow honey, translucent and dense, with a softly coiled ribbon on its surface where it was just poured
 f-hotchocolate|m|creamy hot chocolate with a thin layer of fine foam
 f-hotdog|o|one hot dog in a soft bun with a line of yellow mustard
 f-hummus|b|a swirl of smooth beige hummus with olive oil and a few chickpeas
@@ -1294,7 +1294,7 @@ f-lasagna|o|one square piece of lasagna with layers of pasta and red meat sauce 
 f-latte|m|light brown latte with a layer of fine milk foam
 f-lemon|o|one lemon cut in half and three round lemon slices lying loosely beside it
 f-lemonade|g|pale yellow cloudy lemonade with a few ice cubes and a thin lemon slice
-f-lentils|b|soft cooked brown lentils, small flat discs in slightly different browns, some of them split, with a few soft browned onion strips
+f-lentils|b|soft cooked brown lentils in a little of their thick brown cooking liquid, some of them mashed, with a few soft onion strips
 f-lentilsoup|b|a smooth golden yellow lentil soup
 f-lettuce|b|fresh crisp chopped romaine lettuce
 f-liver|p|cooked browned chicken liver pieces in a little dark sauce
@@ -1308,7 +1308,7 @@ f-melon|k|ripe orange cantaloupe melon cubes
 f-mezze|p|a small swirl of hummus, olives, cucumber sticks, white cheese and two small flatbread triangles
 f-milk|g|plain white milk
 f-mjaddara|b|brown lentils and rice cooked together, topped with dark brown caramelised onion strips
-f-mloukhieh|b|a thick dark green mloukhieh stew, soft and moist like creamed spinach, with a few pieces of shredded chicken half sunk in it on one side
+f-mloukhieh|b|dark green wilted whole jute leaves like cooked spinach in a little dark green broth, large pieces of cooked chicken beside them on the right side
 f-moutabal|b|creamy pale eggplant dip with a little olive oil and a few pomegranate seeds
 f-mozzarella|k|four slices of fresh white mozzarella, partly overlapping
 f-muffin|o|one golden blueberry muffin with a cracked domed top|9
@@ -1365,7 +1365,7 @@ f-saladchicken|b|mixed green salad leaves with sliced golden chicken breast, che
 f-saladtuna|b|mixed green salad leaves with flaked tuna, yellow corn, cherry tomatoes and two boiled egg halves
 f-salmon|o|one oven-baked salmon fillet with lightly browned edges, a lemon wedge beside it
 f-sambousek|p|a loose pile of small golden fried half-moon pastries with a twisted edge
-f-sandwich|p|a toasted sandwich cut in half, with cheese, lettuce and tomato showing at the cut edges|8
+f-sandwich|p|a toasted sandwich cut in half diagonally, both halves lying with their cut faces turned up towards the camera, layers of cheese, lettuce and tomato showing|8
 f-sardines|k|five canned sardine fillets lying side by side with a little oil and a lemon wedge|21
 f-sashimi|p|raw salmon sashimi slices, deep orange with fine white fat lines, lying overlapped in two straight rows|9
 f-sausage|o|three browned sausages with uneven dark spots, lying loosely across each other, one cut open
@@ -1387,12 +1387,12 @@ f-steakpotato|p|slices of seared medium steak beside golden roasted potato wedge
 f-stew|b|a beef stew with tender beef chunks, carrots and potatoes in a brown sauce
 f-strawberry|s|a heap of fresh red strawberries with their green leaves|11
 f-stuffedzucchini|b|five small whole pale green stuffed zucchini lying side by side in a light tomato broth, rice and minced meat showing at their open ends
-f-sushi|p|round pieces of salmon and avocado sushi roll with dark nori lying flat in two uneven rows
+f-sushi|p|eight round pieces of salmon and avocado sushi roll with dark nori, standing close together in two straight rows
 f-sweetpotato|p|a loose pile of roasted orange sweet potato wedges with browned edges
 f-tabbouleh|b|a moist heap of very finely chopped fresh dark green parsley with tiny diced red tomato and finely chopped white onion
 f-tacos|p|two crisp yellow corn taco shells lying on their sides next to each other, filled with browned minced beef, shredded lettuce, grated cheese and diced tomato
 f-tahini|s|smooth pale beige tahini sauce with a soft swirl
-f-taouk|p|golden grilled chicken breast cubes with lightly browned edges with a spoonful of thick white garlic sauce|8
+f-taouk|p|golden grilled chicken breast cubes with lightly browned edges, a spoonful of smooth white garlic sauce on the left side|8
 f-tea|m|clear amber black tea
 f-toast|k|two thick slices of golden brown toasted bread, one partly over the other
 f-tofu|p|golden brown pan-fried tofu cubes
@@ -1405,7 +1405,7 @@ f-tunasandwich|p|a soft bread sandwich cut in half, with creamy tuna, lettuce an
 f-turkey|k|a loose pile of folded thin slices of turkey breast
 f-turkeybacon|k|five crispy browned turkey bacon strips lying loosely across each other
 f-turkeysandwich|p|a soft bread sandwich cut in half, with folded turkey slices, cheese and lettuce showing at the cut edges
-f-turkishcoffee|m|strong dark Turkish coffee with thin brown foam
+f-turkishcoffee|m|strong dark Turkish coffee with thin brown foam|11
 f-veggies|p|mixed roasted vegetables with carrot, zucchini, bell pepper and broccoli, browned at the edges
 f-vineleaves|p|ten dark olive green stuffed vine leaf rolls lying side by side in two loose rows with a lemon wedge
 f-waffle|p|one round golden brown waffle with sliced fresh strawberries
@@ -1421,7 +1421,7 @@ f-wrap|p|a rolled tortilla wrap cut in half diagonally, both halves resting on t
 f-yogurt|s|thick white Greek yoghurt with a soft swirl|11
 f-yogurtfruit|b|thick white yoghurt with pieces of strawberry, kiwi and mango heaped loosely on one side
 f-yogurtgranola|b|thick white yoghurt with crunchy golden granola over one half and a few fresh berries beside it
-f-zaatar|p|a round flat manakish flatbread covered almost to the edge with a thick dark olive green paste of zaatar, sesame seeds and olive oil
+f-zaatar|p|a round flat manakish flatbread with a wide golden rim, spread with a thin uneven layer of dark green zaatar, sesame seeds and olive oil, clean white plate showing all around it|11
 f-zucchini|p|golden browned sauteed zucchini slices|11
 l-beef-bowl|b|browned crumbly minced beef, white rice, red kidney beans, yellow corn, diced tomato, avocado slices and shredded lettuce side by side
 l-chicken-rice|b|fluffy white rice, sliced golden chicken breast, steamed broccoli florets and carrot slices side by side, a lemon wedge at the edge
