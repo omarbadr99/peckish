@@ -74,7 +74,9 @@ def closer(warm, light, start=None):
     q = 26; table = np.median(np.concatenate([warm[a, b].ravel() for a in (slice(q), slice(-q, None)) for b in (slice(q), slice(-q, None))])); cx, cy, R0 = start or (W / 2, W / 2, W * .41); best = None; k = 4
     for turn in range(3):
         rr = np.arange(W * .30, W * .56, .5); x, y, ok = rays(cx, cy, rr); w = map_coordinates(warm, [y, x], order=1, mode="nearest"); l = map_coordinates(light, [y, x], order=1, mode="nearest")
-        plate = np.quantile(w[:, (rr > R0 * .88) & (rr < R0 * .97)], .35); s = np.clip((w[:, k:] - w[:, :-k]) / max(table - plate, .02), 0, 1) + .35 * np.clip(np.abs(l[:, k:] - l[:, :-k]) / 30, 0, 1)
+        ring = (rr > R0 * .88) & (rr < R0 * .97)
+        if not ring.any(): break  # smaller than what is looked at here
+        plate = np.quantile(w[:, ring], .35); s = np.clip((w[:, k:] - w[:, :-k]) / max(table - plate, .02), 0, 1) + .35 * np.clip(np.abs(l[:, k:] - l[:, :-k]) / 30, 0, 1)
         s[~ok[:, k:]] = -1; mid = rr[k // 2: k // 2 + s.shape[1]]; s = s - np.abs(mid - R0)[None] / (W * .05) * .25 if turn or start else s + mid[None] / W * .6
         j = s.argmax(1); r = mid[j]; good = s[np.arange(N), j] > .25
         if good.sum() < 40: break
@@ -88,7 +90,16 @@ def closer(warm, light, start=None):
 
 
 def rim(im):
-    """Middle and radius of the plate, as parts of the picture's width, and how sure that is. From two starts: the surer one counts, and of two sure ones the outer one."""
+    """Middle and radius of the plate, as parts of the picture's width, and how sure that is. A small cup is looked at again from closer by."""
+    x, y, r, sure = found(im)
+    if sure < .6:
+        q = im.width // 8; a, b, c, more = found(im.crop((q, q, im.width - q, im.width - q)))
+        if more > sure: x, y, r, sure = .125 + .75 * a, .125 + .75 * b, .75 * c, more
+    return x, y, r, sure
+
+
+def found(im):
+    """The same for a plate of the usual size. From two starts: the surer one counts, and of two sure ones the outer one."""
     warm, light = small(im); a, g = closer(warm, light), agreed(warm, light); b = closer(warm, light, g) if g else a
     return b if b[3] > a[3] + .02 or (b[3] > a[3] - .12 and b[2] > a[2] + .012) else a
 
