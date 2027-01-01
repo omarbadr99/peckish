@@ -11,14 +11,14 @@ There are two ways to make a photo, with the same words:
 
 ## What a photo shows
 
-- `draft/manage/looks.txt` has one line per photo: `id|on|description`, and a number at the end if the picture was drawn with another seed than 7. `on` is `p` plate, `b` bowl, `s` small bowl, `k` small plate, `g` cold drink or `m` hot drink.
+- `draft/manage/looks.txt` has one line per photo: `id|on|description`, and a number at the end if the picture was drawn with another seed than 7. `on` is `p` plate, `b` bowl, `s` small bowl, `k` small plate, `o` one piece with empty plate around it, `g` cold drink or `m` hot drink.
 - `draft/manage/photo.json` holds the words around it that make all photos look like one cookbook: from straight above, round white ceramic that is wholly in the picture, soft daylight from the upper left, neutral to slightly warm, cooked and plated at home.
 
 To describe a dish, read the whole recipe first, not only its name. Then say what lies on the plate when one has followed it:
 
 - Each ingredient that can still be seen, in the form it has by then: diced, sliced, shredded, mashed, melted, wilted, browned at the edges.
 - What is mixed, what lies in layers and what is served beside the rest. How thick the sauce is and what it covers.
-- Amounts one can count: "two halved boiled eggs", "three slices". If there is little of it, take the small plate and say "exactly two".
+- Amounts one can count: "two halved boiled eggs", "three slices". If there is little of it, say "exactly two" and take `o`: on the other plates the food is told to cover most of the plate, and the model then fills up what is missing.
 - Nothing the recipe doesn't have, not even a sprig of parsley.
 - No words like "smooth", "glossy", "perfect" or "neat" unless the food really is: they make it look like plastic.
 

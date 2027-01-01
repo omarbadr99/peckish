@@ -82,7 +82,7 @@ export function fromRow(r, X) {
    A change to one meal: { row } a meal of the collection as it is now, or a new one · { own } a recipe of the family's cookbook as it
    is now · off 1, taken out of the app · ok 1, somebody looked at its numbers and they are right · shot, the code of its own photo and the number of its glass · look and on, what the photo
    shows and on which plate. tidy() gives back a clean copy, or says what is wrong with it. */
-export const ID = /^[A-Za-z][A-Za-z0-9-]{1,23}$/, SHOT = /^[a-z0-9]{4,16}[0-7]$/, ON = ['p', 'b', 's', 'k', 'g', 'm'];
+export const ID = /^[A-Za-z][A-Za-z0-9-]{1,23}$/, SHOT = /^[a-z0-9]{4,16}[0-7]$/, ON = ['p', 'b', 's', 'k', 'o', 'g', 'm'];
 class Wrong extends Error {}
 const need = (ok, what) => { if (!ok) throw new Wrong(what); };
 const text = (v, most, what, least = 0) => { need(typeof v === 'string', what); const t = v.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim(); need(t.length >= least && t.length <= most, what); return t; };
