@@ -1,16 +1,1 @@
-f-cheesemanoushe
-f-falafel
-f-fatteh
-f-greenbeans
-f-greentea
-f-icedcoffee
 f-lettuce
-f-pancakes
-f-risotto
-f-sausage
-f-shake
-f-shakshuka
-f-shrimp
-f-steak
-f-tomatosoup
-f-wings
