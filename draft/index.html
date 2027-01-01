@@ -266,8 +266,8 @@ button.food:active::before{opacity:.16}
 
 /* a meal in its glass ball, see globe.js */
 .ball{position:relative;display:block;aspect-ratio:1;border-radius:50%;isolation:isolate}
-.ball::before{content:"";position:absolute;z-index:-1;inset:16% -9% -20%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 92%,var(--i)),transparent);opacity:.75}
-.ball canvas{position:relative;display:block;width:100%;height:100%;border-radius:50%;background:var(--g)}
+.ball::before{content:"";position:absolute;z-index:-1;inset:18% -5% -14%;border-radius:50%;background:radial-gradient(closest-side,rgba(44,34,20,.36),rgba(44,34,20,.2) 70%,transparent)}
+.ball canvas{position:relative;display:block;width:100%;height:100%;border-radius:50%;background:#F5F2ED}
 .ball canvas.on{background:none;border-radius:0}
 em{font-style:normal}
 h2 em,h3 em{color:light-dark(var(--i),var(--g))}
@@ -377,6 +377,7 @@ h2 em,h3 em{color:light-dark(var(--i),var(--g))}
 .p-meal .dk-mac{margin:18px 0 12px;padding:0;text-align:center}
 .p-meal .dk-mac span{color:var(--soft)}
 .p-meal .field{margin-top:6px}
+.p-why{margin-top:4px;color:var(--soft);text-wrap:pretty}
 .p-kid{margin:16px 0 8px;padding:14px 16px;border-radius:20px;background:light-dark(#f2f8ee,#16200f);font-size:15px}
 .p-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .p-days button{display:grid;gap:1px;padding:7px 0 8px;border-radius:14px;font-size:16px;font-weight:500;transition:background .2s,color .2s}

@@ -1,6 +1,8 @@
-// From a picture to the photo of a meal: finds the round rim of the plate, bowl or glass, cuts the picture there, and makes the two
-// files the app shows, large and small. The rim of the plate then meets the rim of the glass ball. photos/finish.py does the same
+// From a picture to the photo of a meal: finds the round rim of the plate, bowl or glass, cuts the picture a little outside of it, so
+// that the whole plate lies under the glass, and makes the two files the app shows, large and small. photos/finish.py does the same
 // for the photos that come with the app.
+/* How much of the photo's width the plate takes up. */
+export const PLATE = .9;
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h || w });
 const N = 120, COS = Array.from({ length: N }, (_, i) => Math.cos(i / N * 2 * Math.PI)), SIN = Array.from({ length: N }, (_, i) => Math.sin(i / N * 2 * Math.PI));
 
@@ -36,22 +38,22 @@ export function rim(pic, glass) {
 /* Where to cut: at the rim, or in the middle if there is no clear one. */
 export function place(pic, glass) {
   const W = Math.min(pic.width, pic.height), b = rim(pic, glass), clear = b.s >= .55, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
-  return { clear, x, y, r: Math.min(clear ? b.r : W * .46, x + e, y + e, pic.width - x + e, pic.height - y + e) };
+  return { clear, x, y, r: Math.min(clear ? b.r / PLATE : W * .5, x + e, y + e, pic.width - x + e, pic.height - y + e) };
 }
 
 /* A square cut around a circle. */
 export function cut(pic, { x, y, r }, size) {
-  const cv = canvas(size), c = cv.getContext('2d'), k = size / (2 * r); c.fillStyle = '#e9edf2'; c.fillRect(0, 0, size, size); c.imageSmoothingQuality = 'high';
+  const cv = canvas(size), c = cv.getContext('2d'), k = size / (2 * r); c.fillStyle = '#efeae2'; c.fillRect(0, 0, size, size); c.imageSmoothingQuality = 'high';
   c.drawImage(pic, (r - x) * k, (r - y) * k, pic.width * k, pic.height * k); return cv;
 }
 const save = (cv, type, q) => new Promise(done => cv.toBlob(done, type, q));
 /* Not every browser can write WebP. Then it is a JPEG. */
 async function file(cv, q) { const b = await save(cv, 'image/webp', q); return b && b.type === 'image/webp' ? b : save(cv, 'image/jpeg', q + .06); }
 
-/* The two files, and a code that is different for every photo, with the number of its glass at the end. */
-export async function files(pic, box, id) {
+/* The two files, and a code that is different for every photo, with the number of its tone at the end. */
+export async function files(pic, box) {
   const big = cut(pic, box, 640), small = canvas(192), c = small.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(big, 0, 0, 192, 192);
   const l = await Promise.all([file(big, .8), file(small, .8)]), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await l[0].arrayBuffer()));
-  return { big: l[0], small: l[1], shot: [...hash.slice(0, 5)].map(v => v.toString(16).padStart(2, '0')).join('') + window.Globe.suit(c.getImageData(0, 0, 192, 192).data, id) };
+  return { big: l[0], small: l[1], shot: [...hash.slice(0, 5)].map(v => v.toString(16).padStart(2, '0')).join('') + window.Globe.tone(c.getImageData(0, 0, 192, 192).data) };
 }
-export function tint(pic, box, id) { const cv = cut(pic, box, 64); return window.Globe.suit(cv.getContext('2d').getImageData(0, 0, 64, 64).data, id); }
+export function tone(pic, box) { const cv = cut(pic, box, 64); return window.Globe.tone(cv.getContext('2d').getImageData(0, 0, 64, 64).data); }

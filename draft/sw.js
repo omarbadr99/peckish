@@ -12,14 +12,14 @@ const FILES = {
   'fonts/geist-latin-ext.woff2': 'e97e0db858',
   'fonts/geist-latin.woff2': '3e202996e4',
   'foods.js': '5590a177a2',
-  'globe.js': 'fd1095cfd1',
+  'globe.js': '891984763a',
   'icons/icon-192.png': '75222e13e9',
-  './': '5a6577b798',
+  './': '893f0d90ba',
   'keep.js': '21fe338914',
   'meals.js': '80e9dad9ac',
-  'photos.js': 'd38cc600a8',
-  'plan.js': '75158de7da',
-  'shots.js': '5d5db4d931',
+  'photos.js': '1b5d56eff9',
+  'plan.js': '02b47c3f9c',
+  'shots.js': '4d87c45ff4',
 };
 
 const HOME = self.registration.scope, CACHE = 'peckish ' + HOME;

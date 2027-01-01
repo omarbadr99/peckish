@@ -264,15 +264,15 @@ function drafted(m) {
 const sentence = (W, x) => W.photo.replace('{look}', x.look.trim().replace(/[.\s]+$/, '')).replace('{on}', W.on[x.on].words).replace('{rim}', W.on[x.on].rim);
 
 function photo() {
-  const p = $('#pic', ed), k = D.mk, l = S.of(D.id), T = G.TINT[k && k.box ? k.tint : D.pic ? D.pic.tint : S.look({ id: D.id, n: '', ing: 1 }).ti] || G.TINT[7], has = D.shot || (l && !l.own), fit = k && k.box, chosen = D.shot && !(E.of(D.id) && E.of(D.id).shot === D.shot);
+  const p = $('#pic', ed), k = D.mk, l = S.of(D.id), T = G.TONE[k && k.box ? k.tone : D.pic ? D.pic.tone : S.look({ id: D.id, n: '', ing: 1 }).ti] || G.TONE[7], has = D.shot || (l && !l.own), fit = k && k.box, chosen = D.shot && !(E.of(D.id) && E.of(D.id).shot === D.shot);
   p.innerHTML = '<div class="lens' + (fit ? ' fit' : '') + (k && k.busy ? ' wait' : '') + (D.bare && !fit ? ' bare' : '') + '"' + (fit ? ' tabindex="0" role="group" aria-label="Move the photo with the arrow keys, zoom with plus and minus"' : '') + ' style="--g:' + T[0] + ';--i:' + T[1] + '"><span class="ball"><canvas></canvas></span><canvas class="flat" width="432" height="432"></canvas></div>' +
-    (k && k.busy ? '<p class="note" role="status">Making the photo. This takes about ten seconds.</p>' : fit ? '<p class="note" style="text-align:center">' + (k.clear === false ? 'I could not find the rim of the plate. ' : '') + 'Drag to move it, ' + (touch ? 'pinch' : 'scroll') + ' to zoom, until the rim of the plate meets the glass.</p><div class="acts"><button class="btn dark" type="button" data-e="take">Use this photo</button>' + (k.look ? '<button class="btn ghost" type="button" data-e="go">Another one</button>' : '') + '<button class="btn ghost" type="button" data-e="nomake">Cancel</button></div>'
+    (k && k.busy ? '<p class="note" role="status">Making the photo. This takes about ten seconds.</p>' : fit ? '<p class="note" style="text-align:center">' + (k.clear === false ? 'I could not find the rim of the plate. ' : '') + 'Drag to move it, ' + (touch ? 'pinch' : 'scroll') + ' to zoom, until the whole plate is under the glass.</p><div class="acts"><button class="btn dark" type="button" data-e="take">Use this photo</button>' + (k.look ? '<button class="btn ghost" type="button" data-e="go">Another one</button>' : '') + '<button class="btn ghost" type="button" data-e="nomake">Cancel</button></div>'
       : '<div class="acts">' + (k ? '' : '<button class="btn ' + (has ? 'ghost' : 'dark') + '" type="button" data-e="make">' + (has ? 'New photo' : 'Make a photo') + '</button><button class="btn ghost" type="button" data-e="own">Use my own</button>') + (has && !k ? '<button class="btn ghost" type="button" data-e="bare">' + (D.bare ? 'Under the glass' : 'Without the glass') + '</button>' : '') + '</div>' + (D.shot && l && !k && S.of(D.id) && first.has(D.id) ? '<button class="link" type="button" data-e="plain">Back to the first photo</button>' : '')) +
     (k && k.look != null && !k.busy ? '<div class="mk"><label><span class="lab">What is on it</span><textarea class="in" name="look" rows="3" maxlength="700">' + v(k.look) + '</textarea></label><div class="chips" role="group" aria-label="Served on">' + ON.map(o => '<button class="chip" type="button" data-on="' + o + '" aria-pressed="' + (k.on === o) + '">' + esc(k.W.on[o].name) + '</button>').join('') + '</div>' + (k.say ? '<div class="say" style="margin:0">' + k.say + '</div>' : '') + (fit ? '' : '<div class="acts"><button class="btn dark" type="button" data-e="go">Make the photo</button><button class="btn ghost" type="button" data-e="nomake">Cancel</button></div>') + (info && info.maker ? '<p class="note">Free. About 95 photos a day.</p>' : '<p class="note">The free photo maker isn’t connected yet. <button class="link" type="button" data-e="link">Connect it</button> or <button class="link" type="button" data-e="words">copy the words</button> for another image maker and bring the picture back with “Use my own”.</p>') + '</div>' : '') + '<input type="file" id="file" accept="image/*" hidden>';
   const lens = $('.lens', p), ball = $('.ball canvas', lens), flat = $('.flat', lens); $('#file', p).onchange = e => { const x = e.target.files[0]; if (x) bring(x, null); };
   if (fit) return fitting(lens, ball, flat);
-  if (D.pic) { G.photo(ball, D.pic.room, D.pic.tint); flat.getContext('2d').drawImage(D.pic.room, 0, 0, 432, 432); }
-  else { const o = S.look({ id: D.shot || !E.shot(D.id) ? D.id : '', n: '', ing: 1 }), src = S.file(o, true); G.photo(ball, src, o.ti); if (src && D.bare) { const i = new Image(); i.onload = () => flat.getContext('2d').drawImage(i, 0, 0, 432, 432); i.src = src; } }
+  if (D.pic) { G.photo(ball, D.pic.room); flat.getContext('2d').drawImage(D.pic.room, 0, 0, 432, 432); }
+  else { const o = S.look({ id: D.shot || !E.shot(D.id) ? D.id : '', n: '', ing: 1 }), src = S.file(o, true); G.photo(ball, src); if (src && D.bare) { const i = new Image(); i.onload = () => flat.getContext('2d').drawImage(i, 0, 0, 432, 432); i.src = src; } }
 }
 const up = () => $('form', ed).scrollTo({ top: 0, behavior: 'smooth' });
 async function openMaker() {
@@ -290,13 +290,13 @@ async function makeOne() {
 }
 async function bring(blob, k) {
   const me = D; let pic; try { pic = await Photo.open(blob); } catch (e) { return toast('This picture could not be opened.'); } if (D !== me) return;
-  const b = Photo.place(pic, k && k.on === 'g'); D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tint = Photo.tint(pic, D.mk.box, D.id); photo(); up();
+  const b = Photo.place(pic, k && k.on === 'g'); D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tone = Photo.tone(pic, D.mk.box); photo(); up();
 }
 /* The photo under the glass follows the finger. While it moves one sees it flat, then the glass comes back. */
 function fitting(lens, ball, flat) {
   const k = D.mk, { pic, box } = k, on = new Map(), c = flat.getContext('2d'), most = Math.min(pic.width, pic.height) / 2 * 1.01; let t = 0; c.imageSmoothingQuality = 'medium';
   const hold = () => { box.r = Math.max(most * .16, Math.min(most, box.r)); const e = most * .01; box.x = Math.max(box.r - e, Math.min(pic.width - box.r + e, box.x)); box.y = Math.max(box.r - e, Math.min(pic.height - box.r + e, box.y)); };
-  const flatly = () => { hold(); const s = 432 / (2 * box.r); c.clearRect(0, 0, 432, 432); c.drawImage(pic, (box.r - box.x) * s, (box.r - box.y) * s, pic.width * s, pic.height * s); }, glass = () => { k.tint = Photo.tint(pic, box, D.id); const T = G.TINT[k.tint]; lens.style.setProperty('--g', T[0]); lens.style.setProperty('--i', T[1]); return G.photo(ball, Photo.cut(pic, box, 432), k.tint); };
+  const flatly = () => { hold(); const s = 432 / (2 * box.r); c.clearRect(0, 0, 432, 432); c.drawImage(pic, (box.r - box.x) * s, (box.r - box.y) * s, pic.width * s, pic.height * s); }, glass = () => { k.tone = Photo.tone(pic, box); const T = G.TONE[k.tone]; lens.style.setProperty('--g', T[0]); lens.style.setProperty('--i', T[1]); return G.photo(ball, Photo.cut(pic, box, 432)); };
   const soon = ms => { clearTimeout(t); t = setTimeout(async () => { await glass(); lens.classList.remove('hold'); }, ms); }, moved = ms => { lens.classList.add('hold'); flatly(); soon(ms); }; flatly(); glass();
   lens.onpointerdown = e => { lens.setPointerCapture(e.pointerId); on.set(e.pointerId, [e.clientX, e.clientY]); clearTimeout(t); lens.classList.add('hold'); };
   lens.onpointermove = e => {
@@ -308,7 +308,7 @@ function fitting(lens, ball, flat) {
   lens.onkeydown = e => { const s = box.r * .04, go = { ArrowLeft: () => { box.x += s; }, ArrowRight: () => { box.x -= s; }, ArrowUp: () => { box.y += s; }, ArrowDown: () => { box.y -= s; }, '+': () => { box.r *= .95; }, '=': () => { box.r *= .95; }, '-': () => { box.r *= 1.05; } }[e.key]; if (go) { e.preventDefault(); go(); moved(260); } };
 }
 async function takeOne() {
-  const k = D.mk, x = await Photo.files(k.pic, k.box, D.id); D.pic = Object.assign(x, { room: Photo.cut(k.pic, k.box, 640), tint: Number(x.shot.slice(-1)) }); D.shot = x.shot; if (k.look) { D.look = k.look.trim(); D.on = k.on; } else D.look = D.on = ''; D.mk = null; photo(); bar(); up();
+  const k = D.mk, x = await Photo.files(k.pic, k.box); D.pic = Object.assign(x, { room: Photo.cut(k.pic, k.box, 640), tone: Number(x.shot.slice(-1)) }); D.shot = x.shot; if (k.look) { D.look = k.look.trim(); D.on = k.on; } else D.look = D.on = ''; D.mk = null; photo(); bar(); up();
 }
 
 /* Photos for all meals that have none, one after the other, for as long as today's free ones last. */
