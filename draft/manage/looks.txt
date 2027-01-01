@@ -67,7 +67,7 @@ A017-1|p|golden brown roasted chicken breast cubes, a pool of smoky pale eggplan
 A017-2|p|shredded chicken in glossy barbecue sauce with red and yellow pepper strips and onion
 A017-3|b|rocca leaves with diced purple beetroot, sliced chicken breast and avocado cubes
 A017-4|b|golden brown roasted chicken breast cubes on chopped fattoush salad with lettuce, tomato, cucumber, radish and green onions
-A017-5|b|lettuce with chicken pieces, tomato, carrot, purple cabbage and red onion in a dark pomegranate dressing
+A017-5|b|lettuce with chicken pieces, tomato, carrot, purple cabbage and red onion, tossed in a light pomegranate dressing
 A017-6|b|chicken strips with cooked red and green pepper strips and onion, a dollop of mashed avocado beside them
 A018-1|b|pink cooked shrimps with avocado cubes and mango cubes
 A018-2|b|chopped lettuce with pink cooked shrimps in a creamy Caesar dressing
@@ -102,7 +102,7 @@ A023-2|b|a heap of light golden crunchy protein puffs
 A023-3|p|a heap of small round mini crunchy diet rice cakes next to a swirl of hummus
 A023-4|p|a heap of popcorn, a swirl of vivid pink beetroot hummus and a small heap of yellow lupini beans
 A023-5|s|shiny red jello cubes with a creamy pale pink berry sauce
-A023-6|p|a heap of light golden chips next to a heap of bright green edamame beans
+A023-6|p|a heap of light golden chips next to a heap of bright green edamame beans|2
 A024-1|b|chunky Italian vegetable stew with zucchini, potato, peppers and tomato, basil leaves on top
 A024-2|p|a swirl of hummus next to a chopped fattoush salad with lettuce, tomato, cucumber, radish and green onions
 A024-3|b|thick light orange chickpea soup with whole chickpeas
@@ -133,7 +133,7 @@ A028-3|p|one large golden breaded chicken escalope, beside it on the plate a lit
 A028-4|p|golden crispy breaded chicken strips with a small bowl of pale orange dipping sauce
 A028-5|p|a golden breaded chicken escalope next to a chopped fattoush salad of lettuce, tomato, cucumber and radish
 A028-6|p|a golden breaded chicken escalope next to chopped romaine lettuce in creamy Caesar dressing
-A029-1|b|chicken pieces with avocado cubes and chopped onion in a light creamy mustard dressing
+A029-1|b|golden seared chicken pieces with avocado cubes and chopped onion in a light creamy mustard dressing
 A029-2|b|lettuce with sliced chicken breast, avocado slices and cherry tomatoes with a yellow honey mustard dressing
 A029-3|p|a golden breaded chicken escalope next to a light white cabbage, carrot and tomato salad
 A029-4|b|shredded purple and white cabbage and carrot with chicken pieces and green onions in a light brown peanut sauce
@@ -146,7 +146,7 @@ A030-4|b|creamy shredded chicken salad with chopped red onion and dill in a ligh
 A030-5|b|dark green kale with sliced chicken breast, diced deep purple beetroot and chopped walnuts, dark balsamic drizzle
 A030-6|b|green leaves with sliced chicken breast, one halved boiled egg, avocado slices and a yellow honey mustard dressing
 A031-1|b|stir-fried shredded cabbage and carrot with chicken strips and green onions, glossy
-A031-2|p|oven-baked orange tomato yoghurt chicken breast with roasted carrot, broccoli and zucchini pieces
+A031-2|p|one sliced roasted chicken breast coated in an orange tomato yoghurt marinade, roasted carrot, broccoli and zucchini pieces beside it
 A031-3|p|golden chicken pieces with garlic and chopped green coriander next to steamed broccoli florets
 A031-5|p|chicken breast pieces with browned halved mushrooms and onion
 A031-6|p|chicken breast pieces with boiled broccoli florets and carrot slices
@@ -183,7 +183,7 @@ A037-5|p|an open burger with the top bun half set beside it, showing grilled chi
 A037-6|p|an open burger with the top bun half set beside it, showing chicken breast topped with creamy cabbage and carrot coleslaw
 A038-2|b|grilled kafta fingers, roasted potato cubes, a swirl of hummus, lettuce, halved cherry tomatoes and pomegranate seeds, each in its own area
 A038-3|b|glossy brown cooked chicken liver pieces, roasted potato cubes, a swirl of hummus, halved cherry tomatoes, pickles and lemon slices, each in its own area
-A038-6|b|golden oval baked kibbeh pieces, a swirl of hummus topped with browned minced beef, lettuce, cherry tomatoes, pickles and pomegranate seeds
+A038-6|b|golden baked kibbeh shaped like small lemons with pointed ends, a swirl of hummus topped with browned minced beef, lettuce, cherry tomatoes, pickles and pomegranate seeds
 A039-1|b|chicken pieces in a creamy orange butter chicken sauce, white rice beside them
 A039-2|b|white rice, glossy brown teriyaki chicken pieces, green edamame and shredded carrot, each in its own area
 A039-3|b|white rice, golden chicken pieces, green edamame and shredded carrot with a drizzle of orange spicy mayonnaise
@@ -357,7 +357,7 @@ B003-1|m|smooth set pink creamy jello with an even surface
 B003-3|s|creamy white yoghurt layered over biscuit and dusted with dark cocoa powder like tiramisu
 B003-4|s|frozen raspberries coated in creamy pale pink yoghurt and white chocolate
 B003-5|b|thick white Greek yoghurt with tiny black chia seeds and a dollop of red berry jam
-B003-6|b|thick white Greek yoghurt with a layer of chia pudding, topped with mixed berries
+B003-6|b|thick white Greek yoghurt next to pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, topped with mixed berries
 B003-7|s|thick caramel cocoa yoghurt topped with diced strawberries and a dollop of hazelnut chocolate spread
 B004-3|b|creamy oatmeal topped with a warm red raspberry compote and a dollop of peanut butter
 B004-7|b|soft creamy soaked coffee-brown oatmeal covered with a layer of creamy cocoa yoghurt and dusted with dark cocoa powder like tiramisu
@@ -446,7 +446,7 @@ B017-7|p|one slice of toasted bread with green pesto and melted fresh mozzarella
 B018-1|p|a soft folded yellow omelette with melted white cheese on top, cucumber slices and tomato wedges beside it
 B018-2|p|a round flat yellow omelette flecked with green zaatar, melted mozzarella on top
 B018-3|b|soft scrambled eggs cooked with chunky red tomato and onion, melted white cheese on top
-B018-4|b|creamy orange scrambled eggs with diced tomato, melted mozzarella on top
+B018-4|b|soft scrambled eggs in small curds, pale orange from tomato paste, with diced tomato and melted mozzarella on top
 B018-5|p|fluffy pale white and yellow scrambled eggs with melted mozzarella on top
 B018-6|p|creamy scrambled eggs with browned chopped mushrooms and melted mozzarella
 B018-7|p|soft scrambled eggs with dark golden caramelised onions and melted mozzarella on top
@@ -479,7 +479,7 @@ B023-3|b|creamy light chocolate yoghurt topped with sliced strawberries and a do
 B023-4|b|thick smooth white Greek yoghurt with a deep swirl on the surface
 B023-5|b|thick smooth pink berry yoghurt with a swirl on the surface
 B023-6|b|thick white Greek yoghurt with a swirl of peanut butter and a dusting of cinnamon
-B023-7|b|thick creamy pale chia pudding, small soaked grey chia seeds all through it like fine speckles, topped with a heap of diced strawberries
+B023-7|b|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, topped with a heap of diced strawberries
 B024-1|b|thick smooth white Greek yoghurt topped with frosted red strawberries
 B024-3|b|thick white Greek yoghurt with a caramel swirl, topped with diced strawberries and a dollop of hazelnut chocolate spread
 B024-4|b|thick white Greek yoghurt with a dollop of peanut butter and warm dark red strawberry jam
@@ -490,11 +490,11 @@ B025-4|b|thick white Greek yoghurt topped with chopped peach
 B025-5|b|thick smooth pale orange frozen peach yoghurt with a few black chia seeds
 B025-6|b|thick white Greek yoghurt topped with golden caramelised grilled peach slices and chopped walnuts
 B025-7|b|a banana split lengthways with thick white yoghurt poured over the middle and mixed berries on top
-B026-1|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, covered with a big handful of mixed berries
-B026-2|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, topped with red jam and a dollop of peanut butter
+B026-1|s|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, covered with a big handful of mixed berries
+B026-2|s|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, topped with red jam and a dollop of peanut butter
 B026-3|s|thick dark chocolate chia pudding topped with a handful of mixed berries
 B026-4|s|a round crunchy diet rice cake layered with thick white cream and dusted with dark cocoa powder like tiramisu
-B026-5|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, dusted with dark cocoa powder
+B026-5|s|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, dusted with dark cocoa powder in the middle
 B026-6|s|layers of thick white cream dusted with dark cocoa powder like tiramisu
 B026-7|s|light fluffy pale brown coffee mousse with soft peaks
 B027-1|p|one folded crisp yellow corn taco shell filled with scrambled eggs, melted cheese, diced tomato and red onion, lettuce and green onions, a thin drizzle of red sriracha
@@ -534,7 +534,7 @@ B031-7|p|one slice of toasted bread topped with creamy orange buffalo egg mash w
 B032-1|b|warm mashed brown fava beans with diced tomato, chopped parsley, onion, green onions and sliced radishes
 B032-2|p|a stack of thin golden pancakes with a spread of peanut butter on top
 B032-3|p|a thin round flatbread topped with browned minced beef and diced tomato, pickles beside it
-B032-4|s|a thick creamy layer of milky chia pudding with soft gel texture and fine grey speckles, topped with mixed berries
+B032-4|s|thick pale grey pudding of soaked chia seeds, dense and bumpy like tapioca, topped with mixed berries
 B032-6|b|smooth creamy white savoury yoghurt wheat soup with small golden toast pieces on top
 B032-7|b|crumbled reddish spiced aged cheese with diced tomato, onion and green onions
 B033-2|b|tuna with shredded purple and white cabbage and carrot in a light mayonnaise dressing
@@ -724,7 +724,7 @@ B081-3|b|golden roasted cauliflower florets and chicken pieces with parsley and 
 B081-4|p|golden halloumi cubes, chicken pieces and diced cherry tomatoes tossed in green pesto
 B081-5|b|romaine lettuce with sliced chicken breast, cherry tomatoes, cucumber, red onion rings, olives, crumbled feta and white yoghurt sauce on top
 B081-7|b|shredded purple and white cabbage and carrot with chicken pieces, black and white sesame seeds and a creamy pale tahini sauce
-B082-1|b|lettuce with chicken pieces, diced tomato, colourful peppers, carrot, avocado and purple cabbage in a dark glossy dressing
+B082-1|b|lettuce with chicken pieces, diced tomato, colourful peppers, carrot, avocado and purple cabbage, tossed in a light pomegranate dressing
 B082-2|b|rocca and butter lettuce with small white mozzarella balls, cherry tomatoes, red onion and sliced chicken breast, dark balsamic drizzle
 B082-3|b|lettuce with sliced chicken breast, chopped strawberries, crumbled feta and green onions with a dark balsamic drizzle
 B082-4|b|chopped lettuce with chicken pieces, avocado cubes, diced cucumber and green edamame in a glossy sesame dressing
@@ -995,7 +995,7 @@ O1-023-5|k|two pink strawberry popsicles with tiny black chia seeds on wooden st
 O1-023-6|k|three round balls covered in smooth dark chocolate
 O1-023-7|b|colourful diced fruit salad topped with a dollop of thick white clotted cream
 O2-002-1|p|a folded grilled triangular tortilla wrap with turkey, melted cheese, mustard and fresh vegetables between the layers
-O2-002-2|b|creamy oats with pink strawberry yoghurt, topped with sliced strawberries and glossy strawberry jam
+O2-002-2|b|soft creamy soaked oatmeal swirled with pink strawberry yoghurt, topped with sliced strawberries and glossy strawberry jam
 O2-002-3|p|a round flat golden egg cake with grated carrot, zucchini, cabbage, green onions and diced turkey in it
 O2-002-4|p|a thin flatbread pizza with red sauce, grated melted halloumi, diced cherry tomatoes, olives and green zaatar
 O2-002-5|b|thick pink strawberry yoghurt cream topped with sliced strawberries and golden granola
@@ -1073,7 +1073,7 @@ O2-034-4|p|six small grilled kafta pieces, white rice and a small pool of white 
 O2-034-5|p|two golden roasted chicken pieces, white rice and plain vegetables on the side
 O2-035-1|b|green pea and carrot stew in light red tomato sauce, white rice beside it and a small dollop of white yoghurt
 O2-035-2|b|white bean stew in red tomato sauce, white rice beside it and a small dollop of white yoghurt
-O2-035-3|b|four oval kibbeh balls in a smooth white yoghurt sauce, white rice beside them
+O2-035-3|b|four kibbeh shaped like small lemons with pointed ends in a smooth white yoghurt sauce, white rice beside them
 O2-036-1|p|orange spiced kabsa rice with sliced chicken breast, raisins and almonds, plain vegetables on the side
 O2-036-4|b|bulgur stew with tomato and chickpeas topped with sliced chicken breast
 O2-036-5|b|white rice with shredded chicken covered with creamy white yoghurt sauce, toasted nuts on top
@@ -1195,7 +1195,7 @@ f-caesar|b|romaine lettuce with croutons and shaved parmesan in creamy Caesar dr
 f-cake|k|one slice of chocolate cake
 f-candy|s|colourful fruit gummies
 f-carrot|k|fresh orange carrot sticks
-f-cashews|s|a handful of pale roasted cashews
+f-cashews|s|a heap of golden roasted cashew nuts, curved like commas
 f-cauliflower|b|golden roasted cauliflower florets
 f-cheese|k|slices of pale yellow cheese
 f-cheesecake|k|one slice of cheesecake with berries
@@ -1282,7 +1282,7 @@ f-kaak|k|two golden sesame bread rings
 f-kabsa|p|orange spiced rice with chicken pieces and almonds
 f-kafta|p|grilled kafta fingers with onion and parsley
 f-ketchup|s|smooth red ketchup with a swirl
-f-kibbeh|p|five golden brown oval fried kibbeh
+f-kibbeh|p|five dark golden brown fried kibbeh shaped like small lemons with pointed ends
 f-kiwi|k|two green kiwis cut into round slices
 f-knafeh|p|one piece of orange golden knafeh cheese pastry with pistachio
 f-laban|g|smooth white yoghurt drink with light foam
@@ -1370,7 +1370,7 @@ f-sardines|k|five headless canned sardine fillets glistening with oil beside a l
 f-sashimi|p|slices of raw orange salmon sashimi
 f-sausage|p|browned grilled sausages
 f-scrambled|p|soft creamy scrambled eggs
-f-seaweed|k|a few thin sheets of dark green roasted seaweed
+f-seaweed|k|a few thin sheets of dark green roasted seaweed|2
 f-seeds|s|a heap of green pumpkin seeds and sunflower seeds
 f-shake|g|thick creamy vanilla protein shake with fine foam
 f-shakshuka|b|a chunky red tomato and pepper sauce with two sunny-side-up eggs cooked right in it, soft white egg whites and round bright yellow yolks
