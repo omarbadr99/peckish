@@ -42,10 +42,10 @@ A012-4|p|one slice of toasted bread with mashed avocado and soft scrambled eggs 
 A012-5|b|a chunky egg and avocado salad: small cubes of firm boiled egg white, crumbled yellow egg yolk, small avocado cubes, finely diced tomato and finely diced red onion, all mixed together
 A012-6|p|three fried eggs with set white edges and bright yolks, a few cucumber slices and halved cherry tomatoes beside them
 A013-1|b|thick creamy oatmeal with soft visible oat flakes, topped with loosely scattered sliced strawberries, a light scattering of green pumpkin seeds and a little shredded white coconut
-A013-2|b|thick creamy oatmeal with soft visible oat flakes, topped with five sliced strawberries and a light scattering of dark cocoa nibs
+A013-2|b|thick creamy oatmeal with soft visible oat flakes, sliced strawberries heaped on one side and a light scattering of dark cocoa nibs
 A013-3|b|thick creamy oatmeal tinted light brown by coffee, with soft visible oat flakes, topped with a few broken pieces of dark chocolate that just begin to melt
 A013-4|b|thick creamy oatmeal with soft visible oat flakes, a loose tangle of very fine orange carrot shreds at one side, chopped walnuts and a little shredded coconut scattered over it|11
-A013-5|b|thick creamy oatmeal with soft visible oat flakes, topped with small cubes of fresh red-skinned apple and a light dusting of cinnamon
+A013-5|b|thick creamy oatmeal with soft visible oat flakes, a heap of small fresh red-skinned apple cubes at one side and a light dusting of cinnamon|11
 A013-6|b|thick creamy oatmeal with soft visible oat flakes, topped with a small swirl of almond butter, a pinch of shredded coconut and a few chopped almonds
 A014-1|b|flaked tuna with yellow corn, black beans and diced red onion lightly coated with creamy mayonnaise
 A014-2|b|creamy flaked tuna mixed with shredded carrot, chopped lettuce and red onion
@@ -235,7 +235,7 @@ A047-6|p|strips of seared steak with diced cooked red and green bell pepper, a f
 A048-1|b|chopped lettuce with browned crumbly minced beef, diced tomato and red onion, a dollop of coarsely mashed avocado on top
 A048-2|p|two browned beef patties topped with chunky green guacamole with diced tomato and red onion
 A048-3|p|a generous heap of thin browned beef shawarma strips, diced pickles, red onion with parsley and sumac and tomato slices, a small dollop of pale tahini sauce
-A048-4|p|a browned beef patty cut into slices on a generous chopped fattoush salad of lettuce, tomato, cucumber, radish and green onion
+A048-4|p|a generous chopped fattoush salad of lettuce, tomato, cucumber, radish and green onion, topped with one thick browned beef patty cut into slices|11
 A048-5|p|slices of seared medium steak on a chopped fattoush salad of lettuce, tomato, red onion, shredded carrot and green onion
 A048-6|p|creamy mashed white cauliflower with a slightly coarse texture beside slices of seared medium steak
 A049-1|b|browned crumbly minced beef cooked with tomato and onion, dark from pomegranate molasses, fluffy white rice beside it, chopped green onion on top
@@ -343,7 +343,7 @@ A069-5|s|one boiled beetroot cut into bite-sized cubes, deep purple red with smo
 A069-6|p|one chopped cucumber beside a small swirl of smooth beige hummus
 A070-3|k|soft baked golden apple slices dusted with cinnamon
 A070-5|s|a small heap of yellow lupini beans with thin skins
-A071-1|p|raw orange carrot sticks beside a small swirl of smooth beige hummus
+A071-1|p|raw orange carrot sticks beside a small swirl of smooth beige hummus|11
 A071-2|k|one banana sliced into rounds with a tablespoon of golden brown peanut butter spooned over the slices
 A071-3|o|one single unwrapped rectangular protein bar with a nutty golden brown surface, slightly uneven edges
 A071-4|s|cubes of clear red jelly
@@ -366,17 +366,17 @@ B005-2|b|thick creamy chocolate brown oatmeal with soft visible oat flakes, topp
 B005-3|b|thick creamy oatmeal with soft visible oat flakes, topped with a small swirl of peanut butter and a small pool of dark purple blueberry jam
 B005-6|b|thick creamy oatmeal with soft visible oat flakes, covered with a layer of thick white yoghurt and a pool of red strawberry jam in the middle
 B005-7|b|thick creamy light brown gingerbread oatmeal with soft visible oat flakes, topped with chopped cashews and a pinch of shredded coconut
-B006-1|b|thick white Greek yoghurt with soft natural swirls, topped with a small heap of golden granola and a handful of mixed berries
-B006-2|b|thick white Greek yoghurt with soft natural swirls, topped with bright yellow mango cubes and a small heap of golden granola
-B006-3|b|thick white Greek yoghurt with soft natural swirls, topped with one sliced ripe peach and a small heap of golden granola
-B006-4|b|thick white Greek yoghurt with soft natural swirls, topped with one diced green kiwi and a small heap of golden granola
+B006-1|b|thick white Greek yoghurt with soft natural swirls, a small heap of golden granola on one side and a handful of mixed berries on the other side
+B006-2|b|thick white Greek yoghurt with soft natural swirls, bright yellow mango cubes on one side and a small heap of golden granola on the other side
+B006-3|b|thick white Greek yoghurt with soft natural swirls, overlapping slices of ripe peach on one side and a small heap of golden granola on the other side
+B006-4|b|thick white Greek yoghurt with soft natural swirls, diced green kiwi on one side and a small heap of golden granola on the other side
 B006-5|b|thick white Greek yoghurt with soft natural swirls, streaked with dark red mashed cherries, topped with a few chopped cherries and a small heap of golden granola
 B006-6|b|thick creamy light chocolate yoghurt, a small heap of golden granola and diced fresh strawberries scattered unevenly on top
-B006-7|b|thick light brown coffee yoghurt topped with a small heap of golden granola and a few strawberry pieces
+B006-7|b|thick light brown coffee yoghurt with a small heap of golden granola and a few strawberry pieces on one side
 B007-1|b|coarsely crumbled golden wheat cereal biscuits, half covered with thick white Greek yoghurt and a generous handful of mixed berries
 B007-2|s|a base of coffee-soaked brown wheat cereal biscuits covered with thick white yoghurt cream, its whole top dusted with a fine coat of dark cocoa powder
 B007-3|b|thick white Greek yoghurt spread over a base of mashed wheat cereal, topped with warm soft golden cinnamon apple slices
-B007-4|b|creamy light chocolate yoghurt spread over softened wheat cereal biscuits, topped with three diced strawberries
+B007-4|b|creamy light chocolate yoghurt spread over softened wheat cereal biscuits, diced strawberries strewn loosely over one half
 B007-5|b|two whole Weetabix wheat cereal biscuits, rectangular with rounded ends and a coarse flaky surface, softening in white milk, a handful of mixed berries on top
 B007-6|b|a thick purple berry smoothie topped with coarsely crumbled golden wheat cereal
 B007-7|b|smooth thick creamy white yoghurt over a base of softened wheat cereal, topped with three diced strawberries
@@ -472,7 +472,7 @@ B022-3|b|boiled eggs coarsely chopped into bite-sized pieces, lightly coated in 
 B022-4|b|coarsely mashed boiled eggs mixed with white cottage cheese, topped with a little diced tomato and red chili flakes
 B022-5|b|coarsely mashed boiled eggs mixed with crumbled white feta, topped with a little diced tomato and red chili flakes
 B022-6|p|six halves of boiled eggs with yellow yolks beside a layer of thick off-white labneh, diced tomato and diced onion next to them
-B022-7|p|six halves of boiled eggs with yellow yolks lying on a layer of thick white labneh, with a little diced tomato and red chili flakes
+B022-7|p|a wide layer of thick white labneh with boiled eggs coarsely chopped into pieces heaped on it, a little diced tomato and red chili flakes
 B023-1|b|thick white Greek yoghurt with soft natural swirls, topped with a generous pile of fresh strawberries, some whole and some halved
 B023-2|b|thick white Greek yoghurt with soft natural swirls, topped with a generous layer of warm homemade strawberry jam, dark red and chunky with soft cooked strawberry pieces
 B023-3|b|thick creamy light chocolate yoghurt topped with a generous pile of sliced strawberries and one small dab of chocolate spread
@@ -480,13 +480,13 @@ B023-4|b|a generous bowl of plain thick white Greek yoghurt with soft natural sw
 B023-5|b|thick smooth pink berry yoghurt with tiny berry seeds and soft natural swirls
 B023-6|b|thick white Greek yoghurt with soft natural swirls, with a small swirl of peanut butter and a light uneven dusting of cinnamon
 B023-7|b|thick creamy white yoghurt with a coarse, lumpy surface full of soaked grey and black chia seeds in clumps, diced strawberries heaped on one side|11
-B024-1|b|a generous bowl of thick white Greek yoghurt topped with seven whole strawberries with a light touch of frost
+B024-1|b|a generous bowl of thick white Greek yoghurt with a loose pile of whole strawberries on one side, a light touch of frost on them
 B024-3|b|thick white Greek yoghurt with soft natural swirls, streaked with golden caramel syrup, topped with diced fresh strawberries and a small smear of smooth brown nut butter
 B024-4|b|thick white Greek yoghurt with soft natural swirls, with one small dab of peanut butter and a chunky layer of warm dark red homemade strawberry jam
 B025-1|p|half a ripe orange papaya cut lengthways like a boat, its hollow filled with thick white yoghurt, sprinkled with black chia seeds and a few berries
 B025-2|p|half a ripe orange papaya cut lengthways like a boat, its hollow filled with soft grainy white fresh cheese, a thin drizzle of honey and a light dusting of cinnamon
-B025-3|b|thick white Greek yoghurt with soft natural swirls, topped with bright orange papaya chunks and a sprinkle of black chia seeds
-B025-4|b|thick white Greek yoghurt with soft natural swirls, topped with one chopped ripe peach with its skin on
+B025-3|b|thick white Greek yoghurt with soft natural swirls, bright orange papaya chunks heaped on one side and a sprinkle of black chia seeds
+B025-4|b|thick white Greek yoghurt with soft natural swirls, chopped ripe peach with its skin on heaped on one side
 B025-5|g|pale orange blended peach and yoghurt smoothie, slightly frothy, with a few tiny dark specks of chia
 B025-6|b|thick white Greek yoghurt with soft natural swirls, topped with soft grilled peach slices with golden caramelised edges and a few chopped walnuts
 B025-7|b|one peeled banana split lengthways into two long halves lying side by side in the bowl, thick white yoghurt spooned over the middle and a handful of mixed berries on top
@@ -711,7 +711,7 @@ B078-3|b|romaine lettuce with sliced golden brown chicken breast, cherry tomatoe
 B078-4|b|shredded lettuce with sliced golden chicken breast, avocado cubes, shredded carrot, diced cherry tomatoes and red onion, a light drizzle of pale yoghurt dressing
 B078-5|p|golden chicken breast pieces and broccoli florets tossed with plenty of chopped green coriander and garlic, a small pool of white garlic yoghurt sauce at the side
 B078-6|b|a bed of finely chopped white cauliflower crumbs mixed with halved cherry tomatoes and chopped red onion, sliced golden chicken breast on top, a spoonful of white yoghurt sauce at one side
-B078-7|b|golden chicken breast pieces and a few chickpeas under a creamy white tahini yoghurt sauce, some of the chicken still showing
+B078-7|b|golden chicken breast pieces and a few chickpeas loosely covered with creamy white tahini yoghurt sauce, some of the chicken still showing|11
 B079-4|b|a creamy yellow curry with chicken breast pieces, cooked tomato and onion, sprinkled with chopped coriander
 B079-6|p|a sliced golden brown chicken breast flecked with rosemary and basil in a light reddish brown glaze, steamed broccoli florets and green beans beside it
 B079-7|p|chicken breast pieces coated in a thick red tomato, onion and garlic sauce
@@ -884,7 +884,7 @@ B120-3|g|light brown blended iced coconut chocolate coffee with fine foam on top
 B120-4|g|pale beige blended iced white chocolate coffee with fine foam on top
 B120-5|g|light brown blended iced almond milk coffee with fine foam on top
 B120-6|g|dark creamy brown blended iced mocha with fine foam on top
-B120-7|g|dark brown iced coffee blended into a slush with finely crushed ice, an even light brown foam on top
+B120-7|g|dark brown frozen coffee slush like granita, made of finely crushed ice crystals, with a little light brown foam|11
 B121-1|m|hot chocolate with a smooth dark brown surface and a few tiny bubbles
 B121-2|m|light orange brown milky chai tea with a thin layer of fine foam
 B121-3|m|milky green matcha latte with a thin layer of fine foam
@@ -896,7 +896,7 @@ B122-1|s|raw orange carrot sticks and cubes with a light dusting of cumin, one l
 B122-2|b|a generous heap of plain white fluffy popcorn
 B122-3|b|chopped cucumber pieces with chopped green onion and sesame seeds lightly coated with soy dressing
 B122-4|b|white yoghurt mixed with shredded cucumber, sprinkled with dried mint
-B122-5|s|a small heap of smooth oval bright green edamame soybeans out of their pods
+B122-5|s|a small heap of smooth oval bright green edamame soybeans out of their pods|11
 B122-6|k|a single boiled yellow corn on the cob lying diagonally in the middle of the plate
 B123-1|o|one single small thin square of dark chocolate
 B123-2|o|two thin squares of dark chocolate, one partly on the other
@@ -946,7 +946,7 @@ O1-015-2|p|three crisp lettuce leaves filled with creamy tuna with shredded carr
 O1-015-4|g|light brown blended iced mocha with fine foam on top
 O1-015-5|b|romaine lettuce with a browned beef patty with melted cheddar cut into pieces, diced pickles, red onion and cherry tomatoes, a light drizzle of pale orange burger sauce
 O1-015-6|b|white rice with folded smoked salmon slices, grated cucumber, grated carrot and diced avocado side by side, a light drizzle of pale sauce and a few sesame seeds
-O1-015-7|b|mixed green and purple lettuce leaves with browned chicken shawarma strips, cherry tomatoes, coriander and sliced pickles, a light drizzle of white tahini sauce
+O1-015-7|b|mixed green and purple lettuce leaves with browned chicken shawarma strips, cherry tomatoes, coriander and sliced pickles, a little white tahini sauce spooned unevenly over one side
 O1-016-1|b|chicken breast cubes and broccoli florets in a dark teriyaki glaze, fluffy white rice beside them
 O1-016-2|b|white cottage cheese with a thin drizzle of honey and a few sliced strawberries
 O1-016-3|b|chopped lettuce with pieces of cooked salmon, chopped cucumber, red bell pepper, red onion and chopped avocado
@@ -958,10 +958,10 @@ O1-017-3|b|chopped lettuce with small pink shrimps, shredded carrot, yellow corn
 O1-017-4|b|small pink shrimps with red and yellow bell pepper pieces in a dark reddish brown sauce, a small portion of white rice beside them, sliced green onion on top
 O1-017-5|b|butter lettuce with sliced honey-browned chicken breast, cherry tomatoes, red onion, shredded carrot and yellow corn, a light drizzle of yellow honey mustard sauce
 O1-017-6|b|one banana split lengthways with thick white Greek yoghurt spooned over it, a thin drizzle of honey and a few fresh berries
-O1-017-7|p|a thin crisp tortilla pizza with a thin layer of red sauce, sliced chicken breast, onion, diced bell pepper and unevenly melted mozzarella
+O1-017-7|p|a thin crisp tortilla pizza with red sauce, small pieces of chicken breast, onion and diced bell pepper scattered unevenly under a coat of melted golden mozzarella
 O1-018-1|p|two golden brown slices of pan-fried French toast topped with fresh mixed berries
 O1-018-2|b|fluffy white rice topped with small pink shrimps, soft sliced onion and bell pepper strips, a tablespoon of sour cream on top
-O1-018-3|b|a thick pink berry yoghurt smoothie topped with a few fresh strawberries and blueberries
+O1-018-3|b|a thick pink berry yoghurt smoothie with a few fresh strawberries and blueberries strewn on one side
 O1-018-4|p|two round puffed rice cakes spread with dill cream cheese and topped with avocado slices, smoked salmon, red onion and butter lettuce, a small drizzle of pale yellow sauce
 O1-018-5|p|one large round dark brown chocolate pancake topped with sliced fresh strawberries
 O1-018-6|b|soft browned eggplant cubes under a white tahini yoghurt sauce, some of the eggplant still showing, sprinkled with chopped parsley
@@ -982,7 +982,7 @@ O1-021-6|p|raw orange carrot sticks beside a small swirl of smooth beige hummus
 O1-021-7|k|one round puffed rice cake covered with soft crumbly white fresh cheese, topped with slices of two strawberries and a thin drizzle of honey
 O1-022-1|b|red watermelon cubes topped with crumbled white feta
 O1-022-2|k|a loose group of six whole strawberries dipped halfway in dark chocolate, their red tops and green leaves showing
-O1-022-3|b|creamy white yoghurt topped with a cup of small diced fresh fruit such as strawberry, kiwi and banana and a little shredded coconut
+O1-022-3|b|creamy white yoghurt with small diced fresh strawberry, kiwi and banana heaped on one side and a little shredded coconut
 O1-022-4|s|cubes of clear pink red jelly with a spoonful of soft whipped cream on top
 O1-022-5|k|a single thick square piece of golden brown blondie with a thin crackled top and dark chocolate chips, in the middle of the plate
 O1-022-6|o|four small turkey rolls cut like sushi, filled with shredded carrot and purple cabbage, lying in a loose row
@@ -995,13 +995,13 @@ O1-023-5|k|two pink strawberry popsicles with tiny black chia seeds on wooden st
 O1-023-6|k|three round balls coated in dark chocolate with a slightly uneven surface
 O1-023-7|b|a diced fruit salad of strawberry, kiwi, apple, orange and banana, a dollop of thick white clotted cream at one side
 O2-002-1|p|a tortilla folded into a thick triangle and toasted golden brown in a pan, with turkey, melted cheese, tomato and lettuce showing between the layers
-O2-002-2|b|thick creamy oatmeal with soft visible oat flakes mixed with pink strawberry yoghurt, topped with five sliced strawberries and two teaspoons of red strawberry jam
+O2-002-2|b|thick creamy oatmeal with soft visible oat flakes mixed with pink strawberry yoghurt, sliced strawberries on one side and a spoonful of red strawberry jam beside them
 O2-002-3|p|a round flat golden egg frittata with shredded carrot, zucchini, cabbage, green onion and diced turkey in it
 O2-002-4|p|a thin flatbread pizza with a thin layer of red sauce, covered with melted grated white cheese browned in spots, diced cherry tomatoes, olives, mushroom slices and a sprinkle of green dried zaatar
-O2-002-5|b|a thick pink strawberry yoghurt smoothie topped with five sliced strawberries and a little golden granola
+O2-002-5|b|a thick pink strawberry yoghurt smoothie with sliced strawberries on one side and a little golden granola
 O2-002-7|p|three overlapping triangles of a folded pan-toasted flatbread quesadilla, with melted white cheese, green dried zaatar, cucumber and tomato slices showing at the cut edges
 O2-003-1|p|a toasted flatbread with mashed avocado, soft scrambled eggs, a melted slice of cheese and a turkey slice, lettuce and tomato slices beside it
-O2-003-2|p|a round thin golden frittata with a browned edge, small pieces of chopped tomato and fine zucchini shreds scattered over it under melted shredded white cheese|11
+O2-003-2|p|a round thin golden frittata with a browned edge, small pieces of chopped tomato and fine zucchini shreds scattered over it under melted shredded white cheese|12
 O2-003-3|p|a thin flatbread pizza with a thin layer of red sauce, turkey slices, unevenly melted mozzarella, sliced mushrooms and a few pieces of bell pepper
 O2-003-4|p|one slice of toasted sourdough spread with mashed avocado, topped with a layer of boiled egg diced into small pieces and tomato slices
 O2-003-5|b|halved boiled eggs in a chunky red tomato sauce with onion, cherry tomatoes and bell pepper, softly melted mozzarella on top
@@ -1149,7 +1149,7 @@ b-omelette|p|a folded golden omelette filled with wilted spinach and browned sli
 b-pancakes|p|three small golden brown banana oat pancakes of slightly different sizes in a loose overlapping stack, a spoonful of white yoghurt on the top one and a few fresh mixed berries scattered beside them
 b-pb|p|one slice of toasted bread spread with golden brown peanut butter, topped with loosely overlapping banana slices and a few black chia seeds|11
 b-shakshuka|b|a chunky red tomato, bell pepper and onion sauce with two eggs poached in it, set whites and bright yellow yolks, one piece of flatbread resting at the edge
-b-yogurt|b|thick white Greek yoghurt topped with banana slices, a little golden oats, a few walnut halves and a thin drizzle of honey
+b-yogurt|b|thick white Greek yoghurt, overlapping banana slices on one side, a little golden oats and a few walnut halves beside them, a thin drizzle of honey
 d-bolognese|b|spaghetti topped with a thick red minced beef bolognese sauce and a little finely grated parmesan
 d-chicken-soup|b|a clear golden chicken soup with short thin vermicelli noodles, shredded chicken, carrot and potato cubes and chopped parsley
 d-chicken-tray|p|oven-baked golden chicken breast pieces with roasted sweet potato cubes, zucchini and onion, a few lemon slices and thyme
@@ -1284,7 +1284,7 @@ f-kafta|p|browned kafta fingers with uneven dark spots, a few onion slices and p
 f-ketchup|s|smooth red ketchup
 f-kibbeh|p|a loose pile of dark golden brown fried kibbeh shaped like small lemons with pointed ends
 f-kiwi|k|a loose pile of peeled green kiwi slices, some overlapping
-f-knafeh|p|one square piece of golden orange knafeh with white cheese and crushed pistachio
+f-knafeh|o|one square piece of golden orange knafeh with melted white cheese at its cut edge and crushed pistachio on top
 f-laban|g|smooth white yoghurt drink with light foam on top
 f-labneh|s|thick white labneh with a swirl and a little olive oil in the middle
 f-labnehwrap|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with thick white labneh, cucumber slices and mint leaves
@@ -1317,7 +1317,7 @@ f-noodles|b|stir-fried noodles with carrot strips, bell pepper, cabbage and gree
 f-nuggets|p|a loose pile of golden breaded chicken nuggets of different shapes
 f-nutmix|s|a mix of roasted nuts with raisins and dried cranberries
 f-nuts|s|a mix of whole almonds, cashews and walnuts
-f-oats|b|thick creamy oatmeal with soft visible oat flakes, topped with banana slices and a few fresh berries
+f-oats|b|thick creamy oatmeal with soft visible oat flakes, overlapping banana slices on one side and a few fresh berries beside them
 f-okra|b|okra stew with whole small green okra pods in a red tomato sauce
 f-oliveoil|s|clear golden green olive oil
 f-olives|s|a mix of green and black olives
@@ -1344,7 +1344,7 @@ f-plaincake|o|one slice of golden sponge cake
 f-plum|k|four whole dark purple plums lying loosely together, with a soft natural bloom on the skin
 f-poke|b|white rice with raw salmon cubes, avocado slices, cucumber, green edamame and shredded carrot side by side
 f-pomegranate|s|a heap of ruby red pomegranate seeds
-f-popcorn|b|a generous heap of plain white fluffy popcorn
+f-popcorn|b|a generous heap of plain white fluffy popcorn|11
 f-porridge|s|smooth creamy pale oat porridge
 f-potato|p|a loose pile of golden roasted potato wedges with browned edges
 f-proteinbar|o|one unwrapped rectangular chocolate coated protein bar cut in half
@@ -1378,7 +1378,7 @@ f-shawarma|p|a generous heap of thin browned shawarma meat strips with sliced on
 f-shrimp|p|plenty of pink cooked shrimps with garlic and chopped parsley
 f-smoothie|g|thick pink berry smoothie with a few tiny bubbles on top
 f-smoothiebowl|b|a thick purple berry smoothie topped with banana slices, fresh berries and a little granola
-f-sorbet|s|two soft scoops of bright red strawberry sorbet, slightly melting at the edges
+f-sorbet|s|two soft scoops of sorbet, one red berry and one yellow mango, slightly melting at the edges
 f-soup|b|a chunky vegetable soup in a light red broth with carrot, potato, zucchini and green beans
 f-spaghetti|b|spaghetti with a red minced beef bolognese sauce
 f-spinach|b|dark green wilted cooked spinach
@@ -1419,8 +1419,8 @@ f-wine|g|deep red wine
 f-wings|p|a loose pile of golden brown roasted chicken wings with crisp skin
 f-wrap|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with juicy chicken breast pieces, lettuce and tomato
 f-yogurt|s|thick white Greek yoghurt with a soft swirl
-f-yogurtfruit|b|thick white yoghurt topped with pieces of strawberry, kiwi and mango
-f-yogurtgranola|b|thick white yoghurt topped with crunchy golden granola and a few fresh berries
+f-yogurtfruit|b|thick white yoghurt with pieces of strawberry, kiwi and mango heaped loosely on one side
+f-yogurtgranola|b|thick white yoghurt with crunchy golden granola over one half and a few fresh berries beside it
 f-zaatar|p|a round flat manakish flatbread covered with green zaatar in olive oil
 f-zucchini|p|golden browned sauteed zucchini slices
 l-beef-bowl|b|browned crumbly minced beef, white rice, red kidney beans, yellow corn, diced tomato, avocado slices and shredded lettuce side by side
@@ -1435,8 +1435,8 @@ l-seafood-salad|b|chopped lettuce with plenty of pink cooked shrimps, diced cucu
 l-tawook|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with golden brown chicken pieces, lettuce, tomato and white garlic yoghurt sauce
 s-almonds|s|a small handful of whole brown almonds
 s-apple|k|on the left half of the plate a messy heap of red apple slices with the skin on, on the right half a thick dollop of golden brown peanut butter
-s-choc|b|white yoghurt topped with banana slices and a little grated dark chocolate
-s-egg|p|overlapping red tomato slices on one half of the plate and two boiled egg halves with set yellow yolks on the other half, lightly sprinkled with black pepper
+s-choc|b|white yoghurt, overlapping banana slices on one side and a little grated dark chocolate beside them
+s-egg|o|two boiled egg halves with set yellow yolks on the right and a fan of four overlapping red tomato slices on the left, lightly sprinkled with black pepper|11
 s-hummus|p|a swirl of smooth beige hummus beside raw orange carrot sticks
 s-labneh|p|a swirl of thick white labneh beside cucumber slices and a few mint leaves
 s-yogurt|s|thick white yoghurt topped with fresh mixed berries
