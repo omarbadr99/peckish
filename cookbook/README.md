@@ -14,7 +14,8 @@ There are two kinds of recipes. The family's own ones (`recipes.json`) are worke
 | `check.mjs` | Checks everything and writes `REPORT.md`: errors, warnings, and each recipe's portion for Omar and Ruba |
 | `meals.json` | The collection: every meal with its ingredient lines, steps and numbers per portion |
 | `meals.mjs` | Turns the collection into `draft/meals.js`: numbers it leaves out, filters |
-| `photos.json`, `photos.mjs` | Which glass goes with which photo, and the app's list of photos (`draft/photos.js`) |
+| `photos.json`, `photos.mjs` | Which tone goes with which photo, and the app's list of photos (`draft/photos.js`) |
+| `photos-old.txt` | Photos from the first maker that will be made again. The app shows the others first. The file goes away when the list is empty |
 | `build.mjs` | Runs the same checks, then writes the files for the app |
 | `REPORT.md` | The latest check (generated) |
 | `AUDIT.md` | The one-time audit of the old numbers, 25 December 2026 |

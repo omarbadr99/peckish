@@ -1,36 +1,44 @@
 {
- "what": "The words around the description of a dish that make every photo look alike: overhead, white plate, pale stone, cool daylight. Used by the page to manage meals and by photos/make.py.",
+ "what": "The words around the description of a dish that make every photo look like part of one cookbook: straight from above, round white ceramic that is wholly in the picture, soft daylight from the upper left, neutral to slightly warm. Used by the page to manage meals and by photos/make.py.",
  "on": {
   "p": {
    "name": "Plate",
-   "words": "on a small plain matte white round ceramic plate with a thin rim, the food generously covering almost the whole plate",
-   "rim": "white plate"
+   "words": "on a simple round white ceramic plate, the food generously covering most of the plate",
+   "rim": "plate"
   },
   "b": {
    "name": "Bowl",
-   "words": "in a shallow matte white round ceramic bowl with a thin rim, filled almost to the edge",
-   "rim": "white bowl"
+   "words": "in a simple round white ceramic bowl, filled almost to the rim",
+   "rim": "bowl"
   },
   "s": {
    "name": "Small bowl",
-   "words": "in a small matte white round ceramic bowl with a thin rim, filled almost to the edge",
-   "rim": "small white bowl"
-  },
-  "g": {
-   "name": "Glass",
-   "words": "in a clear round drinking glass seen from directly above, showing only its circular top",
-   "rim": "glass"
-  },
-  "m": {
-   "name": "Cup",
-   "words": "in a white ceramic cup, filled almost to the edge",
-   "rim": "white cup"
+   "words": "in a small round white ceramic bowl, filled almost to the rim",
+   "rim": "bowl"
   },
   "k": {
    "name": "Small plate",
-   "words": "on a very small plain matte white round ceramic plate with a thin rim, the food covering most of the plate",
-   "rim": "small white plate"
+   "words": "on a simple small round white ceramic plate, the food covering most of the plate",
+   "rim": "plate"
+  },
+  "g": {
+   "name": "Cold drink",
+   "words": "in a simple round white ceramic cup without a handle, filled almost to the rim",
+   "rim": "cup"
+  },
+  "m": {
+   "name": "Hot drink",
+   "words": "in a simple round white ceramic cup without a handle, filled almost to the rim",
+   "rim": "cup"
   }
  },
- "photo": "Overhead close-up food photograph, camera looking straight down from directly above: {look}, served {on}. The round {rim} is so close that it fills the entire square picture from edge to edge, its thin rim just touching all four sides, with only a little pale grey stone visible in the four corners. Soft cool daylight from the upper left, a gentle shadow to the lower right, bright and airy. Honest home cooking, one neat portion, natural matte textures, true-to-life colours, crisp focus everywhere, high-resolution editorial photograph."
+ "photo": "Real overhead food photograph for a premium home-cooking recipe book. The camera looks exactly straight down, 90 degrees, from above the centre of the dish. {look}, served {on}. The whole {rim} is visible as a perfect circle that almost fills the square picture, with a narrow even margin of plain, smooth, warm off-white tabletop around it and nothing else on the table. Soft diffused natural window daylight from the upper left, gentle neutral shadows, neutral to slightly warm white balance, the ceramic genuinely white and clean. {feel} Sharp focus across the whole dish, full-frame camera, 50 mm lens, f/8, unretouched.",
+ "poured": "^(?!.*\\b(topped|cubes)\\b).*\\b(sauce|dressing|honey|jam|ketchup|mayonnaise|oil|peanut butter|puree)\\b",
+ "cooked": "\\b(toast|bak|fri(ed|es)|grill|roast|brown|golden|sear|sauteed|sautéed|crisp|crust|charred|melted|pancake|burger|kafta|omelette|omelet|pizza|schnitzel|nugget|cookie|waffle|skewer)",
+ "feel": {
+  "sauce": "Freshly made and nothing else in the bowl, rich true-to-life colour, its real thickness, a natural and slightly uneven surface with gentle highlights.",
+  "cooked": "Just cooked and ready to eat, rich true-to-life colours, natural uneven browning, visible fibres, grains, crumbs and pores, a subtle natural sheen of moisture. Plated casually by a home cook: uneven sizes, a loose asymmetrical arrangement, natural overlaps and small imperfections.",
+  "fresh": "Freshly made and ready to eat, rich true-to-life colours, visible fibres, grains and pores, fresh and hydrated, a subtle natural sheen of moisture. Plated casually by a home cook: uneven sizes, a loose asymmetrical arrangement, natural overlaps and small imperfections.",
+  "drink": "Freshly poured, rich true-to-life colour, a natural surface with its real texture, small uneven bubbles or foam only where the drink would have them."
+ }
 }

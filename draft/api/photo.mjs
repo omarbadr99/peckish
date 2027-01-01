@@ -7,7 +7,7 @@
    The photo maker is FLUX.2 [klein] 4B by Black Forest Labs, an open model (Apache 2.0). It runs on Cloudflare Workers AI, whose free
    plan includes about 95 pictures of this size every day. When they are used up it says no, and starts again at midnight UTC.
    Settings of the project on Vercel: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. The photos that come with the app were made
-   with the same model on an ordinary computer (photos/). */
+   with a larger one on a computer (photos/). */
 import { get, put } from '@vercel/blob';
 import { missing, say, sent, setting, shut, stored, trouble } from './_door.mjs';
 import { ID } from '../manage/meal.mjs';

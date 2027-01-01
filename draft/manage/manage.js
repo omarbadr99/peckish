@@ -261,7 +261,7 @@ function drafted(m) {
   const l = m.ing ? perLine(m.ing, m.serves).filter(x => !x.other).flatMap(x => x.foods).filter(x => x.g >= 8 && !DULL.test(x.id)).sort((a, b) => b.g - a.g).map(x => x.words.replace(/\s+/g, ' ').trim()) : m.ingredients.filter(x => ING[x.ing] && !/[XS]/.test(x.role)).map(x => ING[x.ing].n.replace(/,.*/, '').toLowerCase());
   return { on: PLATE[m.dish] || 'p', look: (m.name.replace(/\s*\([^)]*\)/g, '').toLowerCase() + (l.length ? ' with ' + [...new Set(l)].slice(0, 6).join(', ').replace(/, ([^,]*)$/, ' and $1') : '')).slice(0, 500) };
 }
-const sentence = (W, x) => W.photo.replace('{look}', x.look.trim().replace(/[.\s]+$/, '')).replace('{on}', W.on[x.on].words).replace('{rim}', W.on[x.on].rim);
+const sentence = (W, x) => { const t = x.look.trim().replace(/[.\s]+$/, ''), on = W.on[x.on], part = { look: t.charAt(0).toUpperCase() + t.slice(1), on: on.words, rim: on.rim, feel: W.feel[/[gm]/.test(x.on) ? 'drink' : x.on === 's' && new RegExp(W.poured, 'i').test(t) ? 'sauce' : new RegExp(W.cooked, 'i').test(t) ? 'cooked' : 'fresh'] }; return W.photo.replace(/\{(\w+)\}/g, (m, k) => part[k]); };
 
 function photo() {
   const p = $('#pic', ed), k = D.mk, l = S.of(D.id), T = G.TONE[k && k.box ? k.tone : D.pic ? D.pic.tone : S.look({ id: D.id, n: '', ing: 1 }).ti] || G.TONE[7], has = D.shot || (l && !l.own), fit = k && k.box, chosen = D.shot && !(E.of(D.id) && E.of(D.id).shot === D.shot);
@@ -290,7 +290,7 @@ async function makeOne() {
 }
 async function bring(blob, k) {
   const me = D; let pic; try { pic = await Photo.open(blob); } catch (e) { return toast('This picture could not be opened.'); } if (D !== me) return;
-  const b = Photo.place(pic, k && k.on === 'g'); D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tone = Photo.tone(pic, D.mk.box); photo(); up();
+  const b = Photo.place(pic); D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tone = Photo.tone(pic, D.mk.box); photo(); up();
 }
 /* The photo under the glass follows the finger. While it moves one sees it flat, then the glass comes back. */
 function fitting(lens, ball, flat) {
@@ -324,7 +324,7 @@ async function makeAll() {
   for (const id of l) {
     if (job.stop) break; const m = meal(id); if (!m || S.of(id)) { job.done++; continue; } job.name = m.name; const was = $('.run'); if (was && !$('.btn.ghost', was)) was.remove(); progress();
     const x = W.looks.get(id) || drafted(m); let y = null; for (let n = 0; n < 3; n++) { y = await ask(W, x, 7 + n); if (y.error !== 'busy') break; await wait(4000); } if (!y.pic) { end = saysOf(y); break; }
-    try { const pic = await Photo.open(y.pic), b = Photo.place(pic, x.on === 'g'), fl = await Photo.files(pic, b, id); if (!b.clear) odd.push(m.name); await change(id, Object.assign(clone(E.of(id)) || {}, { shot: fl.shot, look: x.look, on: x.on }), '', fl); } catch (e) { end = 'A photo could not be saved.'; break; } job.done++;
+    try { const pic = await Photo.open(y.pic), b = Photo.place(pic), fl = await Photo.files(pic, b, id); if (!b.clear) odd.push(m.name); await change(id, Object.assign(clone(E.of(id)) || {}, { shot: fl.shot, look: x.look, on: x.on }), '', fl); } catch (e) { end = 'A photo could not be saved.'; break; } job.done++;
   }
   const n = job.done; job = null; look(all()); draw(true); toast(end || (n ? few(n, 'photo') + ' made' + (odd.length ? '. Look at ' + odd.slice(0, 3).join(', ') : '') : 'Stopped'));
 }

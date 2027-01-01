@@ -1,24 +1,30 @@
 # The photos of the meals
 
-Every meal, every family recipe and every everyday food has a photo of its own, about 1,440 in all. They are not photographs of a real plate: a free image model draws each one from what the recipe lists. The app lays the tinted glass over them (`draft/globe.js`).
+Every meal, every family recipe and every everyday food has a photo of its own, about 1,440 in all. They are not photographs of a real plate: a free image model draws each one from what the recipe lists and how it is cooked. The app lays clear glass over them (`draft/globe.js`).
 
-There are two ways to make a photo, with the same model and the same words:
+There are two ways to make a photo, with the same words:
 
 | | Where | Good for |
 |---|---|---|
-| **One at a time** | The meal manager, `draft/manage/` | A new meal, or a photo you don't like. Works on a phone too |
-| **Many at once** | The scripts in this folder, on a computer | All of them again, for example after a change of style |
+| **Many at once** | The scripts in this folder, on a computer | All the photos that come with the app. The most realistic model |
+| **One at a time** | The meal manager, `draft/manage/` | A new meal, or a photo you don't like. Works on a phone too, with a smaller and quicker model |
 
 ## What a photo shows
 
-- `draft/manage/looks.txt` has one line per photo: `id|on|description`, and a number at the end if the picture was drawn with another seed than 7. `on` is `p` plate, `b` bowl, `s` small bowl, `k` small plate, `g` glass or `m` cup.
-- `draft/manage/photo.json` holds the words around it that make all photos look alike: from straight above, plain white plate, pale stone, soft cool daylight. They follow the [meal image guide](https://claude.ai/artifact/3sDuae4ucrHRrtweKXFHGg).
+- `draft/manage/looks.txt` has one line per photo: `id|on|description`, and a number at the end if the picture was drawn with another seed than 7. `on` is `p` plate, `b` bowl, `s` small bowl, `k` small plate, `g` cold drink or `m` hot drink.
+- `draft/manage/photo.json` holds the words around it that make all photos look like one cookbook: from straight above, round white ceramic that is wholly in the picture, soft daylight from the upper left, neutral to slightly warm, cooked and plated at home.
 
-A description names what can be seen, in the form it lies on the plate, and nothing the recipe doesn't have. What has proved itself: say the cut and the colour ("sliced golden brown grilled chicken breast"), say how it lies ("two halves lying side by side with their cut ends facing up"), and leave out words with a second meaning.
+To describe a dish, read the whole recipe first, not only its name. Then say what lies on the plate when one has followed it:
+
+- Each ingredient that can still be seen, in the form it has by then: diced, sliced, shredded, mashed, melted, wilted, browned at the edges.
+- What is mixed, what lies in layers and what is served beside the rest. How thick the sauce is and what it covers.
+- Amounts one can count: "two halved boiled eggs", "three slices". If there is little of it, take the small plate and say "exactly two".
+- Nothing the recipe doesn't have, not even a sprig of parsley.
+- No words like "smooth", "glossy", "perfect" or "neat" unless the food really is: they make it look like plastic.
 
 ## Making many at once
 
-You need Python 3.10 or later and 16 GB of memory. The first run fetches the model, about 15 GB. Without a graphics card a photo took 17 seconds on a server with four processor cores; a laptop will be slower. If there is a graphics card it is used, but that hasn't been tried yet.
+You need Python 3.10 or later and 16 GB of memory. The first run fetches the model, about 20 GB. A graphics card is used if there is one, but that hasn't been tried yet. Without one it is slow: a server with four recent processor cores needed about 40 seconds for each photo, and that was with a version of the model made smaller for it.
 
 ```sh
 python -m venv photos/work/env && . photos/work/env/bin/activate
@@ -26,9 +32,10 @@ pip install -r photos/requirements.txt
 
 python photos/make.py                  # every meal that has no photo yet; can be stopped and started again
 python photos/make.py --only d-kafta   # or just this one, after changing its description or its seed
+python photos/make.py --all            # or every one again, after changing the words around them
 ```
 
-Then look at the sheets in `photos/work/sheets/`. Is every part of the recipe there and nothing else? Is it seen from above, the right size, and clear in a small circle? Put the good ones into the app and leave the others out:
+Then look at the sheets in `photos/work/sheets/`. Would it come out like this if one followed the recipe? Is every part there, in a believable amount, and nothing else? Is it seen from straight above, is the plate whole, round and white without any blue? Does it look like a real photo, and would one like to eat it? Put the good ones into the app and leave the others out:
 
 ```sh
 python photos/keep.py --not d-kafta,f-rice
@@ -41,14 +48,13 @@ A meal without a photo shows plain glass, never the photo of something similar.
 | File | What it does |
 |---|---|
 | `make.py` | Reads the descriptions, has the model draw them and hands each picture to `finish.py` |
-| `finish.py` | Finds the rim of the plate and cuts to it, sharpens, writes 640 px and 192 px, picks the glass |
+| `finish.py` | Finds the plate and cuts with the same margin everywhere, makes white white, writes 640 px and 192 px, picks the tone of its card |
 | `sheet.py` | Puts finished photos side by side, to look through |
-| `keep.py` | Copies them into `draft/photos/` and notes their glass in `cookbook/photos.json` |
+| `keep.py` | Copies them into `draft/photos/` and notes their tone in `cookbook/photos.json` |
 
 `photos/work/` is only a workplace and isn't saved in the project.
 
 ## Whose work this is
 
-- The pictures come from [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, under the Apache 2.0 licence. It is free, also for commercial use.
-- They are sharpened with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) general x4v3, under the BSD 3-clause licence.
-- The meal manager uses the same image model at Cloudflare Workers AI. How to connect it: `pwa/README.md`.
+- The pictures come from [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) by Tongyi-MAI, under the Apache 2.0 licence. It is free, also for commercial use.
+- The meal manager uses [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs at Cloudflare Workers AI, under the same licence. How to connect it: `pwa/README.md`.

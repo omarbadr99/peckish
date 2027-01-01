@@ -201,7 +201,7 @@ function lineUp() {
   const D = S().swipes, used = new Set(dk.line.map(o => o.id)); if (dk.one) used.add(dk.one.r); days(dk.s).forEach(iso => MEMBERS.forEach(m => ents(iso, m).forEach(x => { if (x.r && x.st !== 'skipped') used.add(x.r); })));
   const fit = choice(dk.slot).filter(o => !used.has(o.id)); let list = fit.filter(o => !D.seen[o.id]); dk.again = !list.length && fit.length > 0;
   if (dk.again) { fit.forEach(o => { delete D.seen[o.id]; }); list = fit; }
-  const rank = new Map(list.map(o => [o, (shotOf(o.id) ? 0 : 2) + (o.slots[0] === dk.slot ? 0 : 1) + hash(D.seed + o.id) / 4294967296])), kind = o => o.dish; list.sort((a, b) => rank.get(a) - rank.get(b));
+  const seen = o => { const l = shotOf(o.id); return !l ? 4 : l.old ? 1 : 0; }, rank = new Map(list.map(o => [o, seen(o) + (o.slots[0] === dk.slot ? 0 : 1) + hash(D.seed + o.id) / 4294967296])), kind = o => o.dish; list.sort((a, b) => rank.get(a) - rank.get(b));
   while (list.length && dk.line.length < 24) {
     const near = dk.line.slice(-2).map(kind), last = dk.line[dk.line.length - 1], other = list.slice(0, 16).filter(o => !near.includes(kind(o))), o = other.find(x => !last || x.ti !== last.ti) || other[0] || list[0];
     list.splice(list.indexOf(o), 1); dk.line.push(o);

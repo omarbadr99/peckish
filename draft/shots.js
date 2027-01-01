@@ -5,7 +5,8 @@
    canvas) says when: app.js does it in small steps, so that nothing stutters. */
 window.Shots = ({ esc, later }) => {
   const G = window.Globe, E = window.Edits, NONE = { id: '', v: '', ti: 7 };
-  const shots = new Map(String(window.PHOTOS || '').split(' ').filter(Boolean).map(x => { const [id, v] = x.split(':'); return [id, { id, v: v.slice(0, -1), ti: Number(v.slice(-1)) }]; }));
+  const list = t => String(t || '').split(' ').filter(Boolean), old = new Set(list(window.PHOTOS_OLD));   // old: photos that will be made again, so the others are shown first
+  const shots = new Map(list(window.PHOTOS).map(x => { const [id, v] = x.split(':'); return [id, { id, v: v.slice(0, -1), ti: Number(v.slice(-1)), old: old.has(id) }]; }));
   function of(id) { if (!id) return null; const own = E.shot(id); return own ? { id, v: own.slice(0, -1), ti: Number(own.slice(-1)), own } : shots.get(id) || null; }
   /* A meal shows its own photo or, until it has one, plain glass: never the photo of something with a similar name. Food that was only
      named gets the photo of that food, or an empty plate. So does the part of a meal someone gets who doesn't eat all of it. */

@@ -1,4 +1,4 @@
-// From a picture to the photo of a meal: finds the round rim of the plate, bowl or glass, cuts the picture a little outside of it, so
+// From a picture to the photo of a meal: finds the round rim of the plate or bowl, cuts the picture a little outside of it, so
 // that the whole plate lies under the glass, and makes the two files the app shows, large and small. photos/finish.py does the same
 // for the photos that come with the app.
 /* How much of the photo's width the plate takes up. */
@@ -11,7 +11,7 @@ export const open = blob => createImageBitmap(blob, { imageOrientation: 'from-im
 
 /* { x, y, r } in pixels of the picture, and s, how clear the rim is: below .55 it isn't one. White is bright and has no colour,
    that is what a plate is and food is not. A circle is a rim if it is brighter just inside of it than just outside. */
-export function rim(pic, glass) {
+export function rim(pic) {
   const S = 256, K = [-3, -2, -1, 0, 1, 2, 3].map(d => Math.exp(-d * d / (2 * .64))), sum = K.reduce((a, b) => a + b), cv = canvas(S), c = cv.getContext('2d', { willReadFrequently: true }), W = Math.min(pic.width, pic.height), ox = (pic.width - W) / 2, oy = (pic.height - W) / 2;
   c.imageSmoothingQuality = 'high'; c.drawImage(pic, ox, oy, W, W, 0, 0, S, S); const px = c.getImageData(0, 0, S, S).data, a = new Float32Array(S * S), t = new Float32Array(S * S), g = new Float32Array(S * S), lim = v => Math.max(0, Math.min(S - 1, v));
   for (let i = 0; i < a.length; i++) { const r = px[i * 4], e = px[i * 4 + 1], b = px[i * 4 + 2]; a[i] = (r + e + b) / 3 - .6 * (Math.max(r, e, b) - Math.min(r, e, b)); }
@@ -23,7 +23,7 @@ export function rim(pic, glass) {
     let top = 0;
     for (let i = 0; i < RN; i++) {
       const r = R0 + i; let v = 0, n = 0;
-      for (let k = 0; k < N; k++) { const x1 = cx + (r - 2) * COS[k], y1 = cy + (r - 2) * SIN[k], x2 = cx + (r + 2) * COS[k], y2 = cy + (r + 2) * SIN[k]; if (!inside(x1, y1) || !inside(x2, y2)) continue; let d = at(x1, y1) - at(x2, y2); if (glass) d = Math.abs(d); v += Math.max(-.35, Math.min(1, d / 14)); n++; }
+      for (let k = 0; k < N; k++) { const x1 = cx + (r - 2) * COS[k], y1 = cy + (r - 2) * SIN[k], x2 = cx + (r + 2) * COS[k], y2 = cy + (r + 2) * SIN[k]; if (!inside(x1, y1) || !inside(x2, y2)) continue; const d = at(x1, y1) - at(x2, y2); v += Math.max(-.35, Math.min(1, d / 14)); n++; }
       score[i] = n / N > .55 ? v / n : -1; if (score[i] > score[top]) top = i;
     }
     /* The hollow of a plate has an edge too: the outermost circle that is nearly as clear is the rim. */
@@ -36,8 +36,8 @@ export function rim(pic, glass) {
   return { x: ox + best.x * W / S, y: oy + best.y * W / S, r: best.r * W / S, s: best.s };
 }
 /* Where to cut: at the rim, or in the middle if there is no clear one. */
-export function place(pic, glass) {
-  const W = Math.min(pic.width, pic.height), b = rim(pic, glass), clear = b.s >= .55, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
+export function place(pic) {
+  const W = Math.min(pic.width, pic.height), b = rim(pic), clear = b.s >= .55, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
   return { clear, x, y, r: Math.min(clear ? b.r / PLATE : W * .5, x + e, y + e, pic.width - x + e, pic.height - y + e) };
 }
 

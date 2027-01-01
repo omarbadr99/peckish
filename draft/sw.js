@@ -17,9 +17,9 @@ const FILES = {
   './': '893f0d90ba',
   'keep.js': '21fe338914',
   'meals.js': '80e9dad9ac',
-  'photos.js': '1b5d56eff9',
-  'plan.js': '02b47c3f9c',
-  'shots.js': '4d87c45ff4',
+  'photos.js': '2ea96538f1',
+  'plan.js': '30b6bee324',
+  'shots.js': '2317a37758',
 };
 
 const HOME = self.registration.scope, CACHE = 'peckish ' + HOME;

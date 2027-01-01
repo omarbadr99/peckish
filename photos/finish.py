@@ -1,130 +1,156 @@
-"""From a picture to a photo for the app: cut to the rim of the plate, sharpened, one large and one small file, and the glass that suits it.
+"""From a picture to a photo for the app: the plate found and cut with the same margin everywhere, white made white, one large and one small file, and its tone.
 
   python photos/finish.py        does all pictures in the working folder again, for example after a change here
 
-draft/manage/photo.mjs does the same in the browser for photos made in the meal manager.
+draft/manage/photo.mjs cuts the photos made in the meal manager in the same way.
 """
-import argparse, colorsys, hashlib, json, sys, urllib.request
+import argparse, json
 from pathlib import Path
-import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
+import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 
 BIG, SMALL = 640, 192
+PLATE = .9  # how much of the photo's width the plate takes up, so that all of it lies under the glass
 
-# ── The rim ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-A = np.linspace(0, 2 * np.pi, 120, endpoint=False); CA, SA = np.cos(A), np.sin(A)
-
-
-def rays(g, cx, cy, R):
-    x = cx + R[:, None] * CA; y = cy + R[:, None] * SA; h, w = g.shape
-    return map_coordinates(g, [y, x], order=1, mode="nearest"), (x >= 1) & (x <= w - 2) & (y >= 1) & (y <= h - 2)
+# ── The plate ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# The table is a warm off-white and the plate a plain white: from the edge of the picture inwards, the plate begins where the warmth ends.
+W, N = 320, 240
+A = np.linspace(0, 2 * np.pi, N, endpoint=False); CA, SA = np.cos(A), np.sin(A)
 
 
-def clear(g, cx, cy, R, glass):
-    """How clear a rim there is at each of these radii: brighter inside than outside, over a few pixels to both sides of the circle."""
-    a, in1 = rays(g, cx, cy, R - 2.); b, in2 = rays(g, cx, cy, R + 2.); d = np.abs(a - b) if glass else a - b; ok = in1 & in2
-    s = np.where(ok, np.clip(d / 14, -.35, 1), np.nan)
-    return np.where(ok.mean(1) > .55, np.nanmean(np.where(ok.any(1)[:, None], s, 0), axis=1), -1)
+def small(im):
+    """How warm and how bright the picture is at each place, a little blurred."""
+    a = np.asarray(im.convert("RGB").resize((W, W), Image.LANCZOS)).astype(np.float32)
+    return gaussian_filter((a[..., 0] - a[..., 2]) / np.maximum(a.max(2), 1), 1.0), gaussian_filter(a.mean(2), 1.0)
 
 
-def rim(im, glass=False):
-    """Middle and radius of the plate, bowl or glass, out to the edge of its rim, and how clear it is (0 to 1)."""
-    k = 256 / im.width; a = np.asarray(im.convert("RGB").resize((256, 256), Image.LANCZOS), dtype=np.float32)
-    # white is bright and has no colour: what the plate is and the food is not
-    g = gaussian_filter(a.mean(2) - .6 * (a.max(2) - a.min(2)), .8); R = np.arange(95, 140, 1.); best = (-9, 128, 128, 0, 0)
-    for step, span in ((6, 24), (2, 4), (1, 1)):
-        x0, y0 = best[1:3]; got = []
-        for cx in np.arange(x0 - span, x0 + span + .1, step):
-            for cy in np.arange(y0 - span, y0 + span + .1, step):
-                s = clear(g, cx, cy, R, glass); i = int(s.argmax())
-                # the hollow of a plate has a round edge too, so the outermost circle counts that is nearly as clear
-                far = np.nonzero(s >= max(.3, s[i] * .8))[0]; j = int(far.max()) if len(far) else i
-                # the plate stands in the middle, so a circle far from it must be much clearer to count: shadows and bowls have edges too
-                got.append((s[j] + R[j] * .0015 - np.hypot(cx - 128, cy - 128) * .012, cx, cy, R[j], s[j]))
-        best = max(got)
-    return best[1] / k, best[2] / k, best[3] / k, float(best[4])
+def rays(cx, cy, rr):
+    x = cx + rr[None] * CA[:, None]; y = cy + rr[None] * SA[:, None]; return x, y, (x >= 1) & (x <= W - 2) & (y >= 1) & (y <= W - 2)
 
 
-# ── Sharpening ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-# A small free network, Real-ESRGAN general x4v3 (BSD-3), makes the photo four times as wide without blurring it.
-FROM = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/"
-FILES = {"realesr-general-x4v3.pth": "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292",
-         "realesr-general-wdn-x4v3.pth": "1641f8c4464b9f097c9fdda5589273713f67cf59f3d909e0bd688f0cee269dca"}
+def through(p, q, s):
+    """The circle through three points."""
+    (ax, ay), (bx, by), (cx, cy) = p, q, s; d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-6: return None
+    a, b, c = ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy
+    x = (a * (by - cy) + b * (cy - ay) + c * (ay - by)) / d; y = (a * (cx - bx) + b * (ax - cx) + c * (bx - ax)) / d; return x, y, np.hypot(ax - x, ay - y)
 
 
-class Net(nn.Module):
-    def __init__(s):
-        super().__init__(); b = [nn.Conv2d(3, 64, 3, 1, 1), nn.PReLU(64)]
-        for _ in range(32): b += [nn.Conv2d(64, 64, 3, 1, 1), nn.PReLU(64)]
-        s.body = nn.ModuleList(b + [nn.Conv2d(64, 48, 3, 1, 1)]); s.up = nn.PixelShuffle(4)
-
-    def forward(s, x):
-        o = x.to(s.body[0].weight.dtype)
-        for l in s.body: o = l(o)
-        return s.up(o.float()) + F.interpolate(x, scale_factor=4, mode="nearest")
+def nearest(x, y, w, c, rounds):
+    """The circle closest to these points, starting from c."""
+    for _ in range(rounds):
+        cx, cy, r = c; d = np.hypot(x - cx, y - cy); v = w(d - r) if callable(w) else w
+        u = np.linalg.lstsq(np.stack([-(x - cx) / d, -(y - cy) / d, -np.ones_like(d)], 1) * v[:, None], -(d - r) * v, rcond=None)[0]; c = cx + u[0], cy + u[1], r + u[2]
+    return c
 
 
-def half():
-    """Half the digits where the processor can count with them: three times as fast, and nobody can see it."""
-    try: return torch.bfloat16 if torch.ops.mkldnn._is_mkldnn_bf16_supported() else torch.float32
-    except (AttributeError, RuntimeError): return torch.float32
+def agreed(warm, light):
+    """A first guess: up to four edges in every direction, then the circle that most directions agree on. A rim has an outer and an inner edge, the outer one counts."""
+    k = 4; rr = np.arange(W * .30, W * .54, .5); x, y, ok = rays(W / 2, W / 2, rr); w = map_coordinates(warm, [y, x], order=1, mode="nearest"); l = map_coordinates(light, [y, x], order=1, mode="nearest")
+    s = np.clip((w[:, k:] - w[:, :-k]) / .05, 0, 1) + .7 * np.clip(np.abs(l[:, k:] - l[:, :-k]) / 22, 0, 1); s[~(ok[:, k:] & ok[:, :-k])] = 0; mid = rr[k // 2: k // 2 + s.shape[1]]; P, who, much = [], [], []
+    for n in range(N):
+        v = s[n].copy()
+        for _ in range(4):
+            j = int(v.argmax())
+            if v[j] < .22: break
+            P.append((W / 2 + mid[j] * CA[n], W / 2 + mid[j] * SA[n])); who.append(n); much.append(min(1, v[j])); v[max(0, j - 7): j + 8] = 0
+    if len(P) < 40: return None
+    P, who, much = np.array(P), np.array(who), np.array(much); R = np.random.default_rng(1); got = []
+    def votes(c): t = np.zeros(N); np.maximum.at(t, who, np.exp(-((np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]) - c[2]) / 1.3) ** 2) * much); return t.sum() / N
+    for _ in range(2600):
+        t = R.integers(0, len(P), 3); n = np.sort(who[t])
+        if min(n[1] - n[0], n[2] - n[1], n[0] + N - n[2]) < N / 9: continue
+        c = through(*P[t])
+        if c and np.hypot(c[0] - W / 2, c[1] - W / 2) < W * .07 and W * .33 < c[2] < W * .495: got.append((votes(c), *c))
+    if not got: return None
+    got.sort(reverse=True); far = max((g for g in got[:400] if g[0] > got[0][0] * .74), key=lambda g: g[3])
+    c = max(g for g in got if abs(g[3] - far[3]) < 3 and np.hypot(g[1] - far[1], g[2] - far[2]) < 4)[1:]
+    return nearest(P[:, 0], P[:, 1], lambda e: np.exp(-(e / 1.6) ** 2) * much, c, 6)
 
 
-def network(folder):
-    """One set of weights smooths noise away, the other keeps it. A mix keeps the grain of real food."""
-    folder.mkdir(parents=True, exist_ok=True); w = []
-    for name, sha in FILES.items():
-        p = folder / name
-        if not p.exists():
-            data = urllib.request.urlopen(FROM + name, timeout=60).read()
-            if hashlib.sha256(data).hexdigest() != sha: sys.exit(name + " is not the file it should be")
-            p.write_bytes(data)
-        w.append(torch.load(p, map_location="cpu", weights_only=True)["params"])
-    n = Net(); n.load_state_dict({k: w[0][k] * .25 + w[1][k] * .75 for k in w[0]}); return n.eval().to(half(), memory_format=torch.channels_last)
+def closer(warm, light, start=None):
+    """Middle, radius and how sure (0 to 1), with the plate's own white as the measure of where the table ends."""
+    q = 26; table = np.median(np.concatenate([warm[a, b].ravel() for a in (slice(q), slice(-q, None)) for b in (slice(q), slice(-q, None))])); cx, cy, R0 = start or (W / 2, W / 2, W * .41); best = None; k = 4
+    for turn in range(3):
+        rr = np.arange(W * .30, W * .56, .5); x, y, ok = rays(cx, cy, rr); w = map_coordinates(warm, [y, x], order=1, mode="nearest"); l = map_coordinates(light, [y, x], order=1, mode="nearest")
+        plate = np.quantile(w[:, (rr > R0 * .88) & (rr < R0 * .97)], .35); s = np.clip((w[:, k:] - w[:, :-k]) / max(table - plate, .02), 0, 1) + .35 * np.clip(np.abs(l[:, k:] - l[:, :-k]) / 30, 0, 1)
+        s[~ok[:, k:]] = -1; mid = rr[k // 2: k // 2 + s.shape[1]]; s = s - np.abs(mid - R0)[None] / (W * .05) * .25 if turn or start else s + mid[None] / W * .6
+        j = s.argmax(1); r = mid[j]; good = s[np.arange(N), j] > .25
+        if good.sum() < 40: break
+        px, py = cx + r * CA, cy + r * SA; v = good * (np.abs(r - np.median(r[good])) < W * .06).astype(float)
+        for _ in range(12):
+            if (v > .05).sum() < 30: break
+            M = np.stack([px, py, np.ones(N)], 1) * v[:, None]; c = np.linalg.lstsq(M, (px * px + py * py) * v, rcond=None)[0]; a, b = c[0] / 2, c[1] / 2
+            c = nearest(px, py, v, (a, b, np.sqrt(max(1, c[2] + a * a + b * b))), 4); e = np.abs(np.hypot(px - c[0], py - c[1]) - c[2]); v = good / (1 + (e / 1.2) ** 4)
+        else: cx, cy, R0 = c; best = cx / W, cy / W, R0 / W, float((e[good] < 2).mean() * good.mean())
+    return best or (.5, .5, .41, 0.)
 
 
-# ── The glass ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-GOES = {"red": [1, 7, 6, 0], "brown": [2, 6, 0, 5, 7, 1, 3], "yellow": [6, 5, 7, 1], "green": [2, 1, 3, 7, 5], "blue": [3, 2, 4], "pale": [6, 1, 5, 3, 7, 2, 0]}
+def rim(im):
+    """Middle and radius of the plate, as parts of the picture's width, and how sure that is. From two starts: the surer one counts, and of two sure ones the outer one."""
+    warm, light = small(im); a, g = closer(warm, light), agreed(warm, light); b = closer(warm, light, g) if g else a
+    return b if b[3] > a[3] + .02 or (b[3] > a[3] - .12 and b[2] > a[2] + .012) else a
 
 
-def suit(im, name):
-    """Which of the eight glasses goes with the photo. The same rule as Globe.suit in draft/globe.js."""
-    W = 64; a = np.asarray(im.convert("RGB").resize((W, W), Image.BILINEAR, reducing_gap=2), dtype=np.int32); s = {}; n = 0
-    for y in range(0, W, 2):
-        for x in range(0, W, 2):
-            if np.hypot(x / W - .5, y / W - .5) > .36: continue
-            r, g, b = map(int, a[y, x]); hi, lo = max(r, g, b), min(r, g, b); d = hi - lo; n += 1
-            if d < 34 or hi < 40: continue
-            h = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[0] * 360
-            k = "red" if h < 14 or h > 330 else "brown" if h < 40 else "yellow" if h < 64 else "green" if h < 170 else "blue"; s[k] = s.get(k, 0) + d
-    top = max(s, key=s.get) if s else None; l = GOES[top if top and s[top] > n * 6 else "pale"]; h = 7
-    for ch in name: h = (h * 31 + ord(ch)) & 0xFFFFFFFF
-    return l[(h ^ h >> 7) % len(l)]
+# ── White ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+v = np.arange(256) / 255; LIGHT = np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4).astype(np.float32); SEEN = np.array([.2126, .7152, .0722], np.float32)
+WARM = np.array([1.0, .985, .955], np.float32)  # late morning: white, and a touch warm
+
+
+def daylight(im, rich=1.12, level=.80):
+    """The empty ring of the plate says what white is, in its light and in its shade. The food keeps its own colours, a little richer."""
+    a = LIGHT[np.asarray(im.convert("RGB").resize((160, 160), Image.BILINEAR))]; y, x = np.mgrid[0:160, 0:160]; r = np.hypot(x - 79.5, y - 79.5) / 80 / PLATE; p = a[(r > .78) & (r < .97)]; hi, lo = p.max(1), p.min(1)
+    p = np.maximum(p[((hi - lo) / np.maximum(hi, 1e-4) < .45) & (hi > .12)], 1e-4); cast, q = [(-.14, 0), (-.01, 0), (.13, 0)], np.log(level)
+    if len(p) >= 300:
+        L = np.log(p @ SEEN); q = np.quantile(L, .6); w = np.ones(len(p)); cast = []
+        for c in range(3):
+            d = np.log(p[:, c]) - L
+            for _ in range(3): b, m = np.polyfit(L - q, d, 1, w=w) if L.std() > .05 else (0., np.average(d, weights=w ** 2)); w = 1 / (1 + np.abs(d - m - b * (L - q)) / .04)
+            cast.append((float(m), float(np.clip(b, -.3, .3))))
+    a = np.maximum(LIGHT[np.asarray(im.convert("RGB"))], 1e-5); off = np.clip(np.log(a @ SEEN) - q, -2.2, .4); b = a * np.array([np.exp(-m) for m, _ in cast], np.float32)
+    # the shade is bluer than the light: that goes where there is no colour of its own, never from the food
+    plain = np.clip(1.5 - (b.max(2) - b.min(2)) / np.maximum(b.max(2), 1e-4) / .22, 0, 1) * (b[..., 2] >= b[..., 0] * .9)
+    a = b * np.stack([WARM[c] * np.exp(-cast[c][1] * off * plain) for c in range(3)], -1) * np.clip(level / np.exp(q), .8, 1.5); a = np.where(a > .8, .8 + .2 * np.tanh((a - .8) / .2), a)
+    a = np.clip(a, 0, 1); s = np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055); m = (s @ np.array([.299, .587, .114], np.float32))[..., None]; c = s.max(2) - s.min(2)
+    return Image.fromarray((np.clip(m + (s - m) * (1 + (rich - 1) * np.clip(1.25 - c, 0, 1))[..., None], 0, 1) * 255 + .5).astype(np.uint8))
+
+
+def clean(im):
+    """What is left of blue or violet in the shade of the plate goes, and the table becomes a quiet off-white, or the plate looks blue beside it."""
+    a = np.asarray(im).astype(np.float32); n = a.shape[0]; y, x = np.mgrid[0:n, 0:n]; r = np.hypot(x - n / 2 + .5, y - n / 2 + .5) / (n / 2); hi, lo = a.max(2), a.min(2)
+    white = (a @ np.array([.299, .587, .114], np.float32))[..., None] * np.array([1.006, 1.0, .985], np.float32)
+    cool = np.clip((a[..., 2] - a[..., 0]) / np.maximum(hi, 1) / .05 + .9, 0, 1) * np.clip((.26 - (hi - lo) / np.maximum(hi, 1)) / .10, 0, 1) * np.clip((hi - 70) / 60, 0, 1)
+    return Image.fromarray(np.clip(a + (white - a) * np.maximum(cool, np.clip((r - PLATE - .004) / .012, 0, 1) * .62)[..., None] + .5, 0, 255).astype(np.uint8))
+
+
+# ── The tone ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def tone(im):
+    """Which of the eight quiet tones goes with the food. The same rule as Globe.tone in draft/globe.js."""
+    a = np.asarray(im.convert("RGB").resize((192, 192), Image.LANCZOS)).astype(int)[::2, ::2]; y, x = np.mgrid[0:192:2, 0:192:2]; a = a[np.hypot(x / 192 - .5, y / 192 - .5) <= .34]; n = len(a)
+    hi = a.max(1); d = hi - a.min(1); k = (d >= 34) & (hi >= 40); a, hi, d = a[k], hi[k], d[k]
+    if not len(a): return 6
+    r, g, b = a.T; h = np.where(hi == r, ((g - b) / d + 6) % 6, np.where(hi == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    t = np.select([(h > 295) | (h < 4), h < 24, h < 40, h < 60, h < 95, h < 170], [5, 3, np.where((hi > 170) & (d > 90), 2, 4), np.where(hi > 150, 2, 4), 0, 1], 5)
+    s = np.bincount(t, weights=d, minlength=8); return int(s.argmax()) if s.max() > n * 6 else 6
 
 
 class Finish:
-    def __init__(s, work):
-        s.out = Path(work) / "ready"; (s.out / "s").mkdir(parents=True, exist_ok=True); s.net = network(Path(work) / "sharpen"); s.note = s.out / "photos.json"
+    def __init__(s, work): s.out = Path(work) / "ready"; (s.out / "s").mkdir(parents=True, exist_ok=True); s.note = s.out / "photos.json"
 
-    @torch.inference_mode()
-    def one(s, i, im, glass=False):
-        im = im.convert("RGB"); W = im.width; cx, cy, r, sure = rim(im, glass)
-        if sure < .55: cx = cy = W / 2; r = W * .46  # no clear rim: the middle of the picture
-        r = min(r, cx + 4, cy + 4, W - cx + 4, W - cy + 4); d = round(2 * r); x, y = round(cx - r), round(cy - r)
-        if x >= 0 and y >= 0 and x + d <= W and y + d <= W: c = im.crop((x, y, x + d, y + d))
-        else: c = im.transform((d, d), Image.Transform.EXTENT, (max(0, x), max(0, y), min(W, x + d), min(W, y + d)), Image.BICUBIC)
-        v = torch.from_numpy(np.asarray(c, dtype=np.float32) / 255).permute(2, 0, 1)[None].contiguous(memory_format=torch.channels_last)
-        c = Image.fromarray((s.net(v)[0].clamp(0, 1).permute(1, 2, 0).numpy() * 255 + .5).astype(np.uint8))
-        c.resize((BIG, BIG), Image.LANCZOS).save(s.out / f"{i}.webp", quality=74, method=6)
-        c = c.resize((SMALL, SMALL), Image.LANCZOS); c.save(s.out / "s" / f"{i}.webp", quality=76, method=6)
-        got = json.loads(s.note.read_text("utf8")) if s.note.exists() else {}
-        got[i] = {"rim": round(sure, 2), "size": round(2 * r / W, 3), "glass": suit(c, i)}; s.note.write_text(json.dumps(got), "utf8"); return got[i]
+    def one(s, i, im):
+        im = im.convert("RGB"); w = im.width; x, y, r, sure = rim(im)
+        if sure < .4: x = y = .5; r = .41  # no clear rim: where it mostly is
+        h = min(r / PLATE, .52); box = [(x - h) * w, (y - h) * w, (x + h) * w, (y + h) * w]; pad = int(max(0, -box[0], -box[1], box[2] - w, box[3] - w)) + 2
+        # a plate a little off the middle: the missing strip of table is its own mirror image
+        a = np.pad(np.asarray(im), ((pad, pad), (pad, pad), (0, 0)), mode="symmetric"); big = clean(daylight(Image.fromarray(a).resize((BIG, BIG), Image.LANCZOS, box=[v + pad for v in box])))
+        little = big.resize((SMALL, SMALL), Image.LANCZOS); big.save(s.out / f"{i}.webp", quality=84, method=6); little.save(s.out / "s" / f"{i}.webp", quality=82, method=6)
+        got = json.loads(s.note.read_text("utf8")) if s.note.exists() else {}; got[i] = {"rim": round(sure, 2), "size": round(2 * r, 3), "tone": tone(little)}; s.note.write_text(json.dumps(got), "utf8"); return got[i]
 
 
 if __name__ == "__main__":
-    from make import HERE, wanted
+    from make import HERE
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("--work", default=str(HERE / "work")); o = a.parse_args()
-    f = Finish(o.work); all_ = wanted(); P = sorted((Path(o.work) / "pictures").glob("*.png"))
-    for p in P: f.one(p.stem, Image.open(p), all_.get(p.stem, {}).get("glass", False))
+    f = Finish(o.work); P = sorted((Path(o.work) / "pictures").glob("*.png"))
+    for p in P: f.one(p.stem, Image.open(p))
     print(len(P), "photos finished")
