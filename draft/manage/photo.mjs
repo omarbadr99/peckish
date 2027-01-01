@@ -1,6 +1,6 @@
 // From a picture to the photo of a meal: finds the round rim of the plate or bowl, cuts the picture a little outside of it, so
-// that the whole plate lies under the glass, and makes the two files the app shows, large and small. photos/finish.py does the same
-// for the photos that come with the app.
+// that the whole plate lies under the glass, makes white white, and writes the two files the app shows, large and small.
+// photos/finish.py does the same for the photos that come with the app.
 /* How much of the photo's width the plate takes up. */
 export const PLATE = .9;
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h || w });
@@ -39,6 +39,17 @@ export function rim(pic) {
 export function place(pic) {
   const W = Math.min(pic.width, pic.height), b = rim(pic), clear = b.s >= .55, x = clear ? b.x : pic.width / 2, y = clear ? b.y : pic.height / 2, e = W / 128;
   return { clear, x, y, r: Math.min(clear ? b.r / PLATE : W * .5, x + e, y + e, pic.width - x + e, pic.height - y + e) };
+}
+
+/* The empty ring of the plate says what white is. Without this a plate can look blue beside the others. The food keeps its own
+   colours, and a plate that isn't white stays as it is. Gives the picture back with where to cut it. */
+export function daylight(pic) {
+  const box = place(pic), S = 128, R = [], B = [], mid = l => l.sort((a, b) => a - b)[l.length >> 1], lim = v => Math.min(1.18, Math.max(.85, v)); if (!box.clear) return { pic, box };
+  const d = cut(pic, box, S).getContext('2d').getImageData(0, 0, S, S).data;
+  for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i += 4) { const q = Math.hypot(x + .5 - S / 2, y + .5 - S / 2) / (S / 2) / PLATE, hi = Math.max(d[i], d[i + 1], d[i + 2]); if (q > .78 && q < .97 && hi > 90 && (hi - Math.min(d[i], d[i + 1], d[i + 2])) / hi < .3) { R.push(d[i] / d[i + 1]); B.push(d[i + 2] / d[i + 1]); } }
+  if (R.length < 300) return { pic, box }; const kr = lim(1.009 / mid(R)), kb = lim(.982 / mid(B)); if (Math.abs(kr - 1) < .01 && Math.abs(kb - 1) < .01) return { pic, box };
+  const k = Math.min(1, 1600 / Math.min(pic.width, pic.height)), cv = canvas(Math.round(pic.width * k), Math.round(pic.height * k)), c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(pic, 0, 0, cv.width, cv.height);
+  const im = c.getImageData(0, 0, cv.width, cv.height), a = im.data; for (let i = 0; i < a.length; i += 4) { a[i] *= kr; a[i + 2] *= kb; } c.putImageData(im, 0, 0); return { pic: cv, box: { clear: true, x: box.x * k, y: box.y * k, r: box.r * k } };
 }
 
 /* A square cut around a circle. */

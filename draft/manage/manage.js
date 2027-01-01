@@ -290,7 +290,7 @@ async function makeOne() {
 }
 async function bring(blob, k) {
   const me = D; let pic; try { pic = await Photo.open(blob); } catch (e) { return toast('This picture could not be opened.'); } if (D !== me) return;
-  const b = Photo.place(pic); D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tone = Photo.tone(pic, D.mk.box); photo(); up();
+  const day = Photo.daylight(pic), b = day.box; pic = day.pic; D.mk = Object.assign(k || { look: null }, { pic, box: { x: b.x, y: b.y, r: b.r }, clear: b.clear }); D.mk.tone = Photo.tone(pic, D.mk.box); photo(); up();
 }
 /* The photo under the glass follows the finger. While it moves one sees it flat, then the glass comes back. */
 function fitting(lens, ball, flat) {
@@ -324,7 +324,7 @@ async function makeAll() {
   for (const id of l) {
     if (job.stop) break; const m = meal(id); if (!m || S.of(id)) { job.done++; continue; } job.name = m.name; const was = $('.run'); if (was && !$('.btn.ghost', was)) was.remove(); progress();
     const x = W.looks.get(id) || drafted(m); let y = null; for (let n = 0; n < 3; n++) { y = await ask(W, x, 7 + n); if (y.error !== 'busy') break; await wait(4000); } if (!y.pic) { end = saysOf(y); break; }
-    try { const pic = await Photo.open(y.pic), b = Photo.place(pic), fl = await Photo.files(pic, b, id); if (!b.clear) odd.push(m.name); await change(id, Object.assign(clone(E.of(id)) || {}, { shot: fl.shot, look: x.look, on: x.on }), '', fl); } catch (e) { end = 'A photo could not be saved.'; break; } job.done++;
+    try { const { pic, box: b } = Photo.daylight(await Photo.open(y.pic)), fl = await Photo.files(pic, b, id); if (!b.clear) odd.push(m.name); await change(id, Object.assign(clone(E.of(id)) || {}, { shot: fl.shot, look: x.look, on: x.on }), '', fl); } catch (e) { end = 'A photo could not be saved.'; break; } job.done++;
   }
   const n = job.done; job = null; look(all()); draw(true); toast(end || (n ? few(n, 'photo') + ' made' + (odd.length ? '. Look at ' + odd.slice(0, 3).join(', ') : '') : 'Stopped'));
 }

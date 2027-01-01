@@ -1013,7 +1013,7 @@ O2-004-4|p|one large slice of toasted sourdough spread with green pesto, topped 
 O2-004-5|p|a round flat golden egg frittata topped like a pizza with red sauce, melted cheese, fresh basil leaves and black olive slices
 O2-004-6|b|one banana split lengthways with creamy Greek yoghurt spooned over it, a teaspoon of nut butter and a few sliced strawberries
 O2-004-7|p|one large slice of toasted sourdough with melted white akkawi cheese and diced turkey on top
-O2-005-1|p|a folded golden pan-fried carrot pancake filled with melted cheese, sliced cherry tomatoes and diced turkey
+O2-005-1|p|one thin golden brown carrot egg pancake folded over in half like a half moon, with melted cheese, sliced cherry tomatoes and diced turkey showing at the open side
 O2-005-2|p|three golden brown pancakes of slightly different sizes in a loose overlapping stack, topped with diced fresh strawberries
 O2-005-3|b|thick creamy oatmeal with soft visible oat flakes, topped with cinnamon-coated apple cubes and a few crushed almonds
 O2-005-4|p|one slice of toasted sourdough topped with lettuce, creamy tuna salad, shredded carrot and sliced pickles
