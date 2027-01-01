@@ -1199,7 +1199,7 @@ f-cashews|s|a small heap of golden roasted cashew nuts
 f-cauliflower|b|golden roasted cauliflower florets with browned edges
 f-cheese|k|four slices of pale yellow cheese, partly overlapping
 f-cheesecake|o|one slice of baked cheesecake with a few fresh berries
-f-cheesemanoushe|p|a round flat manakish flatbread covered with golden melted white cheese, browned in spots
+f-cheesemanoushe|o|one small round flat manakish flatbread covered with melted white cheese, browned in spots, with a narrow golden rim
 f-cherries|s|a heap of fresh dark red cherries with green stems|12
 f-chia|s|a dense pudding of soaked chia seeds in milk, greyish white with dark specks, its surface rough like porridge, topped with fresh mixed berries
 f-chicken|o|one golden brown pan-cooked chicken breast cut into slices, with uneven browning|21
@@ -1239,7 +1239,7 @@ f-empty|p|nothing at all, a completely empty clean plate without any food
 f-escalope|o|one large golden breaded chicken escalope with an uneven crisp crust, a lemon wedge beside it
 f-espresso|m|a small dark espresso with golden brown crema|11
 f-falafel|p|a loose pile of dark golden brown fried falafel with a rough crumbly crust, one broken open and green inside, a small pool of pale tahini sauce at the side
-f-fatteh|b|toasted flatbread pieces and warm chickpeas almost completely covered with thick white garlic yoghurt, a few toasted pine nuts scattered on top
+f-fatteh|b|thick white garlic yoghurt with a loose pile of small toasted flatbread pieces, warm chickpeas and a few toasted pine nuts on one side
 f-fattoush|b|chopped lettuce, tomato, cucumber and radish with small toasted flatbread pieces and a dusting of red sumac
 f-feta|k|white feta cubes with a little olive oil
 f-fig|k|a loose group of fresh fig halves with pink insides beside one whole fig
@@ -1273,7 +1273,7 @@ f-hotchocolate|m|creamy hot chocolate with a thin layer of fine foam
 f-hotdog|o|one hot dog in a soft bun with a line of yellow mustard
 f-hummus|b|a swirl of smooth beige hummus with olive oil and a few chickpeas
 f-icecream|s|three soft scoops of vanilla ice cream, slightly melting at the edges
-f-icedcoffee|g|light brown iced milk coffee with a few ice cubes
+f-icedcoffee|g|light brown iced milk coffee with three large ice cubes floating close together on one side|11
 f-jam|s|red strawberry jam with pieces of fruit
 f-jamtoast|k|one slice of toasted bread spread with red strawberry jam
 f-jello|s|cubes of clear red and orange jelly
@@ -1347,7 +1347,7 @@ f-pomegranate|s|a heap of ruby red pomegranate seeds
 f-popcorn|b|a generous heap of plain white fluffy popcorn|11
 f-porridge|s|smooth creamy pale oat porridge
 f-potato|p|a loose pile of golden roasted potato wedges with browned edges
-f-proteinbar|o|one unwrapped rectangular chocolate coated protein bar cut in half
+f-proteinbar|o|one unwrapped rectangular chocolate coated protein bar
 f-pudding|s|creamy white rice pudding dusted with cinnamon|8
 f-puree|s|smooth orange carrot and sweet potato puree|21
 f-quesadilla|p|three overlapping triangles of a golden crispy pan-toasted quesadilla with melted cheese at the cut edges|12
@@ -1358,7 +1358,7 @@ f-rice|b|plain fluffy steamed white rice with separate grains
 f-riceandveg|b|white rice with cooked carrot cubes, green peas and yellow corn
 f-ricecake|k|three round plain puffed rice cakes, one leaning on the others
 f-ricevermicelli|b|fluffy white rice cooked with many short thin golden brown toasted vermicelli pieces mixed evenly through it
-f-risotto|b|a loose creamy risotto with browned sliced mushrooms
+f-risotto|b|a loose creamy mushroom risotto, the rice bound in its pale creamy sauce, with browned sliced mushrooms mixed in
 f-roastchicken|p|a golden brown oven-roasted chicken leg with crisp skin
 f-rolls|p|a loose pile of golden crispy fried cheese rolls
 f-saladchicken|b|mixed green salad leaves with cherry tomatoes and cucumber slices, sliced golden chicken breast lying across one side
@@ -1373,9 +1373,9 @@ f-scrambled|p|soft creamy scrambled eggs
 f-seaweed|k|a few thin crisp rectangular sheets of dark green roasted seaweed
 f-seeds|s|a mix of green pumpkin seeds and sunflower seeds
 f-shake|g|thick creamy pale vanilla shake with fine foam on top
-f-shakshuka|b|a chunky red tomato and pepper sauce with two eggs poached in it, set whites and bright yellow yolks
+f-shakshuka|b|a chunky red tomato and pepper sauce with three eggs poached in it at uneven distances, set whites and bright yellow yolks
 f-shawarma|p|a generous heap of thin browned shawarma meat strips with sliced onion and parsley
-f-shrimp|p|plenty of pink cooked shrimps with garlic and chopped parsley
+f-shrimp|p|plenty of small pink cooked shrimps with their tails on, heaped loosely, with garlic and chopped parsley|9
 f-smoothie|g|thick pink berry smoothie with a few tiny bubbles on top
 f-smoothiebowl|b|a thick purple berry smoothie topped with banana slices, fresh berries and a little granola
 f-sorbet|s|one scoop of deep pink sorbet and one scoop of yellow sorbet side by side, slightly melting at the edges
@@ -1397,7 +1397,7 @@ f-tea|m|clear amber black tea
 f-toast|k|two thick slices of golden brown toasted bread, one partly over the other
 f-tofu|p|golden brown pan-fried tofu cubes
 f-tomato|o|four slices of ripe red tomato, loosely overlapping
-f-tomatosoup|b|a smooth red tomato soup with a small swirl of cream
+f-tomatosoup|b|a thick smooth red tomato soup with a natural slightly uneven surface
 f-tuna|b|flaked canned tuna, pale beige pink
 f-tunapasta|b|fusilli pasta with flaked tuna and yellow corn in a light creamy white sauce
 f-tunasalad|b|creamy tuna salad with yellow corn and diced onion
@@ -1416,7 +1416,7 @@ f-whey|s|a small heap of fine pale vanilla protein powder
 f-whitebeans|b|white beans in a red tomato sauce
 f-whitepasta|b|penne pasta in a light creamy white sauce
 f-wine|g|deep red wine
-f-wings|p|a loose pile of golden brown roasted chicken wings with crisp skin
+f-wings|p|golden brown roasted chicken wings of different sizes heaped loosely on top of each other, with crisp skin|9
 f-wrap|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with juicy chicken breast pieces, lettuce and tomato
 f-yogurt|s|thick white Greek yoghurt with a soft swirl|11
 f-yogurtfruit|b|thick white yoghurt with pieces of strawberry, kiwi and mango heaped loosely on one side
