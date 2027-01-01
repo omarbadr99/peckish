@@ -4,6 +4,7 @@
   python photos/make.py --only d-kafta,f-rice these, also when they have one already
   python photos/make.py --all                 every one again, for example after a change of style
   python photos/make.py --some 20             the next twenty
+  python photos/make.py --fast                quicker on a server without a graphics card
 
 What to draw stands in draft/manage/looks.txt, and the words that make all photos look alike in draft/manage/photo.json.
 Everything it makes lands in the working folder, not in the app: look at it first, then run keep.py.
@@ -70,7 +71,9 @@ def maker(o, at):
     import torch
     from diffusers import AutoencoderKL, FlowMatchEulerDiscreteScheduler, ZImagePipeline, ZImageTransformer2DModel
     part = lambda kind, name: kind.from_pretrained(o.model, subfolder=name, torch_dtype=torch.bfloat16, low_cpu_mem_usage=True).eval().to(at)
-    return ZImagePipeline(scheduler=FlowMatchEulerDiscreteScheduler.from_pretrained(o.model, subfolder="scheduler"), vae=part(AutoencoderKL, "vae").to(memory_format=torch.channels_last), text_encoder=None, tokenizer=None, transformer=part(ZImageTransformer2DModel, "transformer"))
+    scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(o.model, subfolder="scheduler"); net = part(ZImageTransformer2DModel, "transformer")
+    if o.fast: from fast import fast; fast(net, scheduler, o.work)
+    return ZImagePipeline(scheduler=scheduler, vae=part(AutoencoderKL, "vae").to(memory_format=torch.channels_last), text_encoder=None, tokenizer=None, transformer=net)
 
 
 def pictures(o, work, rows):
@@ -92,6 +95,7 @@ if __name__ == "__main__":
     a.add_argument("--only", help="ids, with commas in between"); a.add_argument("--all", action="store_true", help="also those that have one"); a.add_argument("--some", type=int, help="how many at most")
     a.add_argument("--steps", type=int, default=6, help="8 is what the model is made for; 6 is a quarter quicker and looks the same")
     a.add_argument("--size", type=int, default=640, help="width of the picture; more is finer and takes longer")
+    a.add_argument("--fast", action="store_true", help="without a graphics card: the model made smaller and quicker, see fast.py")
     a.add_argument("--model", default=MODEL, help="a folder, if you have the model already"); a.add_argument("--work", default=str(HERE / "work"))
     a.add_argument("--step", choices=["words", "pictures"], help=argparse.SUPPRESS)
     o = a.parse_args(); work = Path(o.work).resolve(); list_ = work / "now.json"
@@ -103,5 +107,5 @@ if __name__ == "__main__":
     list_.write_text(json.dumps(rows), "utf8"); print(len(rows), "to make", flush=True)
     # each step in a program of its own, so that the memory of the first is free again for the second
     for step in ("words", "pictures"):
-        if subprocess.run([sys.executable, __file__, "--step", step, "--model", o.model, "--work", str(work), "--steps", str(o.steps), "--size", str(o.size)]).returncode: sys.exit(step + " stopped")
+        if subprocess.run([sys.executable, __file__, "--step", step, "--model", o.model, "--work", str(work), "--steps", str(o.steps), "--size", str(o.size)] + ["--fast"] * o.fast).returncode: sys.exit(step + " stopped")
     subprocess.run([sys.executable, str(HERE / "sheet.py"), "--work", str(work), "--only", ",".join(r["id"] for r in rows)])

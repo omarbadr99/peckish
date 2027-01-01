@@ -24,7 +24,7 @@ To describe a dish, read the whole recipe first, not only its name. Then say wha
 
 ## Making many at once
 
-You need Python 3.10 or later and 16 GB of memory. The first run fetches the model, about 20 GB. A graphics card is used if there is one, but that hasn't been tried yet. Without one it is slow: a server with four recent processor cores needed about 40 seconds for each photo, and that was with a version of the model made smaller for it.
+You need Python 3.10 or later and 16 GB of memory. The first run fetches the model, about 20 GB. A graphics card is used if there is one, but that hasn't been tried yet. Without one it is slow. On a Linux server with a recent processor (AVX-512 with bf16) and `g++`, add `--fast`: the model is made smaller first, and four cores then need about 45 seconds for each photo. The photos in the app were made that way.
 
 ```sh
 python -m venv photos/work/env && . photos/work/env/bin/activate
@@ -48,6 +48,7 @@ A meal without a photo shows plain glass, never the photo of something similar.
 | File | What it does |
 |---|---|
 | `make.py` | Reads the descriptions, has the model draw them and hands each picture to `finish.py` |
+| `fast.py`, `fast.cpp` | Make the model smaller and quicker for a processor: eight bits instead of sixteen |
 | `finish.py` | Finds the plate and cuts with the same margin everywhere, makes white white, writes 640 px and 192 px, picks the tone of its card |
 | `sheet.py` | Puts finished photos side by side, to look through |
 | `keep.py` | Copies them into `draft/photos/` and notes their tone in `cookbook/photos.json` |
