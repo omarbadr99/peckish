@@ -1,7 +1,7 @@
 // What makes a meal of the collection: its numbers, worked out from the ingredient lines where a recipe leaves them out, which
 // foods are in it, and its row, the form in which the app gets it. cookbook/meals.mjs builds the collection with this, the page to
 // manage meals (manage.js) uses it while someone types, and the server (api/meals.mjs) to check what it is sent.
-import { readLine, unknown } from './foods.mjs';
+import { isOther, readLine, unknown } from './foods.mjs';
 
 export const FILL = ['Low', 'Medium', 'High'];
 
@@ -18,12 +18,10 @@ const SAYS = { Beef: /\blahmeh\b|with meat/i, Spicy: /\bchil(?:l)?i\b|spicy|caye
 /* A meal with one of these in it isn't vegetarian, whatever its label says. Neither is jello, which is made with gelatine. */
 const MEATS = ['Chicken', 'Beef', 'Fish', 'Shrimp', 'Turkey', 'Tuna', 'Salmon'].reduce((a, x) => a | 1 << FIND.findIndex(f => f[0] === x), 0), GELATINE = /\bjell?o\b|gelatin/i;
 
-/* "Choose one": only the first line under it counts. */
-const one = t => /choose (?:one|only one)|pick one|one of/i.test(t);
 /* The ingredient lines of a meal, read: m = { ingredients: [[title, [lines]]], serves }. For one portion. */
 export function readMeal(m) {
   const sum = { k: 0, p: 0, f: 0, c: 0, b: 0 }, rows = [];
-  for (const [title, lines] of m.ingredients) for (const l of one(title) ? lines.slice(0, 1) : lines) for (const x of readLine(l)) {
+  for (const [title, lines] of m.ingredients) for (const l of lines.filter((_, i) => !isOther(title, lines, i))) for (const x of readLine(l)) {
     const q = x.g / 100 / (m.serves || 1); rows.push({ id: x.food.id, g: x.g / (m.serves || 1), k: x.food.k * q });
     for (const n of 'kpfcb') sum[n] += x.food[n] * q;
   }
@@ -32,7 +30,7 @@ export function readMeal(m) {
 /* The same line by line, for the page to manage meals: what each one adds, and the foods in it that nothing is known about. other: it
    is another choice for the one before it, so it doesn't count. */
 export const perLine = (ingredients, serves) => ingredients.flatMap(([title, lines]) => lines.map((line, i) => {
-  const l = readLine(line), sum = n => l.reduce((a, x) => a + x.food[n] * x.g / 100, 0) / (serves || 1); return { line, other: i > 0 && one(title), k: sum('k'), p: sum('p'), foods: l.map(x => ({ id: x.food.id, words: x.words, g: x.g / (serves || 1) })), unknown: unknown(line) };
+  const l = readLine(line), sum = n => l.reduce((a, x) => a + x.food[n] * x.g / 100, 0) / (serves || 1); return { line, other: isOther(title, lines, i), k: sum('k'), p: sum('p'), foods: l.map(x => ({ id: x.food.id, words: x.words, g: x.g / (serves || 1) })), unknown: unknown(line) };
 }));
 
 /* Do the numbers of a meal go together? far: the calories its ingredients come to, if that is far from what it says. made: the

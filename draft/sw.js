@@ -4,21 +4,23 @@
    pwa/build.mjs writes the list: run it after any change to the app's files. */
 const FILES = {
   'ai.js': '505cae6790',
-  'app.js': 'd1b2c9a6ee',
+  'app.js': '46b30216c7',
   'cookbook.js': 'e7a55d4d4b',
-  'data.js': '29c18c5d1c',
+  'data.js': '5b12b25b90',
   'dish.js': '0ff12adf91',
   'edits.js': '5ae5c67aba',
+  'fit.js': 'f680d4b821',
   'fonts/geist-latin-ext.woff2': 'e97e0db858',
   'fonts/geist-latin.woff2': '3e202996e4',
   'foods.js': '5590a177a2',
   'globe.js': '891984763a',
   'icons/icon-192.png': '75222e13e9',
-  './': '893f0d90ba',
+  './': 'ea70bcffcb',
   'keep.js': '21fe338914',
-  'meals.js': '80e9dad9ac',
+  'larder.js': 'e979bb6d1f',
+  'meals.js': 'f7232d6a33',
   'photos.js': '5dc32d58db',
-  'plan.js': '30b6bee324',
+  'plan.js': '90e7035ba1',
   'shots.js': '2317a37758',
 };
 

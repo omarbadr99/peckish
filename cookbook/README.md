@@ -11,7 +11,7 @@ There are two kinds of recipes. The family's own ones (`recipes.json`) are worke
 | `ingredients.json` | One line per ingredient: what it is, how it is weighed, nutrition per 100 g, and where that came from |
 | `recipes.json` | Every family recipe: ingredients with amounts and roles, steps, Rhea's portion, swaps |
 | `lib.mjs` | Unit maths and the rules both scripts share |
-| `check.mjs` | Checks everything and writes `REPORT.md`: errors, warnings, and each recipe's portion for Omar and Ruba |
+| `check.mjs` | Checks everything and writes `REPORT.md`: errors, warnings, and what each recipe is adjusted to for Omar and Ruba |
 | `meals.json` | The collection: every meal with its ingredient lines, steps and numbers per portion |
 | `meals.mjs` | Turns the collection into `draft/meals.js`: numbers it leaves out, filters |
 | `photos.json`, `photos.mjs` | Which tone goes with which photo, and the app's list of photos (`draft/photos.js`) |
@@ -20,7 +20,7 @@ There are two kinds of recipes. The family's own ones (`recipes.json`) are worke
 | `REPORT.md` | The latest check (generated) |
 | `AUDIT.md` | The one-time audit of the old numbers, 25 December 2026 |
 
-Two parts are shared with the meal manager and stand in `draft/manage/`: `foods.mjs` reads one written ingredient line and says which food it is and how many grams, and `meal.mjs` works out a meal's numbers from its lines and checks them. So a meal typed in on a phone is worked out exactly like one in these files.
+Two parts are shared with the app and its meal manager: `draft/larder.js` reads one written ingredient line and says which food it is and how many grams, and `draft/manage/meal.mjs` works out a meal's numbers from its lines and checks them. So a meal typed in on a phone is worked out exactly like one in these files.
 
 ## Commands
 
@@ -61,16 +61,16 @@ Find the food in [USDA FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy o
 
 Copy a recipe in `recipes.json` and change it. Each ingredient line is `{ "ing": id, "qty": amount, "unit": the ingredient's unit, "role": … }`:
 
-| Role | Meaning | Scaled per person? |
-|---|---|---|
-| `P` | Protein | Yes |
-| `C` | Carb | Yes |
-| `V` | Vegetables | No |
-| `F` | Fat | No |
-| `X` | Extras | No |
-| `S` | Seasoning, added after Rhea's portion is taken out | No |
+| Role | Meaning |
+|---|---|
+| `P` | Protein |
+| `C` | Carb |
+| `V` | Vegetables |
+| `F` | Fat |
+| `X` | Extras |
+| `S` | Seasoning, added after Rhea's portion is taken out |
 
-Write amounts for one average portion. The app scales the `P` and `C` lines to each person's meal target. If the check warns that a portion misses its target by more than 10%, the fixed lines are too big or too small for that meal.
+Write amounts for one average portion. The app never multiplies a recipe: `draft/fit.js` changes its ingredients until the plate has the calories and the protein somebody has for that meal, for example 2 whole eggs and 3 egg whites, less oil and one more slice of bread. If the check warns that a plate misses its goal, the recipe has too little in it that can be changed.
 
 Put `{ "rhea": true }` in `steps` where Rhea's portion comes out, and fill `rhea` with what Rhea gets and its texture. Leave `rhea` as `null` if the meal isn't for Rhea.
 

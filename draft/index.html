@@ -61,10 +61,16 @@ claude-share{--claude-height:36px;--claude-radius:999px}
 .next-main h3{font-size:23px;font-weight:500;letter-spacing:-.015em;line-height:1.15;margin:4px 0 6px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--soft)}
 .thumb{width:92px;height:92px;display:block}
-.portions{display:grid;gap:6px;font-size:14px}
+.portions{display:grid;gap:8px;font-size:15px}
 .portions div{display:flex;align-items:center;gap:8px}
 .portions i{width:10px;height:10px;border-radius:50%;flex:none}
-.portions span{flex:1}
+.portions span{flex:1;min-width:0}
+.portions div{align-items:flex-start}
+.portions i{margin-top:6px}
+.portions b{font-weight:500;text-align:right}
+.portions small{display:block;font-size:13px;font-weight:400;line-height:1.35;color:var(--soft)}
+.portions div+div{padding-top:8px;border-top:1px solid var(--line)}
+.next-has{margin-top:6px;font-size:14px;line-height:1.35}
 .row{display:flex;gap:10px;align-items:center}
 .btn{min-height:52px;border-radius:999px;padding:0 22px;font-weight:500;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .16s var(--ease),filter .2s}
 a.btn{color:inherit;text-decoration:none}
@@ -117,15 +123,33 @@ body.keys .sheet{bottom:var(--keys,0px);max-height:calc(100dvh - var(--keys,0px)
 .ing{list-style:none;margin:0;padding:0}
 .ing li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ing li b{font-weight:500;text-align:right}
-.ing li small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.ing li small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.ing li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.ing li.or{padding:0 0 11px;color:var(--soft);font-size:14px}
+.ing li:has(+.or){border-bottom:0;padding-bottom:4px}
+/* a plate that can be changed: each line has its own − and + */
+.ing.mix li{align-items:center;min-height:54px;padding:7px 0}
+.ing.mix li.or{min-height:0;padding:0 0 11px}
+.ing.mix li.lead>span:first-child{font-weight:500}
+.ing li.none>span:first-child,.ing li.none output{color:var(--faint)}
+.st{display:flex;align-items:center;gap:2px}
+.st button{position:relative;width:38px;height:38px;flex:none;border-radius:50%;background:var(--chip);font-size:19px;line-height:1;transition:transform .16s var(--ease)}
+.st button::before{content:"";position:absolute;inset:-6px -2px}
+.st button:active{transform:scale(.92)}
+.st button:disabled{opacity:.35}
+.st output{min-width:68px;text-align:center;font-weight:500;white-space:nowrap}
+.chip.plus::before{content:"+ ";font-weight:400;color:var(--soft)}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:13px;font-weight:500}
 .steps li.rhea{background:light-dark(#f2f8ee,#16200f);border-radius:16px;padding:12px;margin:0 -12px}
 .steps li.rhea::before{background:var(--lime);color:var(--limeInk)}
 .pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--chip);font-size:12px;color:var(--soft);white-space:nowrap}
-.sheet-actions{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:20px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 24%);display:flex;flex-wrap:wrap;gap:10px}
-.sheet-actions .btn{white-space:nowrap;padding:0 18px}
+.sheet-actions{position:sticky;z-index:2;bottom:calc(-24px - env(safe-area-inset-bottom));margin:20px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 24%);display:flex;flex-wrap:wrap;gap:10px}
+.sheet-actions .btn{white-space:nowrap;padding:0 16px}
+.btn svg{flex:none}
+@media (max-width:374px){.sheet-actions{gap:6px}.sheet-actions .btn{padding:0 12px}}
+@media (max-width:344px){.sheet-actions .btn{padding:0 10px;font-size:15px}.sheet-actions .btn:not(.round) svg{display:none}}
 .sheet-actions .btn.round{padding:0}
 .mini{min-height:36px;margin:-9px 0;padding:0 14px;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:500;transition:transform .16s var(--ease)}
 .mini:active{transform:scale(.95)}
@@ -228,6 +252,7 @@ button.food:active::before{opacity:.16}
 .fam-avg li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px}
 .fam-avg i{width:10px;height:10px;border-radius:50%}
 .note{font-size:13px;color:var(--faint)}
+.steps+.note{margin-top:18px}
 
 /* recipes */
 .search{width:100%;min-height:48px;border-radius:16px;border:0;background:var(--chip);padding:0 16px;font-size:16px}
@@ -248,8 +273,25 @@ button.food:active::before{opacity:.16}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
 .field.col{flex-direction:column;align-items:stretch}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:40px;height:40px;border-radius:50%;background:var(--chip);font-size:20px;line-height:1}
+.step button{width:40px;height:40px;flex:none;border-radius:50%;background:var(--chip);font-size:20px;line-height:1}
 .step output{min-width:96px;text-align:center;font-weight:500}
+/* goals for each meal: a row opens to its two steppers */
+.aims{display:flex;justify-content:space-between;gap:8px}
+.aims .step{gap:2px}
+.aims .step output{min-width:72px;font-size:17px;line-height:1.15}
+.aims .step small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+@media (max-width:344px){.step output{min-width:76px}.aims .step{gap:0}.aims .step button{width:36px;height:36px}.aims .step output{min-width:60px}}
+.goals{list-style:none;margin:0;padding:0}
+.goals li{border-bottom:1px solid var(--line)}
+.goals li>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left}
+.goals li>button span{flex:1}
+.goals li>button b{font-weight:500}
+.goals li>button::after{content:"+";width:16px;text-align:center;font-size:20px;font-weight:300;color:var(--soft)}
+.goals li>button[aria-expanded=true]::after{content:"–"}
+.goals .aims{padding:2px 0 14px}
+.goals .note{padding-bottom:14px;margin-top:-4px}
+.note button,.p-aim button{color:inherit;text-decoration:underline;text-underline-offset:3px;position:relative}
+.note button::before,.p-aim button::before{content:"";position:absolute;inset:-12px -6px}
 .pals{display:flex;flex-wrap:wrap;gap:8px}
 .pal{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .pal[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -302,7 +344,7 @@ h2 em,h3 em{color:light-dark(var(--i),var(--g))}
 .dk-mac span{flex:1;font-size:13px;line-height:1.25;color:light-dark(color-mix(in srgb,var(--i) 60%,var(--ink)),var(--soft))}
 .dk-mac b{display:block;font-size:22px;font-weight:400;letter-spacing:-.025em;color:var(--ink)}
 .dk-mac b small{font-size:14px;margin-left:1px}
-.dk-more{font-size:13px;line-height:1.35;color:light-dark(color-mix(in srgb,var(--i) 60%,var(--ink)),var(--soft))}
+.dk-more{font-size:13px;line-height:1.35;text-wrap:balance;color:light-dark(color-mix(in srgb,var(--i) 60%,var(--ink)),var(--soft))}
 .dk-up{display:grid;justify-items:center;min-height:44px;margin-top:2px;padding:0 26px;font-size:13px;font-weight:500;line-height:1;align-content:center;color:light-dark(var(--i),var(--g));touch-action:none}
 .dk-kid{position:absolute;top:21px;left:22px;font-size:13px;line-height:18px;color:light-dark(color-mix(in srgb,var(--i) 70%,var(--ink)),var(--soft))}
 .dk-x{position:absolute;top:8px;right:8px;color:light-dark(color-mix(in srgb,var(--i) 60%,transparent),var(--soft));touch-action:none}
@@ -366,7 +408,8 @@ h2 em,h3 em{color:light-dark(var(--i),var(--g))}
 .chip:disabled{opacity:.45}
 .chip.no{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--soft);text-decoration:line-through;text-decoration-thickness:1.5px}
 #fOwn{margin-top:14px}
-#fPlate{margin-top:12px}
+#fGoal .seg{margin-bottom:12px}
+#fGoal .note{margin-top:10px}
 
 /* a meal's page */
 .p-top{display:grid;justify-items:center;padding:10px 0 18px}
@@ -378,6 +421,24 @@ h2 em,h3 em{color:light-dark(var(--i),var(--g))}
 .p-meal .dk-mac span{color:var(--soft)}
 .p-meal .field{margin-top:6px}
 .p-why{margin-top:4px;color:var(--soft);text-wrap:pretty}
+/* whether a plate fits the goal for that meal */
+.p-aim{margin:0;text-align:center;font-size:15px;line-height:1.45;text-wrap:balance}
+.p-aim small{display:block;font-size:14px;color:var(--soft)}
+.p-aim.ok{color:light-dark(#3c7a14,#a4dd74)}
+.p-aim svg{display:inline;margin:0 5px -3px 0}
+.p-aim button{color:var(--soft)}
+.p-meal .aims{max-width:336px;margin:14px auto 0}
+.p-meal .p-goal{margin:10px 0 0;text-align:center}
+.p-fit{justify-content:center;margin:14px 0 0}
+/* everyone's plate at a glance, then what to cook */
+.p-who{list-style:none;margin:14px 0 0;padding:0}
+.p-who li{border-bottom:1px solid var(--line)}
+.p-who button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;padding:11px 0;text-align:left;font-size:15px}
+.p-who i{width:10px;height:10px;margin-top:6px;border-radius:50%}
+.p-who b{display:block;font-weight:500}
+.p-who small{display:block;font-size:13px;line-height:1.35;color:var(--soft)}
+.p-who .num{text-align:right}
+.fd-gap{height:14px}
 .p-kid{margin:16px 0 8px;padding:14px 16px;border-radius:20px;background:light-dark(#f2f8ee,#16200f);font-size:15px}
 .p-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .p-days button{display:grid;gap:1px;padding:7px 0 8px;border-radius:14px;font-size:16px;font-weight:500;transition:background .2s,color .2s}
@@ -464,7 +525,7 @@ button.chat-title{justify-self:center;min-height:44px;align-content:center;paddi
 button.chat-title:active{transform:scale(.97)}
 .chat-title small{font-size:13px;opacity:.75}
 .msgs{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px 16px 18px;display:flex;flex-direction:column;gap:10px;--fade:linear-gradient(transparent,#000 8px,#000 calc(100% - 18px),transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
-.msg{max-width:86%;padding:12px 15px;border-radius:22px;font-size:16px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{max-width:86%;padding:12px 15px;border-radius:22px;font-size:16px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty}
 .msg.ai{align-self:flex-start;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#121212;border-bottom-left-radius:8px}
 .msg.me{align-self:flex-end;background:rgba(18,18,18,.86);color:#fff;border-bottom-right-radius:8px}
 .chat.dark .msg.me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
@@ -615,6 +676,8 @@ body.chat-open .inst,body.page-open .inst{visibility:hidden}
 <script src="edits.js"></script>
 <script src="cookbook.js"></script>
 <script src="data.js"></script>
+<script src="larder.js"></script>
+<script src="fit.js"></script>
 <script src="dish.js"></script>
 <script src="keep.js"></script>
 <script src="photos.js"></script>

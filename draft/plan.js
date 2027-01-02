@@ -1,8 +1,8 @@
 /* Peckish, planning the week: the collection of meals (meals.js), the cards to swipe, their filters, a meal's own page and the
    week itself. Plan(app) takes what it needs from app.js and gives back what app.js shows and calls. The styles are in index.html.
 
-   A meal in the plan is an entry like any other, with a few more fields: via 'week', r its id in the collection, fac how many
-   portions, and t its minutes. Its photo is found by that id, so it can be shown before the collection has loaded. */
+   A meal in the plan is an entry like any other, with a few more fields: via 'week', r its id in the collection, mix the amounts on
+   the plate (fit.js), and t its minutes. Its photo is found by that id, so it can be shown before the collection has loaded. */
 window.Plan = app => {
 const { $, $$, esc, nf, cap, few, plain, uid, hash, later, addDays, dateOf, weekStart, EASE, reduce, MEMBERS, SLOT, ICON, prof, ents, dayRec, goals, hush, save, toast, openSheet, closeSheet, layer, unlayer, dayText, putBack, logPlanned } = app;
 const S = () => app.state(), NOW = () => app.today(), B = window.Book, E = window.Edits, sheet = $('#sheet');
@@ -45,60 +45,106 @@ const never = id => { const n = prof(S().me).never; return n && n[id] != null ? 
 function setNever(id, on) { const p = prof(S().me), n = Object.assign({}, p.never); if (on === hid.has(id)) delete n[id]; else n[id] = on ? 1 : 0; p.never = n; }
 const nevers = () => (ready() ? all.filter(o => never(o.id)) : []);
 
-/* ───────── Portions ─────────
-   Everyone eats the same meal in their own amount. A plate is how many portions someone gets: worked out from their calorie goal
-   and from what meals of that kind usually have, or set by hand. Calories and protein always say what is on that person's plate. */
-const USUAL = { b: 330, l: 500, d: 343, s: 100 };
-const quarter = v => Math.max(.5, Math.min(4, Math.round(v * 4) / 4));
-const plateOf = (m, slot) => { const p = prof(m); return p.baby ? .25 : (p.plate && p.plate[slot]) || (slot === 's' || !USUAL[slot] ? 1 : quarter(B.mealTarget(p, slot) / USUAL[slot])); };
-const portions = x => few(x) + (x > 1 ? ' portions' : ' portion');
-/* Why a plate isn't one portion, in a line: what one has, and whose goal made it more or less. */
-const whyPlate = (m, slot, x, k) => { const p = prof(m); return hush(m) ? 'One portion is the recipe as it is written.' : 'One portion is ' + nf(k) + ' kcal.' + ((p.plate && p.plate[slot]) || x !== plateOf(m, slot) ? '' : ' ' + few(x) + ' fits ' + (m === S().me ? 'your' : esc(p.name) + '’s') + ' ' + nf(p.target) + ' kcal a day.'); };
-/* Steps are never rewritten, so an amount in them is the one for one portion. */
-const counted = l => l.some(s => /[\d¼½¾⅓⅔]\s*(g|kg|ml|l|cups?|tbsp|tsp|tablespoons?|teaspoons?|slices?|pieces?|scoops?|eggs?|cans?|loaf|loaves)\b/i.test(s));
-const times = (o, x) => ({ k: x === 1 ? o.k : Math.round(o.k * x / 5) * 5, p: Math.round(o.p * x), f: Math.round(o.f * x), c: Math.round(o.c * x), b: Math.round(o.b * x) });
+/* ───────── Plates ─────────
+   Everyone eats the same meal, adjusted to them: their calories and protein for that time of day decide how much of each ingredient
+   is on their plate (fit.js), and every amount can be changed by hand. Snacks and sauces are taken as they are written. */
+const Fit = window.Fit, goalOf = (m, slot) => B.mealGoal(prof(m), slot), times = (o, x) => ({ k: x === 1 ? o.k : Math.round(o.k * x / 5) * 5, p: Math.round(o.p * x), f: Math.round(o.f * x), c: Math.round(o.c * x), b: Math.round(o.b * x) });
+const portions = x => few(x) + (x > 1 ? ' portions' : ' portion'), lower = s => s.charAt(0).toLowerCase() + s.slice(1), fiveOf = n => ({ k: n.k, p: n.p, f: n.f, c: n.c, b: n.b });
+/* A recipe of the family's own cookbook, as if it were a meal of the collection. What fit.js reads is the recipe itself, its src. */
+const homely = new Map();
+function home(r) {
+  let M = homely.get(r.id); if (M && M.src === r) return M;
+  M = Object.assign({ src: r, id: r.id, n: r.n, sub: '', slots: r.m, est: 0, serves: 0, t: r.t, from: 'Other', dish: r.dish, fl: 0, ing: [], steps: r.steps, tips: [], baby: [r.rhea ? 1 : 0], ti: look(r).ti }, Fit.sum(r, {})); homely.set(r.id, M); return M;
+}
+const src = M => M.src || M, recipe = id => meal(id) || (B.RECIPES[id] ? home(B.RECIPES[id]) : null);
+/* What nobody here wants is never added to a plate: what the filters leave out, and what somebody's preferences are against. */
+function unwanted(M, m) {
+  const decks = MEMBERS.map(x => prof(x).deck).filter(Boolean), against = (prof(m).prefs || []).map(x => x.t).filter(t => /\b(?:no|not|never|without|avoids?|hates?|dislikes?|allerg\w+|intoleran\w+|don.t|doesn.t|can.t|free|vegetarian|vegan)\b/i.test(t));
+  return Fit.unwanted(decks.flatMap(d => d.out || []).concat(against, M.fl & 2 && decks.some(d => Object.values(d).some(f => f && f.quick && f.quick.includes('veg'))) ? 'vegetarian' : []));
+}
+/* The plate that fits somebody. */
+const plate = (M, m, slot) => Fit.usual(src(M), goalOf(m, slot), slot, unwanted(M, m));
+/* Puts a plate into an entry: the one someone decided on, or the one that fits. */
+const serve = (e, M, m, z) => Object.assign(e, Fit.entry(src(M), z || plate(M, m, e.slot), z || e.slot === 's' ? null : goalOf(m, e.slot)));
+/* The plate for other calories than usual, like a bigger lunch after no breakfast. Without a word about protein, it keeps its share. */
+function plateFor(M, m, slot, k, p) { const g = goalOf(m, slot); return Fit.best(src(M), { k, p: p == null ? Math.round(g.p * k / Math.max(1, g.k)) : p }, unwanted(M, m)); }
 
 /* What a baby gets of it: that part comes out before salt, spices and sauce. */
 function forBaby(o) {
   const [ok, cook, offer, off, ask, scoop, soft] = o.baby, bare = t => t.replace(/\s*\([^)]*\)/g, '');
   if (!ok) return { ok, text: 'Nothing in this one suits a baby as it is written. Plan something else for ' + prof('rhea').name + '.' };
+  if (o.src) { const r = o.src.rhea; return { ok, n: cap(r[1].split(/,? before|\. | until/)[0]), text: r[1] + '. ' + r[2] + '.' }; }
   return {
     ok, n: cap(bare([cook && (soft ? 'soft ' : 'plain ') + cook, offer].filter(Boolean).join(', '))) || 'A part of it',
     text: [scoop ? 'Scoop out a portion before adding salt, stock or spices, then blend or mash it.' : '', cook ? 'Cook some ' + cook + (soft ? ' until very soft.' : ' plain, before any salt, spices or sauce, then mash it or cut it into finger-size strips.') : '', offer ? 'Offer some ' + offer + '.' : '', off ? 'Leave out ' + off + '.' : '', ask ? 'Ask your paediatrician before offering ' + ask + '.' : ''].filter(Boolean).join(' '),
   };
 }
-/* A meal as an entry in someone's plan, or null when it has nothing for them. */
-function make(m, o, slot, x, st, via) {
-  const e = { id: uid(), slot, r: o.id, st: st || 'planned', via: via || 'week', t: o.t };
-  if (prof(m).baby) { const z = forBaby(o); return z.ok ? Object.assign(e, { n: z.n, baby: 1 }, times(o, .25)) : null; }
-  x = quarter(x || plateOf(m, slot)); return Object.assign(e, { n: o.n, q: portions(x), fac: x }, times(o, x));
+/* Does a part of the recipe belong to that? */
+function babyPart(M) {
+  const t = ' ' + plain(M.src ? (M.src.rhea || ['', ''])[1].split(/ before | no /i)[0] : M.baby.slice(1, 3).filter(Boolean).join(' ').replace(/\([^)]*\)/g, ' ')).replace(/[^\p{L}]+/gu, ' ').split(' ').map(root).join(' ') + ' ';
+  const other = /^(?:cook|plain|fresh|whole|boil|light|extra|large|small|medium|lean|dry|raw|chop|dice|slice|mince|grill|sweet|soft|mash|greek|piece|strip|with|and|or)/;
+  return p => p.role !== 'x' && (p.name || Fit.split(p.text)[1]).replace(/\([^)]*\)|,.*$/g, ' ').split(/[^\p{L}]+/u).map(root).some(w => w.length > 2 && !other.test(w) && t.includes(' ' + w + ' '));
 }
-/* A recipe in words, for this many portions. */
-function written(o, x) {
-  const X = window.MEALS, text = (o.n + ' ' + o.ing.flatMap(g => g[1]).concat(o.steps).join(' ')).toLowerCase(), q = text.includes('see marinades') && X.marinades.find(y => y.name === marinadeOf(text));
-  return { ingredients: o.ing.flatMap(([t, ls]) => ls.map(l => (t ? t + ': ' : '') + sized(l, o.serves ? 1 : x))), amounts_make: o.serves ? portions(o.serves) : undefined, marinade: q ? q.text : undefined, steps: o.steps, tips: o.tips.length ? o.tips : undefined };
+/* A meal as an entry in someone's plan, or null when it has nothing for them. z: their plate, when they decided on it themselves. */
+function make(m, o, slot, z, st, via) {
+  const M = o.i ? home(o) : o, e = { id: uid(), slot, r: M.id, n: M.n, st: st || 'planned', via: via || 'week', t: M.t };
+  if (prof(m).baby) { const y = forBaby(M); return y.ok ? Object.assign(e, { n: y.n, baby: 1 }, M.src ? fiveOf(B.portion(M.src, { baby: true })) : times(M, .25)) : null; }
+  return M.slots === 'x' ? Object.assign(e, { q: '1 portion' }, times(M, 1)) : serve(e, M, m, z);
 }
-/* The same entry with another number of portions. */
-function resize(e, x) { const o = meal(e.r); if (!o || e.baby) return e; x = quarter(x); return Object.assign(e, { q: portions(x), fac: x }, times(o, x)); }
+/* Planned meals were made for a goal. When that changes, or the recipe, or what nobody wants, they are adjusted again: from today on,
+   and only where nobody set the amounts by hand. The ones from before only came in portions: those the app had sized are adjusted, a size that
+   somebody chose stays, in amounts. Says whether anything changed. */
+const USUAL = { b: 330, l: 500, d: 343, s: 100 }, wasPlate = (m, slot) => { const p = prof(m); return (p.plate && p.plate[slot]) || (slot === 's' ? 1 : Math.max(.5, Math.min(4, Math.round(goalOf(m, slot).k / USUAL[slot] * 4) / 4))); };
+function refit() {
+  let any = false;
+  Object.keys(S().days).forEach(iso => { if (iso >= NOW()) MEMBERS.forEach(m => { if (!prof(m).baby) ents(iso, m).forEach(e => {
+    const M = e.st === 'planned' && !e.baby && e.r ? recipe(e.r) : null; if (!M || M.slots === 'x') return; const g = goalOf(m, e.slot);
+    if (e.mix && !e.fit) return; const o = src(M), z = e.mix || (M.src ? !e.fac : !e.fac || e.fac === wasPlate(m, e.slot)) ? plate(M, m, e.slot) : null, n = z && Fit.sum(o, z);
+    if (e.mix && e.fit[0] === g.k && e.fit[1] === g.p && e.mix.of === Fit.partsOf(o).length && n.k === e.k && n.p === e.p && Fit.same(o, Fit.kept(o, e), z)) return;
+    serve(e, M, m, z ? null : Fit.kept(o, e)); any = true;
+  }); }); });
+  return any;
+}
+/* Steps are never rewritten, so an amount in them is the recipe's own. */
+const counted = l => l.some(s => /[\d¼½¾⅓⅔]\s*(g|kg|ml|l|cups?|tbsp|tsp|tablespoons?|teaspoons?|slices?|pieces?|scoops?|eggs?|cans?|loaf|loaves)\b/i.test(s));
+/* A recipe in words, with the amounts on this plate. */
+function written(M, z) {
+  const X = window.MEALS, text = M.src ? '' : (M.n + ' ' + M.ing.flatMap(g => g[1]).concat(M.steps).join(' ')).toLowerCase(), q = text.includes('see marinades') && X.marinades.find(y => y.name === marinadeOf(text));
+  return {
+    ingredients: Fit.rows(src(M), z).map(r => (r.title && !r.add ? r.title + ': ' : '') + [r.none ? 'no' : r.t, r.n].filter(Boolean).join(' ') + (r.was ? ' (' + r.was + ' in the recipe)' : r.add ? ' (added)' : '')), amounts_make: M.serves ? portions(M.serves) : undefined, this_plate: M.serves ? Fit.brief(M, z) : undefined,
+    marinade: q ? q.text : undefined, steps: M.steps.filter(s => s !== '@rhea').map(s => (M.src ? s.replace('|', ', about ') + (s.includes('|') ? ' min' : '') : s)), tips: M.tips.length ? M.tips : undefined,
+  };
+}
 
-/* An amount in a recipe, for x portions. Weights are rounded to 5, cups and spoons to quarters and thirds, whole things to halves. */
-const PART = [[0, ''], [.25, '¼'], [1 / 3, '⅓'], [.5, '½'], [2 / 3, '⅔'], [.75, '¾'], [1, '']], SIGN = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3 };
-const NUMBER = /(?<![\w.,\/½¼¾⅓⅔]|-in-)(?<!Option )(\d+\s\d\/\d|\d+\/\d|\d+[½¼¾⅓⅔]|\d+(?:[.,]\d+)?|[½¼¾⅓⅔])(?=(\s?(?:g|ml|kg|l|cl|dl)\b)|[\s)\-–,.]|$)(?!\s*(?:kcal|%|spices|on each|each\b)|-in-)/g;
-const SPOON = /^\s(?:(?:heaped|level|large|small|full)\s)?(?:cup|tablespoon|teaspoon|tbsp|tsp|scoop|can|sachet|kilo|handful|container|litre|pack)/i;
-const THING = /^(\s(?:[a-z-]+\s){0,2}?)(cup|tablespoon|teaspoon|scoop|sachet|can|container|slice|clove|egg|piece|onion|cucumber|carrot|zucchini|pepper|toast|cake|cracker|tortilla|banana|apple|avocado|mushroom|olive|strip|fillet|wrap|bun|peach|tomato|potato|pack|date|leaf|shell|patty|sheet|bag|breast|bread)(e?s)?\b(?!\s(?:slice|sauce|paste|puree|juice|soup|clove|leaf|leaves|cake|toast|cracker|bread|stick|strip|wedge|powder|broth)s?\b)/i;
-const valueOf = t => { const f = SIGN[t.slice(-1)], m = t.match(/^(?:(\d+)\s)?(\d+)\/(\d+)$/); return f ? (parseFloat(t) || 0) + f : m ? (Number(m[1]) || 0) + m[2] / m[3] : parseFloat(t.replace(',', '.')); };
-function parts(v) { const w = Math.floor(v), f = v - w; let to = PART[0]; PART.forEach(p => { if (Math.abs(p[0] - f) < Math.abs(to[0] - f)) to = p; }); const n = w + (to[0] === 1 ? 1 : 0); return (n || !to[1] ? String(n) : '') + to[1]; }
-function sized(line, x) {
-  if (x === 1) return line; let out = '', from = 0, m; NUMBER.lastIndex = 0;
-  while ((m = NUMBER.exec(line))) {
-    const was = valueOf(m[1]), v = was * x, tail = line.slice(NUMBER.lastIndex), spoon = SPOON.test(tail); out += line.slice(from, m.index); from = NUMBER.lastIndex;
-    const n = m[2] && /^\s?(?:g|ml)/.test(m[2]) ? String(v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v))) : /^\s(?:\w+\s){0,2}garlic clove|^\sclove/i.test(tail) || v >= (spoon ? 10 : 4) ? String(Math.max(1, Math.round(v))) : v < .2 ? '⅛' : spoon || was < 1 ? parts(v) : parts(Math.round(v * 2) / 2);
-    out += n;
-    /* "1 egg" becomes "2 eggs", and the other way round. */
-    const t = tail.match(THING), many = valueOf(n === '⅛' ? '¼' : n) > 1; if (!t || (was > 1) === many) continue;
-    const one = t[2], es = /(?:ch|ato)$/i.test(one) ? 'es' : 's'; out += t[1] + (many ? (/leaf$/i.test(one) ? one.slice(0, -1) + 'ves' : /patty$/i.test(one) ? one.slice(0, -1) + 'ies' : /zucchini|bread$/i.test(one) ? one : one + es) : one); from += t[0].length; NUMBER.lastIndex = from;
+/* ── The plate on a page ──
+   Line by line, with − and + wherever an amount can be changed. mem is what the page remembers while it is open: how much of
+   everything there is, and which added things stay in the list at none. hand: it can be changed. */
+const memory = () => ({ x: 1, z: null, more: [] });
+function plateHTML(M, z, mem, hand, m) {
+  const o = src(M), st = (key, text, name, least) => '<span class="st"><button type="button" data-amt="' + key + '|-1" aria-label="Less: ' + esc(name) + '"' + (least ? ' disabled' : '') + '>−</button><output class="tnum" data-k="' + key + '">' + esc(text) + '</output><button type="button" data-amt="' + key + '|1" aria-label="More: ' + esc(name) + '">+</button></span>';
+  const row = (name, small, right, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + name + (small ? '<small class="tnum">' + small + '</small>' : '') + '</span>' + right + '</li>', part = x => Math.round(x * 100) + '%';
+  const groups = []; Fit.rows(o, z, mem.more).forEach(r => { const g = groups[groups.length - 1]; if (g && g.t === r.title) g.l.push(r); else groups.push({ t: r.title, l: [r] }); });
+  const top = !hand ? '' : M.serves ? row('Your part of it', 'The recipe makes about ' + portions(M.serves), st('n', portions(z.n || 1), 'your part', (z.n || 1) <= .25), 'lead') : row('Everything', '', st('all', part(mem.x), 'everything', mem.x <= .25), 'lead');
+  /* What is in a sauce goes up and down together, so it has one − and one + for all of it. */
+  const list = groups.map(g => {
+    const sauce = hand && !M.serves && (g.l.find(r => r.link) || {}).link, x = sauce && Fit.partsOf(o).reduce((a, p) => a + (p.link === sauce ? p.v.k : 0), 0) > 18 ? Fit.amountNow(o, z, sauce) : -1;
+    return (x >= 0 ? '<ul class="ing mix">' + row(esc(g.t), '', st(sauce, part(x), g.t, !x), 'lead') + '</ul>' : g.t ? '<p class="f-kind">' + esc(g.t) + '</p>' : '') + '<ul class="ing' + (hand ? ' mix' : '') + '">' + g.l.map(r => {
+      const small = [r.was ? esc(r.was) + ' in the recipe' : '', r.add && g.t !== 'Added' ? 'added' : ''].filter(Boolean).join(' · ');
+      return r.other ? '<li class="or"><span>' + esc(r.n) + '</span></li>' : row(esc(r.n), small, hand && r.hand ? st(r.what, r.t, r.n, r.none) : r.t ? '<b class="tnum" data-k="' + r.what + '">' + esc(r.t) + '</b>' : '', r.none ? 'none' : '');
+    }).join('') + '</ul>';
+  }).join('');
+  const offer = !hand ? [] : Object.entries(Fit.offers(o, Fit.partsOf(o), m ? unwanted(M, m) : [], false, z.x)).sort((a, b) => a[1] - b[1]).map(x => x[0]).filter(id => !(z.add || {})[id] && !mem.more.includes(id)).slice(0, 5);
+  return (top ? '<ul class="ing mix">' + top + '</ul>' : '') + list + (offer.length ? '<p class="f-kind">Add</p><div class="chips">' + offer.map(id => '<button class="chip plus" type="button" data-plus="' + id + '">' + esc(Fit.nameOf(id)) + '</button>').join('') + '</div>' : '');
+}
+/* The plate after a tap on one of these. */
+function tapped(M, z, d, mem) {
+  const o = src(M); let to; if (d.plus) { mem.more.push(d.plus); to = Fit.set(o, z, d.plus, Fit.ADD[d.plus].min); }
+  else {
+    const [key, way] = d.amt.split('|'), by = Number(way); if (Fit.ADD[key] && !mem.more.includes(key)) mem.more.push(key);
+    if (key === 'all') { const base = mem.z || (mem.z = Fit.scale(z, 1 / mem.x)); mem.x = Math.max(.25, Math.min(4, mem.x + by * .25)); return Fit.scale(base, mem.x); }
+    to = Fit.nudge(o, z, /^\d+$/.test(key) ? Number(key) : key, by);
   }
-  return out + line.slice(from);
+  mem.z = mem.x === 1 ? null : Fit.scale(to, 1 / mem.x); return to;
 }
 
 /* Every meal is shown by its photo, in a glass ball (shots.js). */
@@ -133,7 +179,8 @@ function shown() {
   const s = weekStart(NOW()); week.day = NOW(); return week.s = planning(s) || s === NOW() ? s : addDays(s, 7);
 }
 
-/* Plans a meal for these people. Whoever chose something else for that day keeps it, unless it is replaced on purpose. */
+/* Plans a meal for these people. Whoever chose something else for that day keeps it, unless it is replaced on purpose. size: plates
+   that were decided on by hand. */
 function put(iso, slot, o, who, size, instead, via) {
   who.forEach(m => {
     const list = dayRec(iso).e[m], e = make(m, o, slot, size && size[m], 'planned', via); if (!instead && taken(iso, m, slot)) return;
@@ -146,21 +193,24 @@ function change(isos, go) { const was = {}, now = {}; isos.forEach(iso => { was[
 
 /* ───────── Filters ─────────
    Ranges, ingredients to include and the quick ones belong to one kind of meal, ingredients to leave out to all of them. They are
-   kept with the settings of the person whose phone it is. Of two proteins or two kinds of carbs one is enough, the rest must all be in. */
+   kept with the settings of the person whose phone it is. The ranges are about the recipe as it is written, because on the plate
+   every meal fits the person. Of two proteins or two kinds of carbs one is enough, the rest must all be in. */
 const FOODS = [['Protein', 1, ['Chicken', 'Beef', 'Turkey', 'Salmon', 'Tuna', 'Shrimp', 'Fish', 'Eggs', 'Beans', 'Protein powder']], ['Carbs', 1, ['Bread', 'Rice', 'Pasta', 'Potato', 'Oats']], ['The rest', 0, ['Cheese', 'Yoghurt', 'Avocado', 'Mushrooms', 'Tomato', 'Onion', 'Garlic', 'Nuts', 'Fruit', 'Chocolate', 'Spicy', 'Sweetener', 'Dairy']]];
 const KNOWN = FOODS.flatMap(x => x[2]);
-const QUICK = { fast: ['20 min or less', o => o.t <= 20], cold: ['No cooking', o => o.fl & 4], low: ['Low carb', o => o.fl & 1], veg: ['Vegetarian', o => o.fl & 2], full: ['Very filling', o => o.fill === 2], baby: ['', o => o.baby[0] === 2] };
+/* How much of a recipe would have to change to fit everyone who eats it, 0 nothing and 1 a lot. More or less of everything is easy,
+   what counts is how much protein comes with the calories. */
+const effort = (o, slot) => (slot === 's' ? 0 : Math.max(0, ...diners().map(m => { const g = goalOf(m, slot); return g.k < 100 || !o.k ? 0 : Math.min(1, 1.6 * Math.max(0, 1 - o.p / o.k / (g.p / g.k || 1)) + .5 * Math.max(0, Math.abs(Math.log(g.k / o.k)) - .35)); })));
+const QUICK = { near: ['Close to your goals', (o, slot) => effort(o, slot) < .12], fast: ['20 min or less', o => o.t <= 20], cold: ['No cooking', o => o.fl & 4], low: ['Low carb', o => o.fl & 1], veg: ['Vegetarian', o => o.fl & 2], full: ['Very filling', o => o.fill === 2], baby: ['', o => o.baby[0] === 2] };
 const quickName = k => QUICK[k][0] || 'Easy to share with ' + prof('rhea').name;
 const inside = (v, r) => !r || ((r[0] == null || v >= r[0]) && (r[1] == null || v <= r[1]));
 function fits(o, slot) {
   const F = cfg(), f = F[slot] || {}, want = f.in || [];
-  for (const m of diners()) { const r = f[m]; if (r) { const x = plateOf(m, slot); if (!inside(o.k * x, r.k) || !inside(o.p * x, r.p)) return false; } }
-  if ((F.out || []).some(w => has(o, w))) return false;
+  if (!inside(o.k, f.k) || !inside(o.p, f.p) || (F.out || []).some(w => has(o, w))) return false;
   for (const [, any, list] of FOODS) { const w = want.filter(x => list.includes(x)); if (w.length && !(any ? w.some(x => has(o, x)) : w.every(x => has(o, x)))) return false; }
-  return want.every(w => KNOWN.includes(w) || has(o, w)) && (f.quick || []).every(k => QUICK[k][1](o)) && (!f.from || !f.from.length || f.from.includes(o.from));
+  return want.every(w => KNOWN.includes(w) || has(o, w)) && (f.quick || []).every(k => !QUICK[k] || QUICK[k][1](o, slot)) && (!f.from || !f.from.length || f.from.includes(o.from));
 }
 const choice = slot => all.filter(o => o.slots.includes(slot) && !never(o.id) && (o.baby[0] || diners().length) && fits(o, slot));
-function filtersOn(slot) { const F = cfg(), f = F[slot] || {}; return diners().reduce((a, m) => a + (f[m] ? (f[m].k ? 1 : 0) + (f[m].p ? 1 : 0) : 0), 0) + (f.in || []).length + (f.quick || []).length + (f.from || []).length + (F.out || []).length; }
+function filtersOn(slot) { const F = cfg(), f = F[slot] || {}; return (f.k ? 1 : 0) + (f.p ? 1 : 0) + (f.in || []).length + (f.quick || []).length + (f.from || []).length + (F.out || []).length; }
 
 /* ───────── Motion ─────────
    What a finger can touch is moved from here: springs that can be caught at any moment and go on with the speed they had. */
@@ -195,13 +245,14 @@ const target = () => (dk.one ? dk.one.iso : dk.day && open(dk.day, dk.slot) ? dk
 let saveT = 0; const soon = () => { clearTimeout(saveT); saveT = setTimeout(store, 420); }, store = () => { if (saveT) { clearTimeout(saveT); saveT = 0; save(); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
 
-/* The order is drawn once per week. Meals that have their photo come first, then those made for this time of day. Dishes and colours take turns, and what someone said
-   no to stays away for that week, unless there is nothing else left. */
+/* The order is drawn once per week. Meals that have their photo come first, then those made for this time of day, and recipes that
+   need little changed sooner than others. Dishes and colours take turns, and what someone said no to stays away for that week,
+   unless there is nothing else left. */
 function lineUp() {
   const D = S().swipes, used = new Set(dk.line.map(o => o.id)); if (dk.one) used.add(dk.one.r); days(dk.s).forEach(iso => MEMBERS.forEach(m => ents(iso, m).forEach(x => { if (x.r && x.st !== 'skipped') used.add(x.r); })));
   const fit = choice(dk.slot).filter(o => !used.has(o.id)); let list = fit.filter(o => !D.seen[o.id]); dk.again = !list.length && fit.length > 0;
   if (dk.again) { fit.forEach(o => { delete D.seen[o.id]; }); list = fit; }
-  const seen = o => { const l = shotOf(o.id); return !l ? 4 : l.old ? 1 : 0; }, rank = new Map(list.map(o => [o, seen(o) + (o.slots[0] === dk.slot ? 0 : 1) + hash(D.seed + o.id) / 4294967296])), kind = o => o.dish; list.sort((a, b) => rank.get(a) - rank.get(b));
+  const seen = o => { const l = shotOf(o.id); return !l ? 4 : l.old ? 1 : 0; }, rank = new Map(list.map(o => [o, seen(o) + (o.slots[0] === dk.slot ? 0 : 1) + .9 * effort(o, dk.slot) + hash(D.seed + o.id) / 4294967296])), kind = o => o.dish; list.sort((a, b) => rank.get(a) - rank.get(b));
   while (list.length && dk.line.length < 24) {
     const near = dk.line.slice(-2).map(kind), last = dk.line[dk.line.length - 1], other = list.slice(0, 16).filter(o => !near.includes(kind(o))), o = other.find(x => !last || x.ti !== last.ti) || other[0] || list[0];
     list.splice(list.indexOf(o), 1); dk.line.push(o);
@@ -249,12 +300,14 @@ function beads() {
   }).join(''); balls(el);
 }
 function cardHTML(o) {
-  const v = viewer(), size = dk.size[o.id] || {}, x = size[v] || plateOf(v, dk.slot), z = times(o, x), quiet = hush(v), mac = (n, u, t) => '<span><b>' + n + (u ? '<small>' + u + '</small>' : '') + '</b>' + t + '</span>';
-  const rest = eaters().filter(m => m !== v && !prof(m).baby).map(m => { const y = times(o, size[m] || plateOf(m, dk.slot)); return esc(prof(m).name) + ' ' + nf(y.k) + ' kcal, ' + y.p + ' g protein'; }), kid = eaters().find(m => m !== v && prof(m).baby);
-  return (kid && o.baby[0] ? '<span class="dk-kid">' + esc(prof(kid).name) + ' too</span>' : '') + ball(o, 'big') + '<div class="dk-text"><h2>' + title(o.n, o.ti) + '</h2>' + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '') + '</div>' + (quiet ? '<p class="dk-more">' + esc(prof(v).name) + ' gets ' + esc(forBaby(o).n.charAt(0).toLowerCase() + forBaby(o).n.slice(1)) + ' · ' + o.t + ' min</p>' :
-    '<div class="dk-mac tnum">' + mac(nf(z.k), '', 'kcal') + mac(z.p, 'g', 'protein') + mac(z.f, 'g', 'fat') + mac(z.c, 'g', 'carbs') + '</div><p class="dk-more tnum">' + (v === S().me && S().scope !== 'rhea' ? '' : esc(prof(v).name) + ' · ') + portions(x) + ' · ' + o.t + ' min</p>') + (rest.length ? '<p class="dk-more tnum">' + rest.join(' · ') + '</p>' : '') +
+  const v = viewer(), size = dk.size[o.id] || {}, slot = dk.slot, on = m => size[m] || plate(o, m, slot), quiet = hush(v), z = quiet ? null : on(v), n = z && Fit.sum(o, z), mac = (n, u, t) => '<span><b>' + n + (u ? '<small>' + u + '</small>' : '') + '</b>' + t + '</span>', gets = quiet && forBaby(o).n;
+  const rest = eaters().filter(m => m !== v && !prof(m).baby).map(m => { const y = Fit.sum(o, on(m)); return esc(prof(m).name) + ' ' + nf(y.k) + ' kcal, ' + y.p + ' g protein'; }), kid = eaters().find(m => m !== v && prof(m).baby);
+  return (kid && o.baby[0] ? '<span class="dk-kid">' + esc(prof(kid).name) + ' too</span>' : '') + ball(o, 'big') + '<div class="dk-text"><h2>' + title(o.n, o.ti) + '</h2>' + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '') + '</div>' + (quiet ? '<p class="dk-more">' + esc(prof(v).name) + ' gets ' + esc(lower(gets)) + ' · ' + o.t + '\u00a0min</p>' :
+    '<div class="dk-mac tnum">' + mac(nf(n.k), '', 'kcal') + mac(n.p, 'g', 'protein') + mac(n.f, 'g', 'fat') + mac(n.c, 'g', 'carbs') + '</div><p class="dk-more dk-has tnum">' + (v === S().me && S().scope !== 'rhea' ? '' : esc(prof(v).name) + ': ') + esc([Fit.brief(o, z), o.t + '\u00a0min'].filter(Boolean).join(' · ')) + '</p>') + (rest.length ? '<p class="dk-more tnum">' + rest.join(' · ') + '</p>' : '') +
     '<button class="dk-up" type="button" data-dk="recipe">' + I.up + 'Recipe</button><button class="ib dk-x" type="button" data-dk="never" aria-label="Never show this again">' + I.never + '</button><span class="dk-tag" aria-hidden="true"></span>';
 }
+/* A card with other numbers on it, where it is. */
+function fresh(c) { const cv = $('canvas', c.el); c.el.innerHTML = cardHTML(c.o); $('canvas', c.el).replaceWith(cv); c.tag = $('.dk-tag', c.el); }
 function addCard(o, i, first) {
   const el = document.createElement('article'), T = inkOf(o.ti); el.className = 'dk-card'; el.style.cssText = '--g:' + T[0] + ';--i:' + T[1]; el.innerHTML = cardHTML(o); el.setAttribute('aria-label', o.n + (o.sub ? ', ' + o.sub : ''));
   const c = { o, el, side: (dk.n++ % 2 ? -1 : 1), X: spring(0, 210, 23, .3), Y: spring(0, 210, 23, .3), P: spring(first ? i : 3.4, 170, 25, .003), tag: $('.dk-tag', el) }; [c.X, c.Y, c.P].forEach(s => { s.c = c; }); return c;
@@ -395,50 +448,50 @@ const openCard = c => { if (c) openMeal({ id: c.o.id, slot: dk.slot, from: 'card
 function openFilters() {
   const slot = dk.slot; let who = viewer(), out = false, touched = false;
   const f = () => { const F = edit(); touched = true; return F[slot] = F[slot] || {}; };
-  /* Every meal of this kind, as calories or protein on that person's plate. */
+  /* Every meal of this kind, by the calories or the protein it has as it is written. */
   const pool = all.filter(o => o.slots.includes(slot) && !never(o.id)), BARS = 24;
-  const scale = q => { const x = plateOf(who, slot), step = q === 'k' ? 10 : 1, v = pool.map(o => o[q] * x), lo = Math.floor(Math.min(...v) / step) * step, hi = Math.ceil(Math.max(...v) / step) * step, bars = Array(BARS).fill(0); v.forEach(n => { bars[Math.min(BARS - 1, Math.floor((n - lo) / (hi - lo) * BARS))]++; }); return { lo, hi, step, bars, top: Math.max(...bars) }; };
+  const scale = q => { const step = q === 'k' ? 10 : 1, v = pool.map(o => o[q]), lo = Math.floor(Math.min(...v) / step) * step, hi = Math.ceil(Math.max(...v) / step) * step, bars = Array(BARS).fill(0); v.forEach(n => { bars[Math.min(BARS - 1, Math.floor((n - lo) / (hi - lo) * BARS))]++; }); return { lo, hi, step, bars, top: Math.max(...bars) }; };
   const range = q => {
-    const s = scale(q), r = ((cfg()[slot] || {})[who] || {})[q] || [], a = Math.max(s.lo, r[0] == null ? s.lo : r[0]), z = Math.min(s.hi, r[1] == null ? s.hi : r[1]), n = q === 'k' ? 'calories' : 'protein';
+    const s = scale(q), r = (cfg()[slot] || {})[q] || [], a = Math.max(s.lo, r[0] == null ? s.lo : r[0]), z = Math.min(s.hi, r[1] == null ? s.hi : r[1]), n = q === 'k' ? 'calories' : 'protein';
     return '<div class="rng" data-rng="' + q + '" data-lo="' + s.lo + '" data-hi="' + s.hi + '"><p><span>' + cap(n) + '</span><output class="tnum"></output></p><div class="bars" aria-hidden="true">' + s.bars.map(b => '<i style="height:' + (b ? Math.max(6, b / s.top * 100) : 0) + '%"></i>').join('') + '</div><div class="two"><span></span>' +
-      [['Lowest', a], ['Highest', z]].map(([w, v]) => '<input type="range" min="' + s.lo + '" max="' + s.hi + '" step="' + s.step + '" value="' + v + '" aria-label="' + w + ' ' + n + ', ' + esc(prof(who).name) + '">').join('') + '</div></div>';
+      [['Lowest', a], ['Highest', z]].map(([w, v]) => '<input type="range" min="' + s.lo + '" max="' + s.hi + '" step="' + s.step + '" value="' + v + '" aria-label="' + w + ' ' + n + '">').join('') + '</div></div>';
   };
   const chip = (on, attrs, n, cls) => '<button class="chip' + (cls || '') + '" type="button" aria-pressed="' + !!on + '" ' + attrs + '>' + esc(n) + '</button>';
-  const plate = () => '<div class="field"><span>' + esc(prof(who).name) + '’s plate</span><div class="step"><button type="button" data-f="less" aria-label="Smaller plate">−</button><output class="tnum">' + portions(plateOf(who, slot)) + '</output><button type="button" data-f="more" aria-label="Bigger plate">+</button></div></div>';
   const foods = () => { const F = cfg(), inn = (F[slot] || {}).in || [], no = F.out || [], own = [...new Set(inn.concat(no))].filter(w => !KNOWN.includes(w));
     return FOODS.concat(own.length ? [['Your own', 0, own]] : []).map(([n, , list]) => '<p class="f-kind">' + n + '</p><div class="chips">' + list.map(w => '<button class="chip' + (no.includes(w) ? ' no' : '') + '" type="button" data-food-w="' + esc(w) + '" aria-pressed="' + inn.includes(w) + '" aria-label="' + esc(w) + (no.includes(w) ? ', left out' : inn.includes(w) ? ', included' : '') + '">' + esc(w) + '</button>').join('') + '</div>').join(''); };
-  const F0 = cfg()[slot] || {};
+  const F0 = cfg()[slot] || {}, one = SLOT[slot].toLowerCase();
   openSheet('<p class="eyebrow">Filters</p><h2>' + cap(LOTS[slot]) + '</h2>' + (dk.one ? '' : '<h3>Planning for</h3><div class="chips" id="fWho">' + MEMBERS.map(m => chip(team().includes(m), 'data-for="' + m + '"', prof(m).name)).join('') + '</div>') +
-    '<h3' + (diners().length ? '' : ' hidden') + '>On the plate</h3><div id="fSeg"></div><div id="fPlate"></div><div id="fRange"></div>' +
+    '<div id="fGoal"></div><h3>The recipe as it is written</h3><div id="fRange">' + range('k') + range('p') + '</div>' +
     '<h3>Ingredients</h3><div class="seg" role="group" aria-label="Tapping an ingredient will"><button type="button" data-f="in" aria-pressed="true">Include</button><button type="button" data-f="out" aria-pressed="false">Leave out</button></div><div id="fFoods"></div><form class="addpref" id="fOwn"><input name="t" maxlength="30" placeholder="Something else, like coriander" aria-label="Another ingredient" enterkeyhint="done" autocomplete="off"><button class="btn ghost" type="submit" style="min-height:44px">Add</button></form>' +
-    '<h3>Only show</h3><div class="chips">' + Object.keys(QUICK).map(k => chip((F0.quick || []).includes(k), 'data-quick="' + k + '"', quickName(k))).join('') + '</div>' +
+    '<h3>Only show</h3><div class="chips">' + Object.keys(QUICK).filter(k => k !== 'near' || (slot !== 's' && diners().length)).map(k => chip((F0.quick || []).includes(k), 'data-quick="' + k + '"', quickName(k))).join('') + '</div>' +
     '<h3>Kitchen</h3><div class="chips">' + window.MEALS.cuisines.map(c => chip((F0.from || []).includes(c), 'data-from="' + esc(c) + '"', c)).join('') + '</div>' +
-    '<div class="sheet-actions"><button class="btn ghost" type="button" data-f="clear">Clear</button><button class="btn lime tnum" type="button" data-f="show"></button></div>', 'Filters for ' + LOTS[slot], () => { if (touched) { soon(); redeal(); } });
-  const $s = q => $(q, sheet), n = () => { const c = choice(slot).length; $s('[data-f=show]').textContent = c ? 'Show ' + nf(c) + ' ' + (c === 1 ? SLOT[slot].toLowerCase() : LOTS[slot]) : 'Nothing matches'; };
-  const ranges = () => { if (!diners().length) return; $s('#fSeg').innerHTML = diners().length > 1 ? '<div class="seg" role="group" aria-label="Whose plate">' + diners().map(m => '<button type="button" data-whose="' + m + '" aria-pressed="' + (m === who) + '">' + esc(prof(m).name) + '</button>').join('') + '</div>' : ''; $s('#fPlate').innerHTML = plate(); $s('#fRange').innerHTML = range('k') + range('p') + (diners().length > 1 ? '<p class="note">Each of you has your own range. A meal has to fit both.</p>' : ''); $$('.rng', sheet).forEach(marks); };
+    '<div class="sheet-actions"><button class="btn ghost" type="button" data-f="clear">Clear</button><button class="btn lime tnum" type="button" data-f="show"></button></div>', 'Filters for ' + LOTS[slot], () => { if (touched) { refit(); soon(); redeal(); } });
+  const $s = q => $(q, sheet), n = () => { const c = choice(slot).length; $s('[data-f=show]').textContent = c ? 'Show ' + nf(c) + ' ' + (c === 1 ? one : LOTS[slot]) : 'Nothing matches'; };
+  /* What each of them has for this meal. It is the same number as in Settings, and every recipe is adjusted to it. */
+  const aims = () => { const l = diners(); if (l.length && !l.includes(who)) who = l[0]; $s('#fGoal').innerHTML = !l.length || slot === 's' ? '' : '<h3>On the plate</h3>' + (l.length > 1 ? '<div class="seg" role="group" aria-label="Whose plate">' + l.map(m => '<button type="button" data-whose="' + m + '" aria-pressed="' + (m === who) + '">' + esc(prof(m).name) + '</button>').join('') + '</div>' : '') + app.goalSteps(who, slot) + '<p class="note">Every ' + one + ' is adjusted to this, in all weeks.</p>'; };
   /* The bars between the two handles light up, and the text says the range. */
   function marks(el) {
     const [a, z] = $$('input', el), lo = Number(el.dataset.lo), hi = Number(el.dataset.hi), u = el.dataset.rng === 'k' ? ' kcal' : ' g', x = (a.value - lo) / (hi - lo || 1), y = (z.value - lo) / (hi - lo || 1), all = Number(a.value) <= lo && Number(z.value) >= hi;
     $('.two', el).style.cssText = '--x:' + x + ';--y:' + (1 - y); $$('.bars i', el).forEach((b, i) => b.classList.toggle('in', (i + 1) / BARS > x + .001 && i / BARS < y - .001)); a.style.zIndex = x > .5 ? 3 : 2;
     $('output', el).textContent = all ? 'Any' : Number(a.value) <= lo ? 'up to ' + nf(z.value) + u : Number(z.value) >= hi ? 'from ' + nf(a.value) + u : nf(a.value) + ' – ' + nf(z.value) + u;
   }
-  ranges(); $s('#fFoods').innerHTML = foods(); n();
+  aims(); $$('.rng', sheet).forEach(marks); $s('#fFoods').innerHTML = foods(); n();
   const toggle = (list, x) => { const l = (list || []).slice(), i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x); return l.length ? l : undefined; };
   const food = w => { const g = f(), F = cfg(); if (out) { F.out = toggle(F.out, w); g.in = (g.in || []).filter(x => x !== w); } else { g.in = toggle(g.in, w); F.out = (F.out || []).filter(x => x !== w); } $s('#fFoods').innerHTML = foods(); n(); };
   $s('#fRange').addEventListener('input', e => {
     const el = e.target.closest('.rng'), [a, z] = $$('input', el), step = Number(a.step); if (Number(a.value) > Number(z.value) - step) { if (e.target === a) a.value = Number(z.value) - step; else z.value = Number(a.value) + step; }
-    const lo = Number(a.value) <= Number(el.dataset.lo) ? null : Number(a.value), hi = Number(z.value) >= Number(el.dataset.hi) ? null : Number(z.value), g = f(); g[who] = g[who] || {}; if (lo == null && hi == null) delete g[who][el.dataset.rng]; else g[who][el.dataset.rng] = [lo, hi]; marks(el); n();
+    const lo = Number(a.value) <= Number(el.dataset.lo) ? null : Number(a.value), hi = Number(z.value) >= Number(el.dataset.hi) ? null : Number(z.value), g = f(); if (lo == null && hi == null) delete g[el.dataset.rng]; else g[el.dataset.rng] = [lo, hi]; marks(el); n();
   });
   $s('#fOwn').addEventListener('submit', e => { e.preventDefault(); const w = cap(e.target.t.value.trim()); if (!w) return; e.target.t.value = ''; const known = KNOWN.find(x => root(x) === root(w)), F = cfg(), list = out ? F.out : (F[slot] || {}).in; if (!(list || []).includes(known || w)) food(known || w); });
   sheet.onclick = e => {
     const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
-    if (d.for) { const on = team().filter(m => m !== d.for), F = f() && cfg(); if (team().includes(d.for)) { if (!on.some(m => !prof(m).baby)) return toast('Plan for at least one of you'); F.without = (F.without || []).concat(d.for); } else F.without = (F.without || []).filter(m => m !== d.for); $$('[data-for]', sheet).forEach(b => b.setAttribute('aria-pressed', String(team().includes(b.dataset.for)))); if (!grown().includes(who)) who = grown()[0]; ranges(); n(); }
-    else if (d.whose) { who = d.whose; ranges(); }
-    else if (d.f === 'less' || d.f === 'more') { const x = quarter(plateOf(who, slot) + (d.f === 'more' ? .25 : -.25)), p = prof(who), g = f(); p.plate = Object.assign({}, p.plate, { [slot]: x }); if (g[who]) delete g[who]; ranges(); n(); }
+    if (d.for) { const on = team().filter(m => m !== d.for), F = f() && cfg(); if (team().includes(d.for)) { if (!on.some(m => !prof(m).baby)) return toast('Plan for at least one of you'); F.without = (F.without || []).concat(d.for); } else F.without = (F.without || []).filter(m => m !== d.for); $$('[data-for]', sheet).forEach(b => b.setAttribute('aria-pressed', String(team().includes(b.dataset.for)))); aims(); n(); }
+    else if (d.whose) { who = d.whose; aims(); }
+    else if (d.aim) { touched = true; app.setGoal(d.aim); aims(); n(); const b = $s('[data-aim="' + d.aim + '"]'); if (b) b.focus({ preventScroll: true }); }
     else if (d.f === 'in' || d.f === 'out') { out = d.f === 'out'; $$('[data-f=in],[data-f=out]', sheet).forEach(b => b.setAttribute('aria-pressed', String((b.dataset.f === 'out') === out))); }
     else if (d.foodW) food(d.foodW);
     else if (d.quick || d.from) { const g = f(), k = d.quick ? 'quick' : 'from'; g[k] = toggle(g[k], d[k]); t.setAttribute('aria-pressed', String((g[k] || []).includes(d[k]))); n(); }
-    else if (d.f === 'clear') { f(); const F = cfg(); delete F[slot]; delete F.out; ranges(); $s('#fFoods').innerHTML = foods(); $$('[data-quick],[data-from]', sheet).forEach(b => b.setAttribute('aria-pressed', 'false')); n(); }
+    else if (d.f === 'clear') { f(); const F = cfg(); delete F[slot]; delete F.out; $s('#fRange').innerHTML = range('k') + range('p'); $$('.rng', sheet).forEach(marks); $s('#fFoods').innerHTML = foods(); $$('[data-quick],[data-from]', sheet).forEach(b => b.setAttribute('aria-pressed', 'false')); n(); }
     else if (d.f === 'show') closeSheet();
   };
 }
@@ -457,42 +510,69 @@ function extras(M) {
 }
 const estimates = M => { const l = [[1, 'calories'], [2, 'protein'], [4, 'carbs'], [8, 'fat']].filter(x => M.est & x[0]).map(x => x[1]).concat(M.est & 16 ? [] : 'fiber'); return l.length ? cap(l.join(', ').replace(/, ([^,]*)$/, ' and $1')) + (l.length > 1 ? ' are' : ' is') + ' worked out from the ingredients. ' : ''; };
 function openMeal(o) {
-  if (!ready()) return toast('The recipes are still loading. Try again in a moment.');
-  const id = o.id || o.e.r, M = meal(id) || (o.e ? loose(o.e) : null); if (!M) return;
-  const slot = o.slot || (M.slots === 'x' ? 's' : M.slots[0]), sauce = M.slots === 'x', own = !!meal(id), card = o.from === 'card', big = document.createElement('canvas'); big.dataset.ball = fileOf(look(o.e || M), true); let iso = o.iso || '', plan = false;
-  const mine = m => (iso ? ents(iso, m).find(x => x.slot === slot && x.r === id && (id || x.n === M.n)) : null), size = Object.assign({}, card ? dk.size[id] : null);
-  const xOf = m => (prof(m).baby ? .25 : (mine(m) || {}).fac || (own ? size[m] || plateOf(m, slot) : 1)), hers = own ? forBaby(M) : null, numbers = m => (own ? times(M, xOf(m)) : mine(m) || M);
-  let who = card ? viewer() : o.m || (S().scope === 'family' ? 'all' : S().scope);
-  const people = () => { const l = iso ? MEMBERS.filter(mine) : team(); return l.length ? l : MEMBERS; };
+  const id = o.id || o.e.r, M = recipe(id) || (o.e ? loose(o.e) : null); if (!M || (!M.src && !ready())) return toast('The recipes are still loading. Try again in a moment.');
+  const slot = o.slot || (M.slots === 'x' ? 's' : M.slots[0]), sauce = M.slots === 'x', own = !!recipe(id), ours = !!M.src, card = o.from === 'card', big = document.createElement('canvas'); big.dataset.ball = fileOf(look(o.e || M), true); let iso = o.iso || '', plan = false;
+  const mine = m => (iso ? ents(iso, m).find(x => x.slot === slot && x.r === id && (id || x.n === M.n)) : null), size = Object.assign({}, card ? dk.size[id] : o.size), hers = own ? forBaby(M) : null;
+  /* Somebody's plate and what is on it. Numbers that were logged stay as they are until an amount changes. */
+  const onPlate = m => (sauce ? {} : mine(m) ? Fit.kept(src(M), mine(m)) : size[m] || plate(M, m, slot)), numbers = m => (own && !mine(m) ? (prof(m).baby ? times(M, .25) : Fit.sum(src(M), onPlate(m))) : mine(m) || M);
+  /* What was changed by hand while the page is open, for each of them: the rest can be adjusted around it. */
+  const mem = {}, hand = {}; MEMBERS.forEach(m => { mem[m] = memory(); hand[m] = new Set(); });
+  let aiming = false, who = card ? viewer() : o.m || (S().scope === 'family' ? 'all' : S().scope);
+  const people = () => { const l = iso ? MEMBERS.filter(mine) : team(); return l.length ? l : MEMBERS; }, eaten = m => !!mine(m) && mine(m).st === 'eaten';
+  const fig = (v, u, t) => '<span><b data-k="=' + t + '">' + v + (u ? '<small>' + u + '</small>' : '') + '</b>' + t + '</span>', figs = z => '<div class="dk-mac tnum">' + fig(nf(z.k), '', 'kcal') + fig(z.p, 'g', 'protein') + fig(z.f, 'g', 'fat') + fig(z.c, 'g', 'carbs') + fig(z.b, 'g', 'fiber') + '</div>';
+  /* Whether it fits, in a line, and the ways to get there. */
+  function aim(m) {
+    const g = goalOf(m, slot), z = onPlate(m), n = numbers(m), best = slot === 's' ? Fit.best(src(M), g, unwanted(M, m)) : plate(M, m, slot), fitted = Fit.same(src(M), z, best), asis = Fit.same(src(M), z, {}), c = Fit.check(n, g), whose = m === S().me ? 'your' : esc(prof(m).name) + '’s', one = SLOT[slot].toLowerCase();
+    const off = [c.k ? nf(Math.abs(c.k)) + ' kcal ' + (c.k > 0 ? 'more' : 'less') : '', c.short ? c.short + ' g protein less' : ''].filter(Boolean).join(' and '), line = slot === 's' ? cap(whose) + ' snacks for a day' : c.ok ? ICON.check + '<span>Fits ' + whose + ' ' + one + ' goal</span>' : cap(off) + ' than ' + whose + ' ' + one + ' goal';
+    const chip = (on, key, text) => '<button class="chip" type="button" aria-pressed="' + on + '" data-to-goal="' + key + '">' + text + '</button>', rest = !fitted && hand[m].size && !c.ok && g.k >= 100;
+    return '<p class="p-aim tnum' + (c.ok && slot !== 's' ? ' ok' : '') + '">' + line + '<small>' + nf(g.k) + ' kcal and ' + g.p + ' g protein · <button type="button" data-p="goal" aria-expanded="' + aiming + '">' + (aiming ? 'Done' : 'Change the goal') + '</button></small></p>' + (aiming ? app.goalSteps(m, slot) + '<p class="note p-goal">For every ' + one + ' from now on, and the other meals share the rest of the day.</p>' : '') + (g.k < 100 || (Fit.same(src(M), best, {}) && asis) ? '' : '<div class="chips p-fit">' + chip(fitted, 'fit', m === S().me ? 'Fits my goal' : 'Fits the goal') + chip(asis && !fitted, 'plain', 'As in the recipe') + (rest ? '<button class="chip" type="button" data-to-goal="rest">Adjust the rest</button>' : '') + '</div>');
+  }
+  /* Everyone's plate in a line, then what to cook for all of them and who gets how much. */
+  function all(P) {
+    const eat = P.filter(m => !prof(m).baby), kid = P.find(m => prof(m).baby), T = Fit.together(src(M), P.map(m => [prof(m).name, prof(m).baby ? {} : onPlate(m), prof(m).baby]), hers && hers.ok ? babyPart(M) : () => 0), need = eat.reduce((a, m) => a + (onPlate(m).n || 1), 0), groups = [];
+    T.forEach(r => { const g = groups[groups.length - 1]; if (g && g.t === r.title) g.l.push(r); else groups.push({ t: r.title, l: [r] }); });
+    return '<ul class="p-who">' + P.map(m => { const baby = prof(m).baby, n = numbers(m); return '<li><button type="button" data-plate-of="' + m + '"><i style="background:' + app.inkOf(m)[1] + '"></i><span><b>' + esc(prof(m).name) + '</b><small class="tnum">' + esc(baby ? (hers && hers.ok ? hers.n : 'Something else') : Fit.brief(src(M), onPlate(m)) || 'As in the recipe') + '</small></span>' + (hush(m) || baby ? '' : '<span class="tnum num"><b>' + nf(n.k) + ' kcal</b><small>' + n.p + ' g protein</small></span>') + '</button></li>'; }).join('') + '</ul>' +
+      (T.length ? '<h3>' + (M.serves ? 'The pot' : 'To cook') + '</h3>' + (M.serves ? '<p class="note">It makes about ' + portions(M.serves) + '. You need ' + few(need) + '.</p>' : '') + groups.map(g => (g.t ? '<p class="f-kind">' + esc(g.t) + '</p>' : '') + '<ul class="ing sum">' + g.l.map(r => (r.other ? '<li class="or"><span>' + esc(r.n) + '</span></li>' : '<li><span>' + esc(r.n) + (r.who.length > 1 || (r.who.length && P.length > 1) ? '<small class="tnum">' + r.who.map(([n, t]) => esc(n) + ' ' + esc(t)).join(' · ') + '</small>' : '') + '</span>' + (r.t ? '<b class="tnum">' + esc(r.t) + '</b>' : '') + '</li>')).join('') + '</ul>').join('') : '');
+  }
+  const steps = () => {
+    const l = M.steps.filter(s => s !== '@rhea' || (who === 'all' && hers.ok && people().some(m => prof(m).baby))); if (!l.length) return '';
+    return '<h3>Steps</h3>' + (!M.serves && !ours && counted(M.steps) ? '<p class="note">Amounts in the steps are the recipe’s own. Yours are in the list above.</p>' : '') + '<ol class="steps">' + l.map(s => { if (s === '@rhea') return '<li class="rhea"><span><b>Take ' + esc(prof('rhea').name) + '’s portion out now.</b> ' + esc(hers.text) + '</span></li>'; const [t, min] = ours ? s.split('|') : [s]; return '<li><span>' + esc(t) + (min ? '<span class="pill">' + min + ' min</span>' : '') + '</span></li>'; }).join('') + '</ol>';
+  };
   function draw() {
-    const P = people(), eats = P.filter(m => !prof(m).baby || (hers ? hers.ok : 1)), seg = sauce ? [] : P.concat(P.filter(m => !prof(m).baby).length > 1 ? ['all'] : []); if (!sauce && !seg.includes(who)) who = seg.includes(S().me) ? S().me : seg[0];
-    const kid = !sauce && who !== 'all' && prof(who).baby, quiet = !sauce && who !== 'all' && hush(who), x = sauce ? 1 : who === 'all' ? eats.reduce((a, m) => a + xOf(m), 0) : xOf(who);
-    const z = sauce ? M : who !== 'all' ? numbers(who) : eats.filter(m => !hush(m)).map(numbers).reduce((a, n) => { ['k', 'p', 'f', 'c', 'b'].forEach(q => { a[q] = (a[q] || 0) + n[q]; }); return a; }, {});
-    const done = iso && P.some(m => mine(m) && mine(m).st !== 'planned'), today = iso === NOW(), fixed = !iso || done || iso < NOW(), fig = (v, u, t) => '<span><b>' + v + (u ? '<small>' + u + '</small>' : '') + '</b>' + t + '</span>';
+    const P = people(), seg = sauce ? [] : P.concat(own && P.filter(m => !prof(m).baby).length > 1 ? ['all'] : []); if (!sauce && !seg.includes(who)) who = seg.includes(S().me) ? S().me : seg[0];
+    const kid = !sauce && who !== 'all' && prof(who).baby, quiet = !sauce && who !== 'all' && hush(who), person = !sauce && who !== 'all' && !kid;
+    const done = iso && P.some(m => mine(m) && mine(m).st !== 'planned'), today = iso === NOW(), fixed = !iso || done || iso < NOW();
     const act = card ? '<button class="btn lime" type="button" data-p="yes">' + ICON.check + (dk.one ? 'Take this one' : target() ? cap(whichDay(target())) : 'Yes') + '</button>' + (dk.one ? '' : '<button class="btn ghost" type="button" data-p="twice" aria-label="Yes, on two days">×2</button>') + '<button class="btn round" type="button" data-p="never" aria-label="Never show this again">' + I.never + '</button>'
       : iso ? (fixed ? '' : (today ? '<button class="btn lime" type="button" data-p="log">' + ICON.check + 'Add to log</button>' : '') + (o.from === 'deck' ? '' : '<button class="btn ' + (today ? 'ghost' : 'dark') + '" type="button" data-p="swap">' + ICON.swap + 'Swap</button>') + '<button class="btn ghost" type="button" data-p="drop"' + (o.from === 'deck' ? ' style="flex:1"' : '') + '>' + (o.from === 'deck' ? 'Take it out' : 'Remove') + '</button>')
-      : sauce ? '' : never(id) ? '<button class="btn dark" type="button" data-p="again">Show it again</button>' : '<button class="btn dark" type="button" data-p="plan">Plan it</button><button class="btn ghost" type="button" data-p="log">Add to log</button><button class="btn round" type="button" data-p="never" aria-label="Never show this again">' + I.never + '</button>';
+      : sauce ? '' : !ours && never(id) ? '<button class="btn dark" type="button" data-p="again">Show it again</button>' : '<button class="btn dark" type="button" data-p="plan">Plan it</button><button class="btn ghost" type="button" data-p="log">Add to log</button>' + (ours ? '' : '<button class="btn round" type="button" data-p="never" aria-label="Never show this again">' + I.never + '</button>');
     const dates = (list, key) => '<div class="p-days">' + list.map(d => '<button type="button" data-' + key + '="' + d + '"' + (key === 'move' ? ' aria-pressed="' + (d === iso) + '"' : '') + (d < NOW() ? ' disabled' : '') + ' aria-label="' + dayWord(d) + '"><small>' + dayWord(d, 'short') + '</small>' + dateOf(d).getDate() + '</button>').join('') + '</div>';
     const where = fixed ? '' : '<h3>Day</h3>' + dates(days(weekStart(iso)), 'move') + (own ? '<h3>Who has it</h3><div class="chips">' + MEMBERS.map(m => '<button class="chip" type="button" data-has="' + m + '" aria-pressed="' + !!mine(m) + '"' + (prof(m).baby && !hers.ok ? ' disabled' : '') + '>' + esc(prof(m).name) + '</button>').join('') + '</div>' : '');
     $('#mealBody').innerHTML = '<div class="p-top"><span class="ball big"></span></div><h2 class="p-name">' + title(M.n, M.ti) + '</h2>' + (M.sub ? '<p class="p-sub">' + esc(M.sub) + '</p>' : '') + '<p class="p-sub">' + [iso ? cap(whichDay(iso)) : '', sauce ? 'Sauce' : SLOT[slot], M.t ? M.t + ' min' : '', M.from === 'Other' ? '' : esc(M.from)].filter(Boolean).join(' · ') + '</p>' + (plan ? '<h3>Which day</h3>' + dates([0, 1, 2, 3, 4, 5, 6].map(i => addDays(NOW(), i)), 'plan') : '') +
       (seg.length > 1 ? '<div class="seg" role="group" aria-label="Whose plate">' + seg.map(m => '<button type="button" data-plate-of="' + m + '" aria-pressed="' + (m === who) + '">' + (m === 'all' ? 'Together' : esc(prof(m).name)) + '</button>').join('') + '</div>' : '') +
-      (quiet ? '' : '<div class="dk-mac tnum">' + fig(nf(z.k), '', 'kcal') + fig(z.p, 'g', 'protein') + fig(z.f, 'g', 'fat') + fig(z.c, 'g', 'carbs') + fig(z.b, 'g', 'fiber') + '</div>') +
-      (kid ? '<p class="p-kid">' + esc(hers ? hers.text : 'Planned for ' + prof(who).name + '.') + '</p><p class="note">Your paediatrician has the last word on new foods and amounts.</p>' : who === 'all' ? '<p class="p-sub tnum">' + P.map(m => esc(prof(m).name) + ' ' + (prof(m).baby ? (hers && !hers.ok ? 'something else' : 'a little of it') : portions(xOf(m)))).join(' · ') + '</p>' : sauce || done || !own ? '' : '<div class="field"><span>' + (who === S().me ? 'Your plate' : esc(prof(who).name) + '’s plate') + '</span><div class="step"><button type="button" data-p="less" aria-label="Smaller">−</button><output class="tnum">' + portions(x) + '</output><button type="button" data-p="more" aria-label="Bigger">+</button></div></div>' + (x === 1 ? '' : '<p class="note p-why">' + whyPlate(who, slot, x, M.k) + '</p>')) + where +
-      (kid || !M.ing.length ? '' : '<h3>Ingredients</h3>' + (M.serves ? '<p class="note">These amounts make about ' + portions(M.serves) + '.</p>' : x === 1 ? '' : '<p class="note">For ' + portions(x) + '.</p>') + M.ing.map(([t, ls]) => (t ? '<p class="f-kind">' + esc(t) + '</p>' : '') + '<ul class="ing">' + ls.map(l => '<li>' + esc(sized(l, M.serves ? 1 : x)) + '</li>').join('') + '</ul>').join('') + extras(M) +
-        (M.steps.length ? '<h3>Steps</h3>' + (x !== 1 && !M.serves && counted(M.steps) ? '<p class="note">Amounts in the steps are for one portion.</p>' : '') + '<ol class="steps">' + M.steps.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '') + (M.tips.length ? '<h3>Good to know</h3>' + M.tips.map(t => '<p class="body">' + esc(t) + '</p>').join('') : '') + '<p class="note">' + (quiet ? '' : estimates(M)) + 'Meat is weighed after cooking.</p>' + (own ? app.manage(id) : '')) +
+      (who === 'all' && !sauce ? all(P) : quiet ? '' : figs(sauce ? M : numbers(who))) + (kid ? '<p class="p-kid">' + esc(hers ? hers.text : 'Planned for ' + prof(who).name + '.') + '</p><p class="note">Your paediatrician has the last word on new foods and amounts.</p>' : '') +
+      (person && own && !eaten(who) && !(iso && iso < NOW()) ? aim(who) : '') +
+      (kid || !own ? '' : (who === 'all' && !sauce ? '' : '<h3>' + (person && eaten(who) ? 'What ' + (who === S().me ? 'you' : esc(prof(who).name)) + ' had' : 'Ingredients') + '</h3>' + plateHTML(M, sauce ? {} : onPlate(who), sauce ? memory() : mem[who], person, person ? who : '')) + (ours ? '' : extras(M)) + steps() + (M.tips.length ? '<h3>Good to know</h3>' + M.tips.map(t => '<p class="body">' + esc(t) + '</p>').join('') : '') + (ours ? '' : '<p class="note">' + estimates(M) + 'Meat is weighed after cooking.</p>') + app.manage(id)) + where +
       (act ? '<div class="sheet-actions">' + act + '</div>' : '');
     $('.p-top .ball', sheet).append(big);
   }
   const T = inkOf(M.ti); openSheet('<div id="mealBody" class="p-meal" style="--g:' + T[0] + ';--i:' + T[1] + '"></div>', M.n); draw(); balls(sheet);
   /* After a change: everything behind the page shows it, and a notice can take it back. */
   const edited = (text, back) => { save(); app.render({ animate: true }); if (dk.on) { dk.past = []; redeal(); } if (text) toast(text, () => { back(); save(); app.render({ animate: true }); if (dk.on) redeal(); }); };
+  /* Another plate for someone, or with no plate the one that fits their goal. In a plan or the log it is changed there, on a card it waits for the yes. */
+  function give(m, z) {
+    const en = mine(m); if (en) { serve(en, M, m, z); save(); app.render(); } else if (z) size[m] = z; else delete size[m]; if (!card) return;
+    dk.size[id] = Object.assign({}, size); const c = dk.cards[0]; if (c && c.o.id === id) fresh(c);
+  }
   sheet.onclick = e => {
-    const t = e.target.closest('button'); if (!t) return; const d = t.dataset, y = sheet.scrollTop, stay = () => { draw(); sheet.scrollTop = y; };
-    if (d.plateOf) { who = d.plateOf; return stay(); }
-    if (d.p === 'less' || d.p === 'more') {
-      const x = quarter(xOf(who) + (d.p === 'more' ? .25 : -.25)), en = mine(who); if (en) { resize(en, x); save(); app.render(); return stay(); } size[who] = x; if (!card) return stay();
-      dk.size[id] = Object.assign({}, dk.size[id], { [who]: x }); const c = dk.cards[0]; if (c && c.o.id === id) { const cv = $('canvas', c.el); c.el.innerHTML = cardHTML(c.o); $('canvas', c.el).replaceWith(cv); c.tag = $('.dk-tag', c.el); } return stay();
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    if (d.plateOf) { who = d.plateOf; return redraw(draw); }
+    if (d.amt || d.plus) { const m = who, key = d.plus || d.amt.split('|')[0]; if (key !== 'all') hand[m].add(key); give(m, tapped(M, onPlate(m), d, mem[m])); return redraw(draw, true); }
+    if (d.toGoal) {
+      const m = who, z = onPlate(m), g = goalOf(m, slot), by = [...hand[m]], parts = Fit.partsOf(src(M)); if (d.toGoal !== 'rest') { hand[m].clear(); mem[m] = memory(); give(m, d.toGoal === 'plain' ? {} : slot === 's' ? Fit.best(src(M), g, unwanted(M, m)) : null); return redraw(draw, true); }
+      give(m, Fit.best(src(M), g, unwanted(M, m), { x: Object.fromEntries(parts.filter(p => by.includes(String(p.i)) || by.includes(p.link)).map(p => [p.i, Fit.share(z, p.i)])), add: Object.fromEntries(by.filter(k => Fit.ADD[k]).map(k => [k, (z.add || {})[k] || 0])) })); mem[m] = Object.assign(memory(), { more: mem[m].more }); return redraw(draw, true);
     }
+    if (d.p === 'goal') { aiming = !aiming; return redraw(draw); }
+    if (d.aim) { app.setGoal(d.aim); app.render(); dk.cards.forEach(fresh); return redraw(draw, true); }
     if (card && /^(yes|twice|never)$/.test(d.p)) { closeSheet(); return setTimeout(() => decide(d.p), reduce ? 0 : 240); }
     if (d.p === 'never' || d.p === 'again') { const on = d.p === 'never', turn = x => { setNever(id, x); save(); app.render(); }; closeSheet(); turn(on); return toast(on ? 'You won’t see ' + M.n + ' again' : M.n + ' is back', () => turn(!on)); }
     if (d.p === 'swap') { closeSheet(true); return swap(iso, slot, id, M.n, people()); }
@@ -500,13 +580,20 @@ function openMeal(o) {
     if (d.plan) { const back = change([d.plan], () => put(d.plan, slot, M, team(), size, true, planning(d.plan) ? 'week' : 'swap')); closeSheet(); return edited(M.n + ' is planned for ' + whichDay(d.plan), back); }
     if (d.p === 'drop') { const back = change([iso], () => people().forEach(m => { const l = dayRec(iso).e[m], en = mine(m); if (en) l.splice(l.indexOf(en), 1); })); if (dk.on) dk.day = iso; closeSheet(); return edited('Took out ' + M.n, back); }
     if (d.p === 'log') {
-      const P = who === 'all' ? people() : [who]; if (iso) { closeSheet(); return logPlanned(iso, P.map(m => [m, mine(m).id])); }
-      const made = P.map(m => [m, make(m, M, slot, size[m], 'planned', 'book')]).filter(x => x[1]); if (!made.length) return toast(hers.text);
-      made.forEach(([m, en]) => dayRec(NOW()).e[m].push(en)); closeSheet(); app.setTab('home'); return logPlanned(NOW(), made.map(([m, en]) => [m, en.id]), made.map(x => x[1].id));
+      const P = who === 'all' ? people() : [who]; if (iso) { closeSheet(); return logPlanned(iso, P.filter(mine).map(m => [m, mine(m).id])); }
+      /* From the recipe book: what is planned today is the one that is meant, otherwise it is a new one. */
+      const there = m => ents(NOW(), m).find(x => x.r === id && x.st === 'planned'), made = P.filter(m => !there(m)).map(m => [m, make(m, M, slot, size[m], 'planned', 'book')]).filter(x => x[1]), old = P.filter(there).map(m => { if (size[m]) serve(there(m), M, m, size[m]); return [m, there(m)]; }); if (!made.length && !old.length) return toast(hers.text);
+      made.forEach(([m, en]) => dayRec(NOW()).e[m].push(en)); closeSheet(); app.setTab('home'); return logPlanned(NOW(), old.concat(made).map(([m, en]) => [m, en.id]), made.map(x => x[1].id));
     }
-    if (d.move && d.move !== iso) { const to = d.move, back = change([iso, to], () => trade([iso, slot], [to, slot], id)); iso = to; edited(M.n + ' is on ' + dayWord(to) + ' now', back); return stay(); }
-    if (d.has) { const m = d.has, l = dayRec(iso).e[m], en = mine(m); if (en) { if (people().length < 2) return toast('Someone has to eat it. Take it out with Remove.'); l.splice(l.indexOf(en), 1); } else put(iso, slot, M, [m], size, true, people().map(mine).find(Boolean).via || 'swap'); edited(); return stay(); }
+    if (d.move && d.move !== iso) { const to = d.move, back = change([iso, to], () => trade([iso, slot], [to, slot], id)); iso = to; edited(M.n + ' is on ' + dayWord(to) + ' now', back); return redraw(draw); }
+    if (d.has) { const m = d.has, l = dayRec(iso).e[m], en = mine(m); if (en) { if (people().length < 2) return toast('Someone has to eat it. Take it out with Remove.'); l.splice(l.indexOf(en), 1); } else put(iso, slot, M, [m], size, true, people().map(mine).find(Boolean).via || 'swap'); edited(); return redraw(draw); }
   };
+}
+/* Draws a page again after a tap: it stays where it was, the finger keeps its button, and with tick the numbers that changed say so. */
+function redraw(draw, tick) {
+  const f = document.activeElement, key = f && sheet.contains(f) && Object.keys(f.dataset)[0], val = key && f.dataset[key], y = sheet.scrollTop, was = tick && new Map($$('[data-k]', sheet).map(x => [x.dataset.k, x.textContent])); draw(); sheet.scrollTop = y;
+  if (key) { const b = $$('button', sheet).find(x => x.dataset[key] === val); if (b) b.focus({ preventScroll: true }); }
+  if (tick && !reduce) $$('[data-k]', sheet).forEach(x => { if (was.has(x.dataset.k) && was.get(x.dataset.k) !== x.textContent) x.animate([{ opacity: .25, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }); });
 }
 /* Two places of the week change what is in them, for everyone who shares the meals there. */
 function trade(a, z, r) {
@@ -550,7 +637,7 @@ function click(t) {
   else if (d.gap) { const [iso, slot] = d.gap.split('|'), free = team().filter(m => !taken(iso, m, slot)); openDeck({ one: { iso, slot, r: '', n: '', who: free.length ? free : team() } }); }
   else if (d.cell) {
     const [iso, slot] = d.cell.split('|'), fam = S().scope === 'family', m = fam ? MEMBERS.find(x => !prof(x).baby && cell(iso, x, slot)) : S().scope, e = cell(iso, m, slot).e;
-    if (e.r && B.RECIPES[e.r]) app.openOld({ rid: e.r, iso }); else if (e.st === 'planned' || meal(e.r)) openMeal({ e, iso, slot, m: fam ? 'all' : m, from: 'week' }); else app.openDay(iso);
+    if (e.st === 'planned' || recipe(e.r)) openMeal({ e, iso, slot, m: fam ? 'all' : m, from: 'week' }); else app.openDay(iso);
   }
   else if (d.weekClear) {
     const isos = days(d.weekClear).filter(iso => iso >= NOW()), back = change(isos, () => isos.forEach(iso => MEMBERS.forEach(m => { const l = dayRec(iso).e[m]; for (let i = l.length; i--;) if (l[i].via && l[i].st === 'planned') l.splice(i, 1); })));
@@ -593,5 +680,5 @@ function homeCard() {
   return '<button class="card w-card" type="button" data-tab="plan"><span class="trail">' + (got.length ? got : TASTE).map(e => ball(e)).join('') + '</span><span><b>' + (n ? weekName(s) : 'Plan ' + weekName(s).toLowerCase()) + '</b><small class="tnum">' + (n ? n + ' of 21 meals planned' : 'Swipe through meals') + '</small></span>' + I.go + '</button>';
 }
 
-return { ready, anew, meal, all: () => (ready() ? all : []), make, resize, written, look, ball, balls, title, plateOf, portions, times, forBaby, has, form, never, nevers, openMeal, swap, change, whichDay, renderWeek, click, homeCard, planning, closeDeck, deckOn: () => dk.on };
+return { ready, anew, meal, recipe, all: () => (ready() ? all : []), make, serve, plate, plateFor, unwanted, refit, written, memory, plateHTML, tapped, redraw, look, ball, balls, title, forBaby, has, form, never, nevers, openMeal, swap, change, whichDay, renderWeek, click, homeCard, planning, closeDeck, deckOn: () => dk.on };
 };

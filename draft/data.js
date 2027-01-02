@@ -71,7 +71,14 @@ anew();
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const splitOf = prof => SPLITS.find(x => x.id === prof.split) || SPLITS[0];
-const mealTarget = (prof, m) => Math.round(prof.target * splitOf(prof)[m]);
+/* What somebody has for one meal, calories and protein: their own numbers for it, if they set some. What the day has left after those
+   is shared by the other meals, the way the day splits. */
+function mealGoal(prof, m) {
+  const own = prof.meals || {}, split = splitOf(prof); if (own[m]) return { k: own[m].k, p: own[m].p };
+  const part = split[m] / SLOTS.reduce((a, s) => a + (own[s] ? 0 : split[s]), 0), left = (day, n) => Math.max(0, day - SLOTS.reduce((a, s) => a + (own[s] ? own[s][n] : 0), 0));
+  return { k: Math.round(left(prof.target, 'k') * part / 5) * 5, p: Math.round(left(prof.protein || 0, 'p') * part) };
+}
+const mealTarget = (prof, m) => mealGoal(prof, m).k;
 function roundAmt(g, a) {
   if (a <= 0) return 0;
   if (g.u === 'g' || g.u === 'ml') { const st = a < 60 ? 5 : 10; return Math.max(st, Math.round(a / st) * st); }
@@ -104,11 +111,12 @@ function portion(recipe, prof, factor) {
   const r1 = v => Math.round(v);
   return { items, k: Math.round(sum.k / 5) * 5, p: r1(sum.p), f: r1(sum.f), c: r1(Math.max(0, sum.c - sum.b)), b: r1(sum.b), target: Math.round(target) };
 }
-const FRAC = { '0.5': '½', '0.25': '¼', '0.75': '¾' };
-function fmtNum(a) { const w = Math.floor(a), f = +(a - w).toFixed(2); return ((w ? String(w) : '') + (f ? (FRAC[String(f)] || String(f).slice(1)) : '')) || '0'; }
+/* A number the way a recipe says it: to the nearest quarter or third. */
+const PART = [[0, ''], [.25, '¼'], [1 / 3, '⅓'], [.5, '½'], [2 / 3, '⅔'], [.75, '¾'], [1, '']];
+function fmtNum(a) { const w = Math.floor(a + 1e-6), f = a - w, to = PART.reduce((x, y) => (Math.abs(y[0] - f) < Math.abs(x[0] - f) ? y : x)), n = w + (to[0] === 1 ? 1 : 0); return (n ? String(n) : '') + to[1] || (a > .05 ? '⅛' : '0'); }
 function fmtAmt(a, u) {
   if (!a) return u === 'bunch' ? 'a little' : 'to taste';
-  if (u === 'g' || u === 'ml') return a + ' ' + u;
+  if (u === 'g' || u === 'ml') return Math.max(1, Math.round(a)) + ' ' + u;
   if (u === 'pc') return fmtNum(a);
   if (u === 'clove') return fmtNum(a) + (a > 1 ? ' cloves' : ' clove');
   return fmtNum(a) + ' ' + u;
@@ -119,5 +127,5 @@ const BABY = [
   { n: 'Avocado on a soft toast strip', k: 140, p: 3, f: 9, c: 11, b: 4 }, { n: 'Steamed sweet potato and lentils', k: 130, p: 5, f: 1, c: 22, b: 4 },
   { n: 'Scrambled egg and soft bread', k: 150, p: 8, f: 8, c: 10, b: 1 }, { n: 'Mashed banana', k: 90, p: 1, f: 0, c: 21, b: 2 },
 ];
-return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, anew, BABY, portion, mealTarget, fmtAmt, fmtNum };
+return { MEAL, SLOTS, SPLITS, PROTEINS, BREADS, ING, RECIPES, anew, BABY, portion, mealGoal, mealTarget, fmtAmt, fmtNum };
 })();

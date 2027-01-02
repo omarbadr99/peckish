@@ -1,6 +1,6 @@
 /* The page to manage meals: every meal in one list, and an editor for its words, numbers and photo. Changes are kept on this device
    first and then sent to the small server beside the app, for every phone (edits.js). Numbers are worked out by the same code that
-   builds the collection (meal.mjs, foods.mjs). New photos come from the free photo maker (api/photo.mjs) or from a picture somebody
+   builds the collection (meal.mjs, larder.js). New photos come from the free photo maker (api/photo.mjs) or from a picture somebody
    takes, and are cut to the rim of the plate here (photo.mjs). */
 import { FILL, ON, SHOT, doubt, flags, foodsIn, fromRow, perLine, readMeal, tidy, toRow } from './meal.mjs';
 import * as Photo from './photo.mjs';

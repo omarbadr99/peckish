@@ -1,5 +1,5 @@
 // Turns meals.json (the big collection of simple meals) into draft/meals.js, the file the app plans weeks with.
-// Numbers a recipe prints stay as printed. What it leaves out is worked out from its ingredient lines (draft/manage/foods.mjs) and marked as an estimate.
+// Numbers a recipe prints stay as printed. What it leaves out is worked out from its ingredient lines (draft/larder.js) and marked as an estimate.
 // Usage: node cookbook/meals.mjs            write the file
 //        node cookbook/meals.mjs --report   also say how close the estimates come on recipes that print everything
 import fs from 'fs';
