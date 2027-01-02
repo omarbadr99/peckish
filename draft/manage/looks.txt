@@ -783,7 +783,7 @@ B095-3|p|an open flatbread topped with browned kafta fingers with uneven dark sp
 B095-4|p|a flatbread covered with a thin browned layer of minced kafta meat flecked with parsley, shredded lettuce, tomato slices and pickles beside it, a small white bowl of white yoghurt with shredded cucumber, flecked with tiny specks of dried mint
 B095-5|p|a flatbread covered with a thin browned layer of minced kafta meat flecked with parsley, topped with shredded lettuce, tomato and pickles and a spoonful of pale tahini sauce on the left side
 B095-6|p|a flatbread topped with browned kafta meat and melted mozzarella, shredded lettuce and sliced pickles beside it
-B095-7|p|a crisp round tortilla covered with a thin browned layer of minced kafta meat, melted mozzarella and orange cheddar, a spoonful of white mayonnaise on the left side
+B095-7|o|a half-moon shaped half of a thin crisp tortilla pizza with one long straight cut edge, covered with browned minced kafta meat, melted mozzarella and orange cheddar, a few thin uneven streaks of white mayonnaise, the other side of the plate empty|9
 B096-1|b|fluffy white rice on the right half of the bowl, cubes of salmon browned in a honey soy glaze on the left half, diced cucumber and a spoonful of pale sauce at the edge
 B096-2|b|a small portion of white rice, pieces of glazed cooked salmon, plenty of diced mango, green edamame, shredded carrot and diced cucumber side by side
 B096-3|p|light yellow spiced rice with diced red and green bell pepper on the left half of the plate, one cooked salmon fillet with a honey garlic glaze lying on it, a small heap of green salad leaves on the right side
@@ -973,7 +973,7 @@ O1-020-4|k|a single thick chunk of homemade dark chocolate crunch bar, its rough
 O1-020-5|b|a heap of fluffy popcorn dusted with light orange spice and finely grated parmesan
 O1-020-6|k|two pale pink strawberry yoghurt popsicles on wooden sticks with a light frost
 O1-020-7|k|two round puffed rice cakes spread with white cream cheese and topped with a small butter lettuce leaf and folded turkey
-O1-021-1|k|three rough round dark brown date and walnut balls
+O1-021-1|o|one small dark brown date and cocoa truffle with tiny crushed walnut pieces in it, lying alone in the middle of a wide empty plate|21
 O1-021-2|s|two soft scoops of pale peach frozen yoghurt, slightly melting at the edges
 O1-021-3|g|thick purple pink berry smoothie with a few tiny bubbles on top
 O1-021-4|s|soft whipped cream topped with diced strawberries and a few dark chocolate chips
@@ -992,7 +992,7 @@ O1-023-2|s|thin round raw orange carrot slices with a light dusting of cumin
 O1-023-3|o|one moist dark brown chocolate muffin with a high cracked top and a few large melted chocolate chips
 O1-023-4|o|two small square dense dark brownies with walnut pieces and a drizzle of dark chocolate
 O1-023-5|k|two pink strawberry popsicles with tiny black chia seeds on wooden sticks, with a light frost
-O1-023-6|k|three round balls coated in dark chocolate with a slightly uneven surface
+O1-023-6|o|one round ball coated in dark chocolate with a slightly uneven surface, lying alone in the middle of a wide empty plate|7
 O1-023-7|b|a diced fruit salad of strawberry, kiwi, apple, orange and banana, a dollop of thick white clotted cream at one side
 O2-002-1|p|a tortilla folded into a thick triangle and toasted golden brown in a pan, with turkey, melted cheese, tomato and lettuce showing between the layers
 O2-002-2|b|thick creamy oatmeal with soft visible oat flakes mixed with pink strawberry yoghurt, sliced strawberries on one side and a spoonful of red strawberry jam beside them
