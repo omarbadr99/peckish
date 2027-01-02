@@ -17,7 +17,7 @@ const FILES = {
   './': '893f0d90ba',
   'keep.js': '21fe338914',
   'meals.js': '80e9dad9ac',
-  'photos.js': '091e97c201',
+  'photos.js': '5dc32d58db',
   'plan.js': '30b6bee324',
   'shots.js': '2317a37758',
 };

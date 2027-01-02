@@ -29,6 +29,7 @@ The model takes words its own way. What helped most:
 | It shows | Write |
 |---|---|
 | A flower, a star or rings, instead of food that just lies there | Where things lie: "on the left half of the bowl … on the right half", "heaped on one side", "a loose pile of", "stirred together" |
+| Five big shrimps in a circle, where the recipe stirs in 300 g | A number, and that they lie unevenly: "fifteen small pink shrimps stirred in unevenly, crowded together on the left side, some half hidden under the rice" |
 | A flower of pasta tubes | "fusilli" or "small curved elbow macaroni" |
 | A soup, where a salad has a light dressing | "lightly coated with" |
 | A pool of sauce | "one small dab of", "a few drops of" |
