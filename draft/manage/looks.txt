@@ -47,7 +47,7 @@ A013-3|b|thick creamy oatmeal tinted light brown by coffee, with soft visible oa
 A013-4|b|thick creamy oatmeal with soft visible oat flakes, a loose tangle of very fine orange carrot shreds at one side, chopped walnuts and a little shredded coconut scattered over it|11
 A013-5|b|thick creamy oatmeal with soft visible oat flakes, a heap of small fresh red-skinned apple cubes at one side and a light dusting of cinnamon|11
 A013-6|b|thick creamy oatmeal with soft visible oat flakes, topped with a small swirl of almond butter, a pinch of shredded coconut and a few chopped almonds
-A014-1|b|flaked tuna stirred together with creamy mayonnaise, yellow corn, black beans and diced red onion
+A014-1|b|creamy pale tuna salad mixed with yellow corn, black beans and diced red onion
 A014-2|b|creamy flaked tuna mixed with shredded carrot, chopped lettuce and red onion
 A014-3|b|creamy flaked tuna mixed with diced pickles and shredded carrot
 A014-4|b|mixed green leaves with flaked tuna, yellow corn and cucumber slices
@@ -279,7 +279,7 @@ A056-6|p|grilled whole shrimps in their shells with charred spots and a few gril
 A057-1|b|a red tomato soup with plenty of pink shrimps and chopped parsley
 A057-2|p|plenty of pink sauteed shrimps with garlic and plenty of chopped green coriander
 A057-3|b|plenty of pink shrimps in a creamy yellow coconut curry sauce
-A057-4|b|a red tomato stew with plenty of pink shrimps, diced red and yellow bell pepper and onion
+A057-4|b|a red tomato stew full of small pink shrimps half sunk in the sauce, with diced red and yellow bell pepper and onion|8
 A057-5|b|stir-fried shredded carrot, purple cabbage and white cabbage with plenty of pink shrimps and green onion lightly coated with soy glaze, sprinkled with sesame seeds
 A057-6|b|stir-fried shrimps with shredded carrot, broccoli florets, red bell pepper and green onion lightly coated with soy sauce
 A058-1|b|plenty of pink shrimps in a spicy red tomato sauce with chopped coriander
@@ -373,7 +373,7 @@ B006-4|b|thick white Greek yoghurt with soft natural swirls, diced green kiwi on
 B006-5|b|thick white Greek yoghurt with soft natural swirls, streaked with dark red mashed cherries, topped with a few chopped cherries and a small heap of golden granola
 B006-6|b|thick creamy light chocolate yoghurt, a small heap of golden granola and diced fresh strawberries scattered unevenly on top
 B006-7|b|thick light brown coffee yoghurt with a small heap of golden granola and a few strawberry pieces on one side
-B007-1|b|coarsely crumbled golden wheat cereal biscuits, half covered with thick white Greek yoghurt and a generous handful of mixed berries
+B007-1|b|coarsely crumbled golden wheat cereal biscuits on the left half of the bowl, thick white Greek yoghurt on the right half, a generous handful of mixed berries between them
 B007-2|s|a base of coffee-soaked brown wheat cereal biscuits covered with thick white yoghurt cream, its whole top dusted with a fine coat of dark cocoa powder
 B007-3|b|thick white Greek yoghurt spread over a base of mashed wheat cereal, topped with warm soft golden cinnamon apple slices
 B007-4|b|creamy light chocolate yoghurt spread over softened wheat cereal biscuits, diced strawberries strewn loosely over one half
@@ -623,7 +623,7 @@ B054-5|p|three soft translucent rice paper rolls with pink shrimps, thin white n
 B054-6|p|three soft translucent rice paper rolls with creamy pink mashed salmon showing through
 B054-7|p|five soft translucent rice paper rolls with sliced chicken and green lettuce in a light Caesar sauce showing through
 B056-1|b|plenty of pink cooked shrimps and diced carrot in a light honey garlic sauce with sesame seeds, fluffy white rice beside them
-B056-2|b|plenty of pink cooked shrimps with diced bell pepper and onion in a reddish brown sweet and sour sauce, fluffy white rice beside them, chopped green onion on top
+B056-2|b|fluffy white rice on the right half of the bowl, pink cooked shrimps with diced bell pepper and onion in a reddish brown sweet and sour sauce on the left half, a little chopped green onion
 B056-3|b|golden brown fried rice with scrambled egg, shredded carrot, mushroom pieces, green onion and pink shrimps, sprinkled with sesame seeds
 B056-6|b|plenty of pink cooked shrimps in a dark teriyaki sauce, fluffy white rice and a few steamed broccoli florets beside them, chopped green onion on top
 B056-7|b|stir-fried shrimps with shredded carrot, onion, diced bell pepper, broccoli and mushrooms lightly coated with brown sauce, fluffy white rice beside them
@@ -675,7 +675,7 @@ B070-5|b|chicken breast pieces with diced bell pepper and onion in a reddish bro
 B070-6|b|chicken breast pieces in a dark teriyaki sauce, fluffy white rice and a few steamed broccoli florets beside them, chopped green onion on top
 B071-1|b|fusilli pasta tossed with chicken pieces, chopped dark green kale, diced cherry tomatoes and red onion lightly coated with soy dressing, sprinkled with sesame seeds
 B071-2|b|cold fusilli pasta with chicken breast pieces, chopped lettuce, diced cherry tomatoes, diced pickles, red onion and shredded carrot lightly coated with creamy dressing
-B071-3|b|chopped dark green kale tossed with quinoa, chicken breast pieces and diced onion lightly coated with balsamic dressing
+B071-3|b|chopped dark green kale tossed with quinoa and diced onion, sliced chicken breast pieces heaped on one side, lightly coated with balsamic dressing
 B071-4|b|chicken breast pieces browned in a red barbecue marinade on lettuce with cherry tomatoes, diced red onion and yellow corn, a light drizzle of white dill dressing
 B071-5|b|chopped dark green kale tossed with chicken breast pieces, chopped red-skinned apple and green onion lightly coated with balsamic dressing
 B071-6|b|chopped lettuce with yellow corn, shredded carrot, chicken breast pieces and shredded orange cheddar lightly coated with creamy dressing
@@ -826,9 +826,9 @@ B103-1|b|green bean stew with plenty of cut green beans and pieces of meat in a 
 B103-2|b|white bean stew with plenty of white beans and pieces of meat in a red tomato sauce, fluffy white rice beside it
 B103-3|b|pea stew with plenty of green peas, diced carrot and pieces of meat in a light red tomato sauce, fluffy white rice beside it
 B103-4|b|smooth beige hummus spread in the bowl, topped with browned crumbly minced beef, a few toasted pine nuts, chopped parsley and a thin drizzle of dark pomegranate molasses
-B103-5|p|a generous portion of cooked greenish brown freekeh wheat with large pieces of cooked chicken heaped on one side
+B103-5|p|cooked greenish brown freekeh wheat on the left half of the plate, pieces of cooked chicken on the right half
 B103-6|b|thick creamy beige wheat porridge with shredded chicken on top
-B103-7|b|large round pearls of moghrabieh couscous with chickpeas and small onions in a light brown spiced broth, topped with pieces of cooked chicken
+B103-7|b|moghrabieh, soft white wheat balls as large as chickpeas, mixed with chickpeas and small peeled whole onions in a light brown broth, pieces of cooked chicken on one side
 B104-1|p|brown lentils and rice cooked together, topped with dark brown caramelised onion strips, a small pool of white yoghurt beside it
 B104-2|p|coarse bulgur cooked with tomato and onion until light orange, a pool of white yoghurt beside it
 B104-3|p|soft green beans cooked with tomato, onion and garlic cloves in olive oil, a small pool of white yoghurt beside it
@@ -1296,7 +1296,7 @@ f-lemon|o|one lemon cut in half and three round lemon slices lying loosely besid
 f-lemonade|g|pale yellow cloudy lemonade with a few ice cubes and a thin lemon slice
 f-lentils|b|soft cooked brown lentils, small flat discs in slightly different browns, some of them split, with a few soft browned onion strips|12
 f-lentilsoup|b|a smooth golden yellow lentil soup
-f-lettuce|b|plain chopped romaine lettuce, crisp fresh green leaves and pale ribs|9
+f-lettuce|k|two halves of a small romaine lettuce heart cut lengthways, crisp pale green leaves with white ribs
 f-liver|p|cooked browned chicken liver pieces in a little dark sauce
 f-maamoul|o|three small round pale maamoul shortbread cookies with a pressed pattern dusted with powdered sugar, lying loosely next to each other
 f-mango|k|smooth juicy slices of ripe golden yellow mango, partly overlapping, beside one mango half with its red and green skin
