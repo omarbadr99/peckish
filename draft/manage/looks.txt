@@ -183,7 +183,7 @@ A037-5|p|an open burger on a soft bun, the top half of the bun leaning beside it
 A037-6|p|an open burger on a soft bun, the top half of the bun leaning beside it, with chicken breast topped with a light creamy slaw of cabbage and carrot
 A038-2|b|kafta fingers with browned edges, roasted potato cubes, a swirl of hummus, lettuce, halved cherry tomatoes and a few pomegranate seeds side by side, a light dusting of sumac
 A038-3|b|browned cooked chicken liver pieces, roasted potato cubes, a swirl of hummus, halved cherry tomatoes, sliced pickles and lemon slices side by side
-A038-6|b|four oval golden brown baked kibbeh with pointed ends and a crisp bulgur crust lying loosely together on one half of the bowl, a swirl of hummus topped with browned minced beef, lettuce, cherry tomatoes, sliced pickles and a few pomegranate seeds on the other half
+A038-6|b|four oval golden brown baked kibbeh with pointed ends and a crisp bulgur crust lying loosely together on one half of the bowl, two above and two below, on the other half a small mound of beige hummus with browned crumbly minced beef on it, and below it a heap of chopped lettuce with many halved cherry tomatoes and sliced green pickles, a few pomegranate seeds|7
 A039-1|b|chicken breast pieces in a creamy orange butter chicken sauce, fluffy white rice beside them
 A039-2|b|fluffy white rice, chicken breast pieces in a dark teriyaki glaze, green edamame and shredded carrot side by side
 A039-3|b|fluffy white rice, golden chicken breast pieces, green edamame and shredded carrot side by side, a light drizzle of orange spicy mayonnaise
@@ -1122,7 +1122,7 @@ O3-006-1|p|an open burger on a soft bun, the top half of the bun leaning beside 
 O3-006-2|p|an open burger on a soft bun, the top half of the bun leaning beside it, with golden chicken breast with a melted slice of orange cheddar, pale yellow honey mustard sauce, lettuce, red onion and tomato slices
 O3-007-1|b|crisp chopped lettuce topped with golden chicken cubes coated in a thick creamy light orange chili sauce, with shredded carrot and chopped green onion
 O3-007-5|b|sliced golden chicken breast on a light creamy slaw of white cabbage, purple cabbage and carrot
-O3-007-7|b|chopped lettuce with sliced honey-browned chicken breast, shredded carrot, diced red onion and cherry tomatoes, a spoonful of pale yellow dressing on the left side
+O3-007-7|b|chopped lettuce with shredded carrot, diced red onion and diced cherry tomatoes, sliced golden brown pan-fried chicken breast heaped on the right side, a spoonful of thin creamy off-white honey mustard dressing with tiny mustard specks poured unevenly on the left side|8
 O3-008-2|b|lettuce with golden chicken strips, diced red and yellow bell pepper, onion, avocado cubes and chopped green onion lightly coated with creamy dressing
 O3-008-3|b|lettuce topped with sliced golden chicken breast, four boiled egg halves, diced cherry tomatoes, onion and green onion in loose rows, a light drizzle of pale dressing|7
 O3-008-4|b|shredded lettuce with sliced golden chicken breast, strips of turkey, two boiled egg halves, diced raw mushrooms and diced cherry tomatoes, a light drizzle of white dressing
