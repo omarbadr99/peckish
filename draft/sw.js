@@ -4,7 +4,7 @@
    pwa/build.mjs writes the list: run it after any change to the app's files. */
 const FILES = {
   'ai.js': '505cae6790',
-  'app.js': '46b30216c7',
+  'app.js': '3116f6b6dc',
   'cookbook.js': 'e7a55d4d4b',
   'data.js': '5b12b25b90',
   'dish.js': '0ff12adf91',
