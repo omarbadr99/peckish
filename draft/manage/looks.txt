@@ -30,9 +30,9 @@ A009-3|p|soft scrambled eggs with a fresh salsa of diced tomato and onion, a few
 A009-4|p|one thin flat folded omelette speckled all over with green dried zaatar
 A009-5|p|one slice of toasted bread spread with pink beetroot hummus, topped with boiled eggs chopped into small pieces and black and white sesame seeds
 A009-6|p|a folded golden flatbread quesadilla cut into two triangles, with a thin layer of cooked egg, turkey, lettuce and tomato showing at the cut edges, a small drizzle of red hot sauce
-A010-1|p|a generous portion of folded smoked salmon slices with a small dollop of mayonnaise, a few green capers and a lemon wedge
+A010-1|p|thin smoked salmon slices lying in loose folds on the left half of the plate, one small dab of mayonnaise strewn with green capers on the right half, a lemon wedge beside it|9
 A010-3|b|chopped cucumber lightly coated with creamy dressing, folded smoked salmon slices with green capers heaped on one side, two thin lemon slices at the edge
-A010-4|b|mashed avocado, smoked salmon cubes, a few green edamame and a little diced mango layered loosely
+A010-4|b|coarsely mashed green avocado on the left half of the bowl, small silky cubes of deep orange smoked salmon on the right half, a few green edamame and a little diced yellow mango strewn between them|8
 A010-5|b|folded slices of smoked salmon on the left half of the bowl, diced cucumber and green edamame on the right half, one small dab of pale orange spicy mayonnaise at the edge
 A010-6|p|slices of raw orange salmon sashimi with fine white fat lines, a small round white dish of soy sauce beside them
 A012-1|b|creamy chopped egg mayonnaise with pieces of yolk and egg white, flecked with chopped dill
@@ -197,7 +197,7 @@ A040-5|b|fluffy white rice on one half of the bowl, fajita chicken strips with s
 A040-6|b|fajita chicken strips with coloured peppers on shredded lettuce with yellow corn, diced cherry tomatoes and avocado cubes
 A041-1|p|two halves of a light folded flatbread sandwich lying side by side with their cut sides facing up, filled with thin browned shawarma meat strips, white garlic sauce and sliced pickles
 A041-2|p|fluffy white rice on one half of the plate, thin browned shawarma meat strips on the other half, one small dab of white garlic mayonnaise at the edge
-A041-3|b|fluffy white rice topped with thin browned shawarma meat strips, diced pickles, a little diced tomato and cucumber and a thin drizzle of white garlic sauce
+A041-3|b|fluffy white rice on the left half of the bowl, thin browned shawarma meat strips on the right half, diced pickles, tomato and cucumber heaped between them, one small dab of white garlic sauce on the meat|8
 A041-4|b|crispy golden potato cubes on the left half of the bowl, plenty of thin browned shawarma strips heaped on the right half, shredded lettuce, diced pickles and onion between them, one small dab of white garlic sauce at the edge
 A041-5|b|fusilli pasta tossed with chopped lettuce, onion and diced pickles, browned chicken shawarma strips heaped on one side, a spoonful of creamy garlic dressing at the edge
 A042-1|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with shredded brown barbecue chicken|9
@@ -217,7 +217,7 @@ A044-5|b|brown soba noodles tossed with chicken breast pieces, shredded carrot, 
 A044-6|b|chicken pieces browned in a soy glaze with yellow corn, beside a light creamy slaw of shredded cabbage and carrot
 A045-1|p|golden grilled chicken breast cubes with lightly browned edges, a swirl of smooth hummus and a row of dark olive green stuffed vine leaves rolled up like short fingers
 A045-2|p|four small round puffed rice cakes, partly overlapping, topped with chicken pieces in a brown soy glaze and soft shredded carrot and onion
-A045-4|b|a loose tangle of rigatoni pasta with chicken breast pieces and broccoli florets in a light creamy pink tomato sauce
+A045-4|b|fusilli pasta stirred together with chicken breast pieces and small broccoli florets, every piece coated in a light creamy pink tomato sauce|8
 A045-5|b|golden grilled chicken breast cubes with lightly browned edges with yellow corn, halved cherry tomatoes, diced green and pink pickles, shredded lettuce and shredded carrot lightly coated with creamy garlic dressing
 A045-6|b|fusilli pasta mixed with golden brown chicken cubes, diced green and pink pickles, shredded lettuce and halved cherry tomatoes lightly coated with creamy garlic dressing
 A046-1|b|soft cooked cabbage strips with crumbly minced beef, onion and tomato in a light red sauce
@@ -230,7 +230,7 @@ A047-1|p|slices of pan-seared steak in a light lemon and garlic sauce, a generou
 A047-2|p|slices of seared medium steak in a dark teriyaki glaze, a generous portion of steamed broccoli florets and green beans beside it
 A047-3|p|slices of seared medium steak with a creamy light brown mushroom sauce, a generous portion of steamed broccoli florets and green beans beside it
 A047-4|b|browned crumbly minced beef cooked with chopped tomato and onion in a thick dark brown glaze
-A047-5|b|chopped lettuce with browned crumbly minced beef, diced cherry tomatoes, red onion and diced pickles, a light drizzle of pale orange burger sauce
+A047-5|b|chopped crisp lettuce, browned crumbly minced beef, diced cherry tomatoes, red onion and diced pickles all tossed together, lightly coated with pale orange burger sauce|8
 A047-6|p|strips of seared steak with diced cooked red and green bell pepper, a fresh salsa of diced tomato and red onion, a dollop of coarsely mashed avocado at one side
 A048-1|b|chopped lettuce with browned crumbly minced beef, diced tomato and red onion, a dollop of coarsely mashed avocado on top
 A048-2|p|two browned beef patties topped with chunky green guacamole with diced tomato and red onion|11
@@ -373,7 +373,7 @@ B006-4|b|thick white Greek yoghurt with soft natural swirls, diced green kiwi on
 B006-5|b|thick white Greek yoghurt with soft natural swirls, streaked with dark red mashed cherries, topped with a few chopped cherries and a small heap of golden granola
 B006-6|b|thick creamy light chocolate yoghurt, a small heap of golden granola and diced fresh strawberries scattered unevenly on top
 B006-7|b|thick light brown coffee yoghurt with a small heap of golden granola and a few strawberry pieces on one side
-B007-1|b|coarsely crumbled golden wheat cereal biscuits on the left half of the bowl, thick white Greek yoghurt on the right half, a generous handful of mixed berries between them
+B007-1|b|coarsely crumbled golden wheat cereal biscuits on the left half of the bowl, thick white Greek yoghurt on the right half, a generous loose heap of blueberries, raspberries and blackberries on the yoghurt|8
 B007-2|s|a base of coffee-soaked brown wheat cereal biscuits covered with thick white yoghurt cream, its whole top dusted with a fine coat of dark cocoa powder
 B007-3|b|thick white Greek yoghurt spread over a base of mashed wheat cereal, topped with warm soft golden cinnamon apple slices
 B007-4|b|creamy light chocolate yoghurt spread over softened wheat cereal biscuits, diced strawberries strewn loosely over one half
@@ -427,7 +427,7 @@ B014-5|p|two slices of toast bread lying side by side with red pizza sauce, melt
 B014-6|p|one slice of toasted bread with dark green zaatar and unevenly melted grated mozzarella, browned in spots
 B015-1|p|a thin flatbread covered with melted feta and mozzarella, diced tomato, green onion, a few black olives and tiny black seeds, golden in spots
 B015-2|p|two halves of a light folded flatbread sandwich toasted golden brown in a pan, lying side by side with their cut sides facing up, filled with stretchy melted yellow and white cheese with a little chopped parsley, a few tomato slices beside it
-B015-3|p|two halves of a light folded flatbread sandwich toasted golden brown in a pan, lying side by side with their cut sides facing up, filled with plenty of melted white cheese flecked with black sesame seeds
+B015-3|p|two halves of a light folded flatbread sandwich toasted golden brown in a pan, lying side by side with their cut sides facing up, filled with melted white cheese running out at the cut edges, a few tiny black sesame seeds in the cheese|9
 B015-4|p|a rolled tortilla wrap toasted golden brown in a pan and cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with a stretchy melted mix of white cheeses with chopped parsley and green onion
 B015-5|p|two halves of a light folded flatbread sandwich toasted golden brown in a pan, lying side by side with their cut sides facing up, filled with melted white and yellow cheese with chopped parsley and green onion
 B015-6|p|one slice of toasted bread with green pesto, melted mozzarella and halved cherry tomatoes
@@ -508,7 +508,7 @@ B028-1|p|one slice of toasted bread spread with coarsely mashed avocado with dic
 B028-2|p|soft scrambled eggs with pieces of red tomato and a melted slice of cheese on one slice of toasted bread, a few rocca leaves and tomato slices beside it
 B028-3|p|creamy scrambled eggs with softened feta, diced tomato, onion and green onion, one slice of toasted bread beside them
 B028-4|p|soft scrambled eggs with cooked pieces of red tomato and melted mozzarella, one slice of toasted bread beside them
-B028-5|p|a round golden crispy pancake of shredded potato and egg with browned edges, a little melted cheese on top and a thin drizzle of red hot sauce
+B028-5|p|a round golden crispy pancake of shredded potato and egg with browned edges, cut into two halves, unevenly melted cheese browned in spots on top|11
 B028-7|b|thick creamy savoury oatmeal tinted pale green by pesto, with soft visible oat flakes, one boiled egg cut into four wedges lying together on one side
 B029-1|p|a folded flatbread quesadilla toasted golden and cut in half, with a thin egg layer, turkey, melted mozzarella, lettuce and tomato showing at the cut edges
 B029-2|p|a golden toasted sandwich of turkey and melted cheese with one fried egg with a bright yolk lying on top
@@ -676,7 +676,7 @@ B070-6|b|chicken breast pieces in a dark teriyaki sauce, fluffy white rice and a
 B071-1|b|fusilli pasta tossed with chicken pieces, chopped dark green kale, diced cherry tomatoes and red onion lightly coated with soy dressing, sprinkled with sesame seeds
 B071-2|b|cold fusilli pasta with chicken breast pieces, chopped lettuce, diced cherry tomatoes, diced pickles, red onion and shredded carrot lightly coated with creamy dressing|8
 B071-3|b|chopped dark green kale tossed with quinoa and diced onion, sliced chicken breast pieces heaped on one side, lightly coated with balsamic dressing
-B071-4|b|chicken breast pieces browned in a red barbecue marinade on lettuce with cherry tomatoes, diced red onion and yellow corn, a light drizzle of white dill dressing
+B071-4|b|crisp lettuce with cherry tomatoes, diced red onion and yellow corn on the left half of the bowl, chicken breast pieces browned in a red barbecue marinade on the right half, a small pool of white dill yoghurt dressing at the edge|8
 B071-5|b|chopped dark green kale tossed with chicken breast pieces, chopped red-skinned apple and green onion lightly coated with balsamic dressing
 B071-6|b|chopped lettuce with yellow corn, shredded carrot, chicken breast pieces and shredded orange cheddar lightly coated with creamy dressing
 B071-7|b|fusilli pasta lightly coated in green pesto with chicken breast pieces, diced cherry tomatoes, red onion and baby spinach leaves
@@ -707,8 +707,8 @@ B077-5|b|seared chicken fajita strips with soft red, green and yellow pepper str
 B077-6|b|a creamy orange fajita stew with chicken breast pieces, red and green pepper pieces and onion
 B077-7|p|two baked bell peppers with softened wrinkled skins, stuffed with chicken in tomato and topped with golden melted mozzarella
 B078-1|b|chopped lettuce, shredded carrot, diced cherry tomatoes and red onion lightly coated with a creamy pale yellow yoghurt dressing, sliced golden chicken breast heaped on the right side
-B078-3|b|romaine lettuce with sliced golden brown chicken breast, cherry tomatoes, cucumber slices, red onion and five dark olives, a light uneven drizzle of white yoghurt dressing
-B078-4|b|shredded lettuce with sliced golden chicken breast, avocado cubes, shredded carrot, diced cherry tomatoes and red onion, a light drizzle of pale yoghurt dressing
+B078-3|b|romaine lettuce with cherry tomatoes, cucumber slices, red onion and five dark olives on the left half of the bowl, sliced golden brown chicken breast on the right half, a generous pool of thick white yoghurt dressing at the edge|8
+B078-4|b|shredded lettuce with avocado cubes, shredded carrot, diced cherry tomatoes and red onion on the left half of the bowl, sliced golden chicken breast on the right half, a generous pool of pale yoghurt dressing at the edge|9
 B078-5|p|golden chicken breast pieces and broccoli florets tossed with plenty of chopped green coriander and garlic, a small pool of white garlic yoghurt sauce at the side
 B078-6|b|a bed of finely chopped white cauliflower crumbs mixed with halved cherry tomatoes and chopped red onion, sliced golden chicken breast on top, a spoonful of white yoghurt sauce at one side
 B078-7|b|golden chicken breast pieces and a few chickpeas on the right half of the bowl, thick creamy white tahini yoghurt sauce on the left half, partly over the chicken|11
@@ -766,7 +766,7 @@ B091-2|p|a rolled tortilla wrap cut in half diagonally, both halves resting on t
 B091-3|b|chickpeas under white garlic yoghurt sauce on the left half of the bowl, browned crumbly minced beef on the right half, sprinkled with parsley
 B091-4|p|a rolled tortilla wrap cut in half diagonally, both halves resting on the plate with their cut faces turned up towards the camera, tightly packed with browned crumbly minced beef and smooth hummus, a small green side salad beside it
 B091-5|p|an open burger on a soft bun, the top half of the bun leaning beside it, with a generous filling of saucy reddish brown minced beef and onion
-B091-6|b|penne pasta with crumbly minced beef, shredded carrot and diced coloured bell pepper in a light creamy tomato sauce
+B091-6|b|fusilli pasta stirred together with crumbly minced beef, shredded carrot and diced coloured bell pepper, every piece coated in a light creamy tomato sauce|8
 B091-7|b|fusilli pasta with reddish brown minced beef scattered all over it, a few uneven spoonfuls of white garlic yoghurt sauce and drops of hot sauce
 B093-1|b|fusilli pasta, golden brown chicken cubes, shredded lettuce, diced pickles and diced tomatoes stirred together, every piece coated in a thin creamy garlic dressing|8
 B093-2|b|shredded lettuce, yellow corn, diced pickles and diced tomatoes mixed with a little thin creamy dressing, golden grilled chicken breast cubes with lightly browned edges heaped on one side
@@ -877,17 +877,17 @@ B119-2|s|two soft scoops of deep purple blueberry sorbet, slightly melting at th
 B119-3|s|two soft scoops of golden yellow mango sorbet, slightly melting at the edges
 B119-4|g|pale pink strawberry smoothie with a few tiny bubbles on top
 B119-5|g|bright pink red strawberry smoothie with a few tiny bubbles on top
-B119-6|g|thin pink strawberry milk, frothy with many small bubbles|9
-B119-7|g|milk chocolate brown frozen chocolate slush with the texture of soft wet snow|8
+B119-6|g|medium pink strawberry smoothie with tiny red strawberry specks, slightly thick, a few small bubbles on top|8
+B119-7|g|light milk chocolate frappé, thin and frothy, with pale foam in the middle and tiny flakes of crushed ice|21
 B120-2|g|thick frothy coffee frappé, pale brown, with a rough snowy surface of finely crushed ice|8
 B120-3|g|light brown whipped iced coconut chocolate coffee with very thick bubbly foam in soft peaks|8
 B120-4|g|very pale beige frozen white chocolate coffee slush with the texture of soft wet snow|12
-B120-5|g|beige frozen almond milk coffee slush with the texture of soft wet snow, a few tiny bubbles at the edge|9
-B120-6|g|dark brown mocha frappé, thick and frothy, with a rough snowy surface of finely crushed ice|11
+B120-5|g|light beige cold almond milk coffee, frothy from the blender, with a thick layer of fine pale foam and small uneven bubbles|8
+B120-6|g|cold milk chocolate and coffee shake, medium brown, frothy from the blender, with a thick pale brown foam of small uneven bubbles|11
 B120-7|g|dark brown frozen coffee slush like granita, made of finely crushed ice crystals, with a little light brown foam|11
 B121-1|m|hot chocolate with a smooth dark brown surface and a few tiny bubbles
 B121-2|m|light orange brown milky chai tea with a thin layer of fine foam
-B121-3|m|green matcha latte with an uneven swirl of paler milk foam on top|9
+B121-3|m|green matcha latte with an even layer of fine pale green foam and a few small bubbles|11
 B121-4|m|light brown instant milk coffee with a few tiny bubbles
 B121-5|m|strong dark caramel brown milk coffee with an uneven patch of fine foam|9
 B121-6|m|hot chocolate with a smooth milky brown surface and a few tiny bubbles
@@ -909,7 +909,7 @@ B124-2|k|one round puffed rice cake spread with beige hummus
 B124-3|o|one thin round puffed rice cake with folded thin turkey slices on top
 B124-4|o|one thin round puffed rice cake covered with a thin uneven layer of golden brown peanut butter, the white puffed rice showing only at the rim
 B124-5|k|one round puffed rice cake covered with a thin uneven layer of smooth brown chocolate spread, the white puffed rice showing only at the rim
-B124-6|o|two round rice cakes thickly coated with smooth milk chocolate, lying side by side, white puffed rice showing at their rims
+B124-6|o|two round rice cakes thickly coated with smooth milk chocolate, one lying partly on top of the other, white puffed rice showing at their rims|9
 B124-7|k|three small round golden seasoned puffed rice cakes, one leaning on the others
 B125-1|m|milky pale green matcha latte with a thin layer of fine foam
 B125-2|m|milky green matcha latte with a thin layer of fine foam|11
@@ -943,7 +943,7 @@ O1-012-6|p|a rolled tortilla wrap cut in half diagonally, both halves resting on
 O1-013-1|b|chopped romaine lettuce with sliced honey-browned chicken breast, diced cherry tomatoes, red onion and shredded parmesan, a thin drizzle of dark balsamic
 O1-013-4|b|penne pasta with fajita chicken strips and coloured pepper strips in a light creamy orange tomato sauce with melted mozzarella|7
 O1-015-2|p|three crisp lettuce leaves lying side by side in the same direction, filled with creamy tuna with shredded carrot, cabbage, red onion and a little avocado
-O1-015-4|g|thick light brown mocha and oat smoothie, slightly grainy, with a frothy top and tiny flakes of crushed ice|21
+O1-015-4|g|thick light brown mocha milkshake, blended smooth, with a frothy top full of small uneven bubbles and finely crushed ice|12
 O1-015-5|b|romaine lettuce with a browned beef patty with melted cheddar cut into pieces, diced pickles, red onion and cherry tomatoes, a spoonful of pale orange burger sauce on the left side
 O1-015-6|b|white rice with folded smoked salmon slices, grated cucumber, grated carrot and diced avocado side by side, one small dab of pale sauce at the edge and a few sesame seeds
 O1-015-7|b|mixed green and purple lettuce leaves with browned chicken shawarma strips, cherry tomatoes, coriander and sliced pickles, a spoonful of white tahini sauce on the left side
@@ -986,7 +986,7 @@ O1-022-3|b|creamy white yoghurt with small diced fresh strawberry, kiwi and bana
 O1-022-4|s|a loose heap of clear pink red jelly cubes with a spoonful of soft whipped cream on one side
 O1-022-5|k|a single thick square piece of golden brown blondie with a thin crackled top and dark chocolate chips, in the middle of the plate
 O1-022-6|k|five bite-size rolls lying loosely side by side, each a thin pale slice of turkey rolled around shredded carrot and purple cabbage and cut like sushi
-O1-022-7|o|one single small round dark brown energy ball pressed from dates, cocoa and chopped almonds, rough and slightly sticky|8
+O1-022-7|o|one small dark brown date and cocoa truffle with tiny almond pieces in it, lying alone in the middle of a wide empty plate|9
 O1-023-1|o|one single unwrapped rectangular bar of golden brown puffed rice pressed together
 O1-023-2|s|thin round raw orange carrot slices with a light dusting of cumin
 O1-023-3|o|one moist dark brown chocolate muffin with a high cracked top and a few large melted chocolate chips
@@ -1011,7 +1011,7 @@ O2-004-2|p|one slice of toasted bread with two turkey slices and soft scrambled 
 O2-004-3|p|a round flat golden omelette with browned halloumi cubes, diced cherry tomatoes and green onion cooked into it
 O2-004-4|p|one large slice of toasted sourdough spread with green pesto, topped with soft scrambled eggs with browned mushrooms and cherry tomatoes, a little grated parmesan
 O2-004-5|p|a round flat golden egg frittata topped like a pizza with red sauce, melted cheese, fresh basil leaves and black olive slices
-O2-004-6|b|one banana cut in half lengthways with thick white Greek yoghurt spooned over the middle, sliced strawberries heaped on one side and one small dab of light brown nut butter|8
+O2-004-6|p|two long halves of one banana lying side by side, covered with a generous thick layer of creamy white Greek yoghurt so that only their ends show, sliced strawberries strewn over it and one small dab of light brown nut butter|11
 O2-004-7|p|one large slice of toasted sourdough with melted white akkawi cheese and diced turkey on top
 O2-005-1|p|one thin golden brown carrot egg pancake folded over in half like a half moon, with melted cheese, sliced cherry tomatoes and diced turkey showing at the open side
 O2-005-2|p|three golden brown pancakes of slightly different sizes in a loose overlapping stack, topped with diced fresh strawberries
@@ -1098,7 +1098,7 @@ O2-048-8|o|two round rice cakes thickly coated with smooth dark chocolate, one l
 O2-048-9|s|a small heap of small round cocoa biscuit bites
 O3-001-1|p|a toasted folded flatbread sandwich cut in half, with stretchy melted white cheese and turkey slices showing at the cut edges, cucumber and tomato slices beside it
 O3-001-2|p|a toasted folded flatbread sandwich cut in half, with melted white cheeses, diced tomato, onion and a little red pepper paste showing at the cut edges, cucumber and tomato slices beside it
-O3-001-4|p|two fried eggs with set white edges and bright yolks and melted white cheese on one slice of toasted bread
+O3-001-4|p|two fried eggs baked under melted mozzarella, the bubbling browned white cheese all around the two bright yolks, on the left side of the plate, one slice of toasted bread on the right side|8
 O3-001-5|p|a toasted folded flatbread sandwich cut in half, with stretchy melted white and yellow cheese showing at the cut edges
 O3-001-7|p|one half of a toasted flatbread wrap, its cut end showing melted white cheeses, black sesame seeds, chopped parsley and tomato
 O3-002-6|p|a crisp golden pan-toasted bread sandwich cut in half, flecked with green dried zaatar on the outside, with melted white cheese at the cut edges
@@ -1129,7 +1129,7 @@ O3-008-4|b|shredded lettuce with sliced golden chicken breast, strips of turkey,
 O3-008-6|b|chopped lettuce, diced cherry tomatoes, red onion and diced pickles lightly coated with white dill dressing, topped with chicken slices coated in orange hot sauce and shredded orange cheddar
 O3-008-7|p|three crisp lettuce leaves filled with reddish brown honey chicken strips, shredded carrot, red onion and green onion, a light drizzle of white sauce
 O3-009-1|p|a thin flatbread pizza with red sauce, small golden chicken cubes, diced onion, bell pepper and mushrooms under a coat of unevenly melted golden mozzarella
-O3-009-2|b|penne pasta with sliced chicken breast, sliced mushrooms and diced bell pepper in a light creamy orange tomato sauce
+O3-009-2|b|fusilli pasta stirred together with sliced chicken breast, sliced mushrooms and diced bell pepper, every piece coated in a light creamy orange tomato sauce|9
 O3-009-4|b|chicken breast cubes in a creamy orange butter chicken sauce, fluffy white rice beside them, a small green side salad at the edge
 O3-009-5|b|fusilli pasta stirred together with diced browned chicken breast, every piece coated in a smooth creamy white alfredo sauce|8
 O3-009-7|b|golden baked potato fries on the left half of the bowl, golden brown spiced chicken breast cubes on the right half, diced pickles and red onion with parsley and sumac, a spoonful of white garlic sauce at the edge
@@ -1148,7 +1148,7 @@ b-oats|b|thick creamy overnight oats with black chia seeds and visible oat flake
 b-omelette|p|a folded golden omelette filled with wilted spinach and browned sliced mushrooms, one slice of toasted bread beside it
 b-pancakes|p|three small golden brown banana oat pancakes of slightly different sizes in a loose overlapping stack, a spoonful of white yoghurt on the top one and a few fresh mixed berries scattered beside them
 b-pb|p|one slice of toasted bread spread with golden brown peanut butter, topped with loosely overlapping banana slices and a few black chia seeds|11
-b-shakshuka|b|a chunky red tomato, bell pepper and onion sauce with two eggs poached in it, set whites and bright yellow yolks, one piece of flatbread resting at the edge
+b-shakshuka|b|a chunky red tomato, bell pepper and onion sauce with one poached egg near the top and one poached egg near the bottom, set whites and bright yellow yolks, one piece of flatbread resting at the edge|8
 b-yogurt|b|thick white Greek yoghurt, overlapping banana slices on one side, a little golden oats and a few walnut halves beside them, a thin drizzle of honey
 d-bolognese|b|spaghetti topped with a thick red minced beef bolognese sauce and a little finely grated parmesan
 d-chicken-soup|b|a clear golden chicken soup with short thin vermicelli noodles, shredded chicken, carrot and potato cubes and chopped parsley
@@ -1314,7 +1314,7 @@ f-mozzarella|k|four slices of fresh white mozzarella, partly overlapping
 f-muffin|o|one golden blueberry muffin with a cracked domed top|9
 f-mushroom|b|browned sauteed sliced mushrooms
 f-noodles|b|stir-fried noodles with carrot strips, bell pepper, cabbage and green onion lightly coated with soy sauce|21
-f-nuggets|p|a loose pile of golden breaded chicken nuggets of different shapes
+f-nuggets|p|a loose pile of small oval golden brown breaded chicken nuggets, one broken open showing white chicken meat|8
 f-nutmix|s|a mix of roasted nuts with raisins and dried cranberries|9
 f-nuts|s|a mix of whole almonds, cashews and walnuts
 f-oats|b|thick creamy oatmeal with soft visible oat flakes, overlapping banana slices on one side and a few fresh berries beside them
@@ -1352,7 +1352,7 @@ f-pudding|s|creamy white rice pudding dusted with cinnamon|8
 f-puree|s|smooth orange carrot and sweet potato puree|21
 f-quesadilla|p|three overlapping triangles of a golden crispy pan-toasted quesadilla with melted cheese at the cut edges|12
 f-quinoa|b|plain fluffy cooked white quinoa with tiny separate grains
-f-ramen|b|noodles in a light brown broth with two boiled egg halves and chopped green onion
+f-ramen|b|noodles in a light brown broth, one boiled egg cut in half with both halves lying together on one side, chopped green onion on the other side|8
 f-raspberry|s|a heap of fresh raspberries
 f-rice|b|plain fluffy steamed white rice with separate grains
 f-riceandveg|b|white rice with cooked carrot cubes, green peas and yellow corn
@@ -1386,7 +1386,7 @@ f-steak|o|one seared medium sirloin steak cut into slices, pink in the middle wi
 f-steakpotato|p|slices of seared medium steak beside golden roasted potato wedges
 f-stew|b|a beef stew with tender beef chunks, carrots and potatoes in a brown sauce
 f-strawberry|s|a heap of fresh red strawberries with their green leaves|11
-f-stuffedzucchini|b|five small whole pale green stuffed zucchini lying side by side in a light tomato broth, rice and minced meat showing at their open ends
+f-stuffedzucchini|b|four whole long slim zucchini stuffed with rice and minced beef, cooked until soft and dull olive green, slightly wrinkled, lying loosely beside each other in a thin red tomato sauce, a little brown rice filling spilling from one end|9
 f-sushi|p|eight round pieces of salmon and avocado sushi roll with dark nori, standing close together in two straight rows
 f-sweetpotato|p|a loose pile of roasted orange sweet potato wedges with browned edges
 f-tabbouleh|b|a moist heap of very finely chopped fresh dark green parsley with tiny diced red tomato and finely chopped white onion

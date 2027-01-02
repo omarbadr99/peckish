@@ -22,6 +22,23 @@ To describe a dish, read the whole recipe first, not only its name. Then say wha
 - Nothing the recipe doesn't have, not even a sprig of parsley.
 - No words like "smooth", "glossy", "perfect" or "neat" unless the food really is: they make it look like plastic.
 
+### When a picture comes out wrong
+
+The model takes words its own way. What helped most:
+
+| It shows | Write |
+|---|---|
+| A flower, a star or rings, instead of food that just lies there | Where things lie: "on the left half of the bowl … on the right half", "heaped on one side", "a loose pile of", "stirred together" |
+| A flower of pasta tubes | "fusilli" or "small curved elbow macaroni" |
+| A soup, where a salad has a light dressing | "lightly coated with" |
+| A pool of sauce | "one small dab of", "a few drops of" |
+| Two eggs or two rice cakes that look like eyes | "one lying partly on top of the other" |
+| Grill lines that nobody made | "golden brown, pan-fried" |
+| Ice cubes in a drink that was blended | "frothy from the blender, with a thick foam of small uneven bubbles", without the word ice |
+| Something that isn't in the recipe | Only what is there. A "without parsley" brings parsley |
+
+If the words are right and the picture still isn't, put another seed at the end of the line.
+
 ## Making many at once
 
 You need Python 3.10 or later and 16 GB of memory. The first run fetches the model, about 20 GB. A graphics card is used if there is one, but that hasn't been tried yet. Without one it is slow. On a Linux server with a recent processor (AVX-512 with bf16) and `g++`, add `--fast`: the model is made smaller first, and four cores then need about 45 seconds for each photo. The photos in the app were made that way.
